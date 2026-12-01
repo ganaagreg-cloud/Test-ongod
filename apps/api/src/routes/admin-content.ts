@@ -304,8 +304,16 @@ export async function adminContentRoutes(
 
   app.delete('/admin/episodes/:id', async (req, reply) => {
     const { id } = contentIdParamsSchema.parse(req.params);
-    await content.deleteEpisode(authOf(req).user, id);
+    // ADR-0110: "delete" moves the episode to the trash; the cron task removes it after 72 hours.
+    await content.trashEpisode(authOf(req).user, id);
     return reply.code(204).send();
+  });
+
+  app.post('/admin/episodes/:id/untrash', async (req) => {
+    const { id } = contentIdParamsSchema.parse(req.params);
+    return adminEpisodeResponseSchema.parse({
+      episode: await content.untrashEpisode(authOf(req).user, id),
+    });
   });
 
   app.post('/admin/episodes/:id/cover', async (req, reply) => {

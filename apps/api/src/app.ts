@@ -17,6 +17,7 @@ import { createGiftService } from './gifts/service';
 import { commentRoutes } from './routes/comments';
 import { createTagService } from './admin/tags';
 import { createAdminQueries } from './admin/queries';
+import { createAdminUsers } from './admin/users';
 import { createAuthGuard } from './auth/guard';
 import { AuthLimiter } from './auth/rate-limit';
 import { createAuthService } from './auth/service';
@@ -210,6 +211,7 @@ export async function buildApp(deps: AppDeps) {
         plans: createPlanService({ db }),
         gifts,
         comments,
+        users: createAdminUsers({ db, auth }),
       });
       await v1.register(commentRoutes, { comments, requireAuth });
       const contentService = createContentService({

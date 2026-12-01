@@ -294,7 +294,12 @@ export function useUserActions(userId: string) {
       api(`/admin/users/${userId}/devices/${deviceId}`, { method: 'DELETE' }),
     onSuccess: done,
   });
-  return { grant, removeDevice };
+  /** ADR-0110: delete a spam member account by hand (anonymised, like the member's own deletion). */
+  const removeUser = useMutation({
+    mutationFn: () => api(`/admin/users/${userId}`, { method: 'DELETE' }),
+    onSuccess: done,
+  });
+  return { grant, removeDevice, removeUser };
 }
 
 export function useCategoryActions() {
@@ -375,8 +380,18 @@ export function useEpisodeActions(episodeId: string | undefined) {
         schema: previewResponseSchema,
       }),
   });
+  /** ADR-0110: moves the episode to the trash (removed for good after 72 hours). */
   const remove = useMutation({
     mutationFn: () => api(`/admin/episodes/${episodeId}`, { method: 'DELETE' }),
+    onSuccess: done,
+  });
+  /** Takes the episode out of the trash again. */
+  const untrash = useMutation({
+    mutationFn: () =>
+      api(`/admin/episodes/${episodeId}/untrash`, {
+        method: 'POST',
+        schema: adminEpisodeResponseSchema,
+      }),
     onSuccess: done,
   });
   const transition = useMutation({
@@ -408,7 +423,7 @@ export function useEpisodeActions(episodeId: string | undefined) {
     },
     onSuccess: done,
   });
-  return { create, update, duplicate, preview, remove, transition, schedule, uploadCover };
+  return { create, update, duplicate, preview, remove, untrash, transition, schedule, uploadCover };
 }
 
 /** The undo of an archive: published again with the same date and no push (one call per item). */

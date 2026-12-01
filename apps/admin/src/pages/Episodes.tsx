@@ -1,5 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { BULK_MAX_IDS, type AdminEpisodeDto, type EpisodeStatus } from '@ongod/shared';
+import {
+  BULK_MAX_IDS,
+  TRASH_KEEP_HOURS,
+  type AdminEpisodeDto,
+  type EpisodeStatus,
+} from '@ongod/shared';
 import { Badge, Button, EmptyState, Icon, Input } from '@ongod/ui-web';
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -32,7 +37,7 @@ import { isStuckUpload } from '../lib/media';
 import { whenLabel } from '../lib/when';
 import { mn } from '../i18n/mn';
 
-const STATUSES: EpisodeStatus[] = ['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED'];
+const STATUSES: EpisodeStatus[] = ['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED', 'TRASHED'];
 const MEDIA_STATUSES = ['UPLOADING', 'PROCESSING', 'READY', 'FAILED'] as const;
 const SORTS = ['created', 'published', 'scheduled'] as const;
 type MediaFilter = (typeof MEDIA_STATUSES)[number] | 'NONE';
@@ -187,6 +192,16 @@ function buildColumns(
       cell: ({ row }) => (
         <span className="admin-media-cell">
           <EpisodeBadge status={row.original.status} />
+          {row.original.status === 'TRASHED' && row.original.purgeAt ? (
+            <span className="admin-hint">
+              {mn.episodes.trash.purgeIn(
+                Math.min(
+                  TRASH_KEEP_HOURS,
+                  Math.max(0, Math.ceil((Date.parse(row.original.purgeAt) - now) / 3_600_000)),
+                ),
+              )}
+            </span>
+          ) : null}
           {row.original.isFree ? <Badge tone="info">{mn.episodes.free}</Badge> : null}
         </span>
       ),
@@ -300,7 +315,10 @@ export function EpisodesPage() {
   });
   const items = useMemo(() => list.data?.items ?? [], [list.data]);
   const counts = list.data?.counts;
-  const countTotal = counts ? STATUSES.reduce((sum, s) => sum + counts[s], 0) : undefined;
+  // The trash is not part of "all" (ADR-0110).
+  const countTotal = counts
+    ? STATUSES.filter((s) => s !== 'TRASHED').reduce((sum, s) => sum + counts[s], 0)
+    : undefined;
 
   const selectedIds = Object.keys(selected);
   const columns = useMemo(

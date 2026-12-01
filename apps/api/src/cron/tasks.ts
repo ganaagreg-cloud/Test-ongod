@@ -1,11 +1,15 @@
 import {
+  TRASH_KEEP_HOURS,
   NOTIFICATION_KEEP_DAYS,
   PENDING_PAYMENT_TTL_DAYS,
   REMINDER_DAYS_BEFORE_END,
 } from '@ongod/shared';
+import { audit } from '../admin/audit';
 import { lockUser } from '../auth/service';
 import type { Db } from '../db';
+import { thumbPathOf } from '../catalog/media';
 import { enqueueEmail } from '../email';
+import { enqueueStorageDelete, enqueueStreamDelete, splitStored } from '../media/jobs';
 import { mn } from '../i18n/mn';
 import type { PaymentService } from '../payments/service';
 import { DAY_MS, ubDate } from '../lib/dates';
@@ -390,6 +394,49 @@ export const purgeUnverifiedSignups: CronTask = {
   },
 };
 
+/** At most this many trashed episodes are removed per tick (each one queues file deletions). */
+const PURGE_BATCH = 20;
+
+/**
+ * ADR-0110: an episode that has been in the trash for TRASH_KEEP_HOURS is removed for good. The row
+ * goes (its comments, saved items, progress, tags and playlist places cascade) and its files are
+ * deleted by queued jobs. Idempotent: the delete only matches a row that is still TRASHED and old
+ * enough, so a restore that wins the race keeps the episode.
+ */
+export const purgeTrashedEpisodes: CronTask = {
+  name: 'purgeTrashedEpisodes',
+  async run({ db, now }) {
+    const cutoff = new Date(now.getTime() - TRASH_KEEP_HOURS * 3_600_000);
+    const due = await db.episode.findMany({
+      where: { status: 'TRASHED', trashedAt: { lte: cutoff } },
+      select: { id: true },
+      orderBy: { trashedAt: 'asc' },
+      take: PURGE_BATCH,
+    });
+    let affected = 0;
+    for (const { id } of due) {
+      const removed = await db.$transaction(async (tx) => {
+        const row = await tx.episode.findFirst({
+          where: { id, status: 'TRASHED', trashedAt: { lte: cutoff } },
+          include: { mediaAssets: { select: { id: true, provider: true, path: true } } },
+        });
+        if (!row) return false;
+        const { paths, videoIds } = splitStored(row.mediaAssets);
+        if (row.coverPath) paths.push(row.coverPath, thumbPathOf(row.coverPath));
+        await tx.episode.delete({ where: { id } });
+        await enqueueStorageDelete(tx, paths);
+        await enqueueStreamDelete(tx, videoIds);
+        if (row.trashedById) {
+          await audit(tx, row.trashedById, 'episode.purge', 'Episode', id, { title: row.title });
+        }
+        return true;
+      });
+      if (removed) affected += 1;
+    }
+    return { affected };
+  },
+};
+
 export const cronTasks: CronTask[] = [
   expirePendingPayments,
   expireEndedSubscriptions,
@@ -398,4 +445,5 @@ export const cronTasks: CronTask[] = [
   purgeDoneJobs,
   purgeUnverifiedSignups,
   purgeOldNotifications,
+  purgeTrashedEpisodes,
 ];

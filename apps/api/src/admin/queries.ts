@@ -219,7 +219,7 @@ export function createAdminQueries(deps: { db: Db; now?: (() => Date) | undefine
         // Candidates only: an episode counts when its current (newest) file is the problem.
         db.episode.findMany({
           where: {
-            status: { not: 'ARCHIVED' },
+            status: { notIn: ['ARCHIVED', 'TRASHED'] },
             mediaAssets: {
               some: {
                 OR: [{ status: 'FAILED' }, { status: 'UPLOADING', updatedAt: { lt: stuckBefore } }],

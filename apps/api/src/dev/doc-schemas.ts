@@ -725,11 +725,23 @@ export const ROUTE_DOCS: Record<string, RouteDoc> = {
     responses: { 200: adminEpisodeResponseSchema },
   }),
   'DELETE /v1/admin/episodes/:id': admin(
-    'Delete a draft episode (its files are removed by a job)',
+    'Move an episode (any status) to the trash; it is removed for good after 72 hours',
     {
+      description:
+        'ADR-0110. Members stop seeing it at once. The cron task purgeTrashedEpisodes removes it, its files, comments, saved items and progress after 72 hours. 409 if it is already in the trash.',
       responses: { 204: noContent },
     },
   ),
+  'POST /v1/admin/episodes/:id/untrash': admin('Restore an episode from the trash', {
+    description:
+      'ADR-0110. A published episode comes back published, a scheduled one as a draft. 409 if it is not in the trash.',
+    responses: { 200: adminEpisodeResponseSchema },
+  }),
+  'DELETE /v1/admin/users/:id': admin('Delete a member account by hand (spam)', {
+    description:
+      'ADR-0110. The same deletion as the member own one: personal data anonymised, sessions and devices ended, payment records kept. 403 for an admin or owner account or for yourself. Audited as user.delete.',
+    responses: { 204: noContent },
+  }),
   'POST /v1/admin/episodes/:id/cover': admin('Upload the cover (JPEG, PNG, WebP, up to 10 MB)', {
     description:
       'multipart/form-data, field `cover`. Centre-cropped to 16:9 (1280x720 and 640x360), then stored by a job.',

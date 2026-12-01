@@ -131,6 +131,7 @@ tags: [index]
 | ADR-0107 | [[ADR-0107-gaps-in-client-legal-texts-filled]]                       | accepted                                                                                 |
 | ADR-0108 | [[ADR-0108-welcome-title-one-line-client-spelling]]                  | accepted                                                                                 |
 | ADR-0109 | [[ADR-0109-store-build-without-payment-code]]                        | accepted                                                                                 |
+| ADR-0110 | [[ADR-0110-admin-trash-spam-delete-password]]                        | accepted                                                                                 |
 
 ## Research
 

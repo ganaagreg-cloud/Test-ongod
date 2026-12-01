@@ -7,6 +7,7 @@ import type {
   PreviewResponse,
   UpdateEpisodeRequest,
 } from '@ongod/shared';
+import { TRASH_KEEP_HOURS } from '@ongod/shared';
 import { PLAY_URL_TTL_MS, thumbPathOf, type MediaUrls } from '../catalog/media';
 import type { Db, Prisma } from '../db';
 import { AppError } from '../errors';
@@ -20,7 +21,6 @@ import {
   enqueueStorageDelete,
   enqueueStreamDelete,
   PENDING_PATH,
-  splitStored,
 } from '../media/jobs';
 import { coverFiles, processCover } from '../media/cover';
 import type { UploadDirs } from '../media/storage';
@@ -97,6 +97,10 @@ export function createContentService(deps: {
       notifyOnPublish: row.notifyOnPublish,
       isFree: row.isFree,
       pushText: row.pushText,
+      trashedAt: row.trashedAt?.toISOString() ?? null,
+      purgeAt: row.trashedAt
+        ? new Date(row.trashedAt.getTime() + TRASH_KEEP_HOURS * 3_600_000).toISOString()
+        : null,
     };
   }
 
@@ -345,7 +349,8 @@ export function createContentService(deps: {
       };
       const where: Prisma.EpisodeWhereInput = {
         ...withoutStatus,
-        ...(query.status ? { status: query.status } : {}),
+        // The trash is its own tab: the other lists never show it (ADR-0110).
+        status: query.status ?? { not: 'TRASHED' },
       };
       const sortField = (
         { created: 'createdAt', published: 'publishedAt', scheduled: 'scheduledFor' } as const
@@ -361,7 +366,7 @@ export function createContentService(deps: {
         db.episode.count({ where }),
         db.episode.groupBy({ by: ['status'], where: withoutStatus, _count: { _all: true } }),
       ]);
-      const counts = { DRAFT: 0, SCHEDULED: 0, PUBLISHED: 0, ARCHIVED: 0 };
+      const counts = { DRAFT: 0, SCHEDULED: 0, PUBLISHED: 0, ARCHIVED: 0, TRASHED: 0 };
       for (const group of grouped) counts[group.status] = group._count._all;
       return {
         items: rows.map(toEpisodeDto),
@@ -423,9 +428,10 @@ export function createContentService(deps: {
         await db.$transaction(async (tx) => {
           const current = await tx.episode.findUnique({
             where: { id },
-            select: { seriesId: true, seriesPart: true },
+            select: { seriesId: true, seriesPart: true, status: true },
           });
           if (!current) throw new AppError(404, 'NOT_FOUND');
+          if (current.status === 'TRASHED') throw new AppError(409, 'EPISODE_STATE');
 
           const data: Prisma.EpisodeUncheckedUpdateInput = {};
           if (input.title !== undefined) data.title = input.title;
@@ -455,7 +461,7 @@ export function createContentService(deps: {
      * job that sends them to storage and points the episode at them.
      */
     async setCover(actor: User, id: string, image: Buffer) {
-      await loadEpisode(id);
+      if ((await loadEpisode(id)).status === 'TRASHED') throw new AppError(409, 'EPISODE_STATE');
       const coverId = randomUUID();
       await processCover(image, dirs, coverId);
       await db.$transaction(async (tx) => {
@@ -550,6 +556,7 @@ export function createContentService(deps: {
           include: { tags: { select: { tagId: true } } },
         });
         if (!source) throw new AppError(404, 'NOT_FOUND');
+        if (source.status === 'TRASHED') throw new AppError(409, 'EPISODE_STATE');
         const copy = await tx.episode.create({
           data: {
             title: source.title.slice(0, 200 - DUPLICATE_SUFFIX.length) + DUPLICATE_SUFFIX,
@@ -595,22 +602,63 @@ export function createContentService(deps: {
       };
     },
 
-    /** Only drafts can be deleted; the stored files are removed by a job. */
-    async deleteEpisode(actor: User, id: string) {
+    /**
+     * ADR-0110: "delete" moves an episode of any status to the trash. It disappears for members
+     * at once (they only ever see PUBLISHED); the cron task `purgeTrashedEpisodes` removes it for
+     * good after TRASH_KEEP_HOURS, with its files, comments, saved items and progress.
+     */
+    async trashEpisode(actor: User, id: string) {
       await db.$transaction(async (tx) => {
         const row = await tx.episode.findUnique({
           where: { id },
-          include: { mediaAssets: { select: { id: true, provider: true, path: true } } },
+          select: { status: true, title: true },
         });
         if (!row) throw new AppError(404, 'NOT_FOUND');
-        if (row.status !== 'DRAFT') throw new AppError(409, 'EPISODE_STATE');
-        const { paths, videoIds } = splitStored(row.mediaAssets);
-        if (row.coverPath) paths.push(row.coverPath, thumbPathOf(row.coverPath));
-        await tx.episode.delete({ where: { id } });
-        await enqueueStorageDelete(tx, paths);
-        await enqueueStreamDelete(tx, videoIds);
-        await audit(tx, actor.id, 'episode.delete', 'Episode', id, { title: row.title });
+        const done = await tx.episode.updateMany({
+          where: { id, status: row.status, NOT: { status: 'TRASHED' } },
+          data: {
+            status: 'TRASHED',
+            trashedAt: now(),
+            trashedFrom: row.status,
+            trashedById: actor.id,
+          },
+        });
+        if (done.count !== 1) throw new AppError(409, 'EPISODE_STATE');
+        await audit(tx, actor.id, 'episode.trash', 'Episode', id, {
+          title: row.title,
+          from: row.status,
+        });
       });
+    },
+
+    /**
+     * TRASHED -> the status it had before. A scheduled one comes back as a DRAFT (its time may
+     * have passed); a published one comes back published, with its date, and sends no push.
+     */
+    async untrashEpisode(actor: User, id: string) {
+      await db.$transaction(async (tx) => {
+        const row = await tx.episode.findUnique({
+          where: { id },
+          select: { status: true, trashedFrom: true },
+        });
+        if (!row) throw new AppError(404, 'NOT_FOUND');
+        if (row.status !== 'TRASHED') throw new AppError(409, 'EPISODE_STATE');
+        const back =
+          row.trashedFrom === 'SCHEDULED' || !row.trashedFrom ? 'DRAFT' : row.trashedFrom;
+        const done = await tx.episode.updateMany({
+          where: { id, status: 'TRASHED' },
+          data: {
+            status: back,
+            trashedAt: null,
+            trashedFrom: null,
+            trashedById: null,
+            ...(row.trashedFrom === 'SCHEDULED' ? { scheduledFor: null } : {}),
+          },
+        });
+        if (done.count !== 1) throw new AppError(409, 'EPISODE_STATE');
+        await audit(tx, actor.id, 'episode.untrash', 'Episode', id, { to: back });
+      });
+      return this.getEpisode(id);
     },
 
     /**
@@ -619,6 +667,7 @@ export function createContentService(deps: {
      */
     async retryMedia(actor: User, id: string) {
       const row = await loadEpisode(id);
+      if (row.status === 'TRASHED') throw new AppError(409, 'EPISODE_STATE');
       const asset = row.mediaAssets[0];
       if (!asset || asset.status !== 'FAILED') throw new AppError(409, 'EPISODE_STATE');
       await db.$transaction(async (tx) => {

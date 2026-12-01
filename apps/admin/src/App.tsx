@@ -15,6 +15,7 @@ import { PlaylistEditPage } from './pages/PlaylistEdit';
 import { PlaylistsPage } from './pages/Playlists';
 import { SeriesEditPage } from './pages/SeriesEdit';
 import { SeriesPage } from './pages/Series';
+import { ChangePasswordPage } from './pages/ChangePassword';
 import { CommentsPage } from './pages/Comments';
 import { GiftsPage } from './pages/Gifts';
 import { PlansPage } from './pages/Plans';
@@ -74,6 +75,7 @@ export function App() {
             <Route path="tags" element={<TagsPage />} />
             <Route path="comments" element={<CommentsPage />} />
             <Route path="audit" element={<AuditPage />} />
+            <Route path="password" element={<ChangePasswordPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
