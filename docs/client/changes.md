@@ -134,3 +134,11 @@ Dates are when the entries were logged; the requests came from earlier planning 
 - **Price:** not quoted.
 - **Status:** **done in code on 2026-11-13**: [[ADR-0102-day-night-login-portrait-white-admin|ADR-0102]]. Needs a new app build.
 - **Notes:** the client must confirm they may use the painting (artist's signature visible). Default mode is day; one constant changes it.
+
+### 2026-12-01: Three admin requests (password change, video trash, delete spam accounts)
+
+- **Client asked** (relayed by Ganaa from a chat, 2026-12-01): (1) "add change admin password"; (2) deleting a video asks "are you sure?" (yes/no), then the video goes into a trash bin and is removed for good after **72 hours**; (3) make it possible to delete spam accounts **by hand** (from the admin). She also asked what "Шошго" means (answer: tags, the labels on episodes).
+- **In scope:** no, all three are new. Today: the admin panel has no page to change the admin's own password; "Бичлэг устгах" exists but only for **draft** episodes and deletes at once (confirmation already exists); the admin can mute a user's comments and grant access, but cannot delete an account.
+- **Price:** not quoted.
+- **Status:** **not started**; waiting for Ganaa's answers (below) and a price decision. No code written.
+- **Questions:** (1) only the logged-in admin changing their own password (current password asked), or also an owner resetting another admin's? (2) trash for episodes only? Is a published episode deletable (hidden from members at once)? Can it be restored within the 72 hours? After 72 hours do we also remove its audio/video file, comments, saved items and listening progress? (3) delete = anonymise like the member's own deletion (keeps payment records), or remove completely when the account never paid? Who may do it (owner only or any admin)? Audit entry and a confirmation each time.
