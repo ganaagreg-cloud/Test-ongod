@@ -1,5 +1,5 @@
 import type { AdminEpisodeDto } from '@ongod/shared';
-import { IconButton, useToast } from '@ongod/ui-web';
+import { Button, IconButton, useToast } from '@ongod/ui-web';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useEpisodeActions, useUnarchive } from '../api/queries';
@@ -18,14 +18,34 @@ export function EpisodeRowTools({ episode }: { episode: AdminEpisodeDto }) {
   const t = mn.episodes.row;
   const navigate = useNavigate();
   const toast = useToast();
-  const { duplicate, transition } = useEpisodeActions(episode.id);
+  const { duplicate, transition, remove, untrash } = useEpisodeActions(episode.id);
   const unarchive = useUnarchive();
   const [previewing, setPreviewing] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const canPreview = episode.media?.status === 'READY';
   // The server archives published items only.
   const canArchive = episode.status === 'PUBLISHED';
+
+  // In the trash only "restore" is offered (ADR-0110).
+  if (episode.status === 'TRASHED') {
+    return (
+      <span className="admin-row-tools" onClick={stop} onKeyDown={stop}>
+        <Button
+          variant="secondary"
+          loading={untrash.isPending}
+          onClick={() =>
+            untrash.mutate(undefined, {
+              onSuccess: () => toast.show(mn.episodes.trash.restored, { tone: 'success' }),
+            })
+          }
+        >
+          {mn.episodes.trash.restore}
+        </Button>
+      </span>
+    );
+  }
 
   return (
     <span className="admin-row-tools" onClick={stop} onKeyDown={stop}>
@@ -66,6 +86,15 @@ export function EpisodeRowTools({ episode }: { episode: AdminEpisodeDto }) {
             >
               {t.archive}
             </MenuItem>
+            <MenuItem
+              tone="danger"
+              onClick={() => {
+                close();
+                setDeleting(true);
+              }}
+            >
+              {mn.episodes.deleteEpisode}
+            </MenuItem>
           </>
         )}
       </Menu>
@@ -93,6 +122,18 @@ export function EpisodeRowTools({ episode }: { episode: AdminEpisodeDto }) {
           });
         }}
         onClose={() => setArchiving(false)}
+      />
+      <ConfirmDialog
+        open={deleting}
+        title={mn.episodes.deleteConfirmTitle}
+        text={mn.episodes.deleteConfirmText(episode.title, episode.status === 'PUBLISHED')}
+        confirmLabel={mn.common.delete}
+        tone="destructive"
+        onConfirm={async () => {
+          await remove.mutateAsync();
+          toast.show(mn.episodes.deleted, { tone: 'success' });
+        }}
+        onClose={() => setDeleting(false)}
       />
     </span>
   );

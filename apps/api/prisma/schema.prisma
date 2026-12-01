@@ -70,6 +70,8 @@ enum EpisodeStatus {
   SCHEDULED
   PUBLISHED
   ARCHIVED
+  // The admin's trash (ADR-0110): hidden from members, restorable, removed for good after 72 hours.
+  TRASHED
 }
 
 enum MediaKind {
@@ -401,6 +403,11 @@ model Episode {
   notifyOnPublish Boolean       @default(true)
   isFree          Boolean       @default(false)
   pushText        String?       @db.Text
+  // Set while status is TRASHED: when it went to the trash and the status to restore it to.
+  trashedAt       DateTime?
+  trashedFrom     EpisodeStatus?
+  // The admin who trashed it: the actor of the audit entry when the cleanup removes it.
+  trashedById     String?
 
   category         Category           @relation(fields: [categoryId], references: [id])
   series           Series?            @relation(fields: [seriesId], references: [id], onDelete: SetNull)

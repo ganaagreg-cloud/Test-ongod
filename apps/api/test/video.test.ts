@@ -31,7 +31,7 @@ import {
   wavFile,
   type App,
 } from './content-helpers';
-import { testDb, testMediaRuntime } from './helpers';
+import { CRON_SECRET, testDb, testMediaRuntime } from './helpers';
 
 // ADR-0038: one media file per episode, audio or video; video goes through Bunny Stream.
 
@@ -332,7 +332,7 @@ describe('video upload over tus, processed by Bunny Stream', () => {
     expect(stream.deleted).toEqual([afterVideo[0]!.path]);
   });
 
-  it('a new upload over a FAILED video deletes that video at Bunny; deleting a draft deletes its video', async () => {
+  it('a new upload over a FAILED video deletes that video at Bunny; a deleted draft loses its video after the 72-hour trash', async () => {
     stream.state.outcome = 'failed';
     await upload(videoBytes());
     await runMediaJobs(runtime);
@@ -348,8 +348,22 @@ describe('video upload over tus, processed by Bunny Stream', () => {
     const [ready] = await assets();
     expect(ready!.status).toBe('READY');
 
+    // ADR-0110: "delete" moves the episode to the trash; the video stays at Bunny meanwhile.
     const res = await call(app, 'DELETE', `/v1/admin/episodes/${episodeId}`, adminToken);
     expect(res.statusCode).toBe(204);
+    await runMediaJobs(runtime);
+    expect(stream.deleted).not.toContain(ready!.path);
+    // After 72 hours the cleanup removes the episode and queues the video's deletion.
+    await testDb.episode.update({
+      where: { id: episodeId },
+      data: { trashedAt: new Date(Date.now() - 73 * HOUR) },
+    });
+    const tick = await app.inject({
+      method: 'POST',
+      url: '/v1/cron/tick',
+      headers: { 'x-cron-secret': CRON_SECRET },
+    });
+    expect(tick.json().tasks.purgeTrashedEpisodes).toEqual({ affected: 1 });
     await runMediaJobs(runtime);
     expect(stream.deleted).toContain(ready!.path);
   });

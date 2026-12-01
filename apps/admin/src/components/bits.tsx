@@ -67,6 +67,7 @@ export const EPISODE_TONE: Record<keyof typeof mn.episodes.status, BadgeTone> = 
   SCHEDULED: 'info',
   PUBLISHED: 'success',
   ARCHIVED: 'neutral',
+  TRASHED: 'danger',
 };
 
 export function EpisodeBadge({ status }: { status: keyof typeof mn.episodes.status }) {

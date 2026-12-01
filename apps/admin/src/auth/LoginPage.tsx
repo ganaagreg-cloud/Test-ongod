@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { formatDateTime } from '../lib/format';
 import { mn } from '../i18n/mn';
 import { useAuth, type Gate } from './AuthContext';
+import { ForgotPasswordPage } from './ForgotPassword';
 
 export function AuthFrame({
   title,
@@ -35,6 +36,7 @@ export function LoginPage({ forbidden }: { forbidden?: Extract<Gate, { stage: 'f
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
   const [devices, setDevices] = useState<DeviceDto[]>();
+  const [forgot, setForgot] = useState(false);
 
   async function submit(event: FormEvent, removeDeviceId?: string) {
     event.preventDefault();
@@ -66,6 +68,8 @@ export function LoginPage({ forbidden }: { forbidden?: Extract<Gate, { stage: 'f
       </AuthFrame>
     );
   }
+
+  if (forgot) return <ForgotPasswordPage onBack={() => setForgot(false)} />;
 
   return (
     <AuthFrame title={mn.login.title} text={mn.login.text}>
@@ -114,6 +118,9 @@ export function LoginPage({ forbidden }: { forbidden?: Extract<Gate, { stage: 'f
         ) : null}
         <Button type="submit" loading={pending} disabled={identifier === '' || password === ''}>
           {mn.login.submit}
+        </Button>
+        <Button variant="ghost" onClick={() => setForgot(true)}>
+          {mn.login.forgot}
         </Button>
       </form>
     </AuthFrame>

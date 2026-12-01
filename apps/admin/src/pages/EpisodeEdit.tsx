@@ -5,6 +5,7 @@ import {
   MAX_COVER_BYTES,
   maxBytesOf,
   mediaKindOfFile,
+  TRASH_KEEP_HOURS,
   type AdminEpisodeDto,
   type CreateEpisodeRequest,
 } from '@ongod/shared';
@@ -802,23 +803,49 @@ function NotifyFields({ values, set }: { values: Values; set: (patch: Partial<Va
 function DeleteSection({ episode }: { episode: AdminEpisodeDto }) {
   const navigate = useNavigate();
   const toast = useToast();
-  const { remove } = useEpisodeActions(episode.id);
+  const { remove, untrash } = useEpisodeActions(episode.id);
   const [confirming, setConfirming] = useState(false);
+  const now = useNow();
+
+  // ADR-0110: any status can be deleted (moved to the trash, restorable for 72 hours).
+  if (episode.status === 'TRASHED') {
+    return (
+      <section className="admin-card admin-card--danger" aria-label={t.deleteEpisode}>
+        <p className="admin-hint">{t.trash.inTrash}</p>
+        {episode.purgeAt ? (
+          <p className="admin-hint">
+            {t.trash.purgeIn(
+              Math.min(
+                TRASH_KEEP_HOURS,
+                Math.max(0, Math.ceil((Date.parse(episode.purgeAt) - now) / 3_600_000)),
+              ),
+            )}
+          </p>
+        ) : null}
+        <Button
+          variant="secondary"
+          loading={untrash.isPending}
+          onClick={() =>
+            untrash.mutate(undefined, {
+              onSuccess: () => toast.show(t.trash.restored, { tone: 'success' }),
+            })
+          }
+        >
+          {t.trash.restore}
+        </Button>
+      </section>
+    );
+  }
 
   return (
     <section className="admin-card admin-card--danger" aria-label={t.deleteEpisode}>
-      <Button
-        variant="secondary"
-        disabled={episode.status !== 'DRAFT'}
-        onClick={() => setConfirming(true)}
-      >
+      <Button variant="secondary" onClick={() => setConfirming(true)}>
         {t.deleteEpisode}
       </Button>
-      {episode.status !== 'DRAFT' ? <p className="admin-hint">{t.deleteOnlyDraft}</p> : null}
       <ConfirmDialog
         open={confirming}
         title={t.deleteConfirmTitle}
-        text={t.deleteConfirmText(episode.title)}
+        text={t.deleteConfirmText(episode.title, episode.status === 'PUBLISHED')}
         confirmLabel={mn.common.delete}
         tone="destructive"
         onClose={() => setConfirming(false)}

@@ -77,7 +77,7 @@ export const adminSeriesDetailSchema = adminSeriesSchema.extend({
     z.object({
       id: z.string(),
       title: z.string(),
-      status: z.enum(['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED']),
+      status: z.enum(['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED', 'TRASHED']),
       seriesPart: z.number().int().nullable(),
     }),
   ),
@@ -120,7 +120,7 @@ export const adminPlaylistDetailSchema = adminPlaylistSchema.extend({
     z.object({
       id: z.string(),
       title: z.string(),
-      status: z.enum(['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED']),
+      status: z.enum(['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED', 'TRASHED']),
       position: z.number().int(),
     }),
   ),
@@ -156,7 +156,16 @@ export const playlistItemParamsSchema = z.object({ id: idSchema, episodeId: idSc
 
 // ---- Episodes ----
 
-export const episodeStatusSchema = z.enum(['DRAFT', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED']);
+export const episodeStatusSchema = z.enum([
+  'DRAFT',
+  'SCHEDULED',
+  'PUBLISHED',
+  'ARCHIVED',
+  'TRASHED',
+]);
+
+/** ADR-0110: an episode in the admin's trash is removed for good after this many hours. */
+export const TRASH_KEEP_HOURS = 72;
 export type EpisodeStatus = z.infer<typeof episodeStatusSchema>;
 export const mediaStatusSchema = z.enum(['UPLOADING', 'PROCESSING', 'READY', 'FAILED']);
 /** An upload whose row has not changed for this long is treated as stuck (admin list, dashboard). */
@@ -218,6 +227,9 @@ export const adminEpisodeSchema = z.object({
   notifyOnPublish: z.boolean(),
   isFree: z.boolean(),
   pushText: z.string().nullable(),
+  /** Set while the episode is in the trash: when it went there and when it will be removed. */
+  trashedAt: z.iso.datetime().nullable(),
+  purgeAt: z.iso.datetime().nullable(),
 });
 export type AdminEpisodeDto = z.infer<typeof adminEpisodeSchema>;
 export const adminEpisodeResponseSchema = z.object({ episode: adminEpisodeSchema });

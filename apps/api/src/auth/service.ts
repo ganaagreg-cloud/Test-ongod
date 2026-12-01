@@ -630,7 +630,14 @@ export function createAuthService(deps: { db: Db; env: Env }) {
     },
 
     /** Soft delete: anonymize personal data, revoke sessions, keep subscriptions and payments. */
-    async deleteAccount(userId: string): Promise<void> {
+    /**
+     * `onDeleted` runs inside the same transaction, only when this call did the deleting (the
+     * admin's delete uses it for the audit entry, ADR-0110).
+     */
+    async deleteAccount(
+      userId: string,
+      onDeleted?: (tx: Prisma.TransactionClient) => Promise<void>,
+    ): Promise<void> {
       await db.$transaction(async (tx) => {
         await lockUser(tx, userId);
         const done = await tx.user.updateMany({
@@ -652,6 +659,7 @@ export function createAuthService(deps: { db: Db; env: Env }) {
         await tx.device.deleteMany({ where: { userId } });
         await tx.authIdentity.deleteMany({ where: { userId } });
         await tx.emailCode.deleteMany({ where: { userId } });
+        if (onDeleted) await onDeleted(tx);
       });
     },
   };

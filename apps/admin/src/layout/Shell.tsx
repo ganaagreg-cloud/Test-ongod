@@ -1,6 +1,6 @@
 import { Icon, MountainLine } from '@ongod/ui-web';
 import type { IconName } from '@ongod/tokens';
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useAdmin, useAuth } from '../auth/AuthContext';
 import { Menu, MenuItem } from '../components/Menu';
 import { mn } from '../i18n/mn';
@@ -48,6 +48,7 @@ const initialsOf = (user: { firstName?: string; lastName?: string; username: str
 export function Shell() {
   const user = useAdmin();
   const { logout } = useAuth();
+  const navigate = useNavigate();
   return (
     <div className="admin-shell">
       <a className="ui-skip-link" href="#main">
@@ -90,14 +91,24 @@ export function Shell() {
             }
           >
             {(close) => (
-              <MenuItem
-                onClick={() => {
-                  close();
-                  void logout();
-                }}
-              >
-                {mn.nav.logout}
-              </MenuItem>
+              <>
+                <MenuItem
+                  onClick={() => {
+                    close();
+                    void navigate('/password');
+                  }}
+                >
+                  {mn.nav.changePassword}
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    close();
+                    void logout();
+                  }}
+                >
+                  {mn.nav.logout}
+                </MenuItem>
+              </>
             )}
           </Menu>
         </div>

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { AuditEntryDto, SubscriptionDto } from '@ongod/shared';
 import { Badge, Button, Input, Notice, Skeleton, Textarea, useToast } from '@ongod/ui-web';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { plansQuery, useDecisions, useUserActions, userQuery } from '../api/queries';
 import {
   AccessBadge,
@@ -106,6 +106,7 @@ export function UserDetailPage() {
         </div>
       </div>
 
+      <DeleteUserCard userId={user.id} name={name} role={user.role} status={user.status} />
       <DevicesCard userId={user.id} devices={devices} />
       <HistoryCard subscriptions={subscriptions} audit={audit} />
 
@@ -475,5 +476,46 @@ function SubscriptionItem({
         {log.revoke?.refund ? <Cell label={t.fields.refund}>{t.refundMarked}</Cell> : null}
       </dl>
     </li>
+  );
+}
+
+/** ADR-0110: an admin deletes a spam member account by hand. Never an admin or owner account. */
+function DeleteUserCard({
+  userId,
+  name,
+  role,
+  status,
+}: {
+  userId: string;
+  name: string;
+  role: 'USER' | 'ADMIN' | 'OWNER';
+  status: string;
+}) {
+  const t = mn.users.detail;
+  const toast = useToast();
+  const navigate = useNavigate();
+  const { removeUser } = useUserActions(userId);
+  const [confirming, setConfirming] = useState(false);
+  if (role !== 'USER' || status === 'DELETED') return null;
+  return (
+    <section className="admin-card admin-card--danger" aria-label={t.deleteAccount}>
+      <Button variant="secondary" onClick={() => setConfirming(true)}>
+        {t.deleteAccount}
+      </Button>
+      <p className="admin-hint">{t.deleteHint}</p>
+      <ConfirmDialog
+        open={confirming}
+        title={t.deleteTitle}
+        text={t.deleteText(name)}
+        confirmLabel={mn.common.delete}
+        tone="destructive"
+        onClose={() => setConfirming(false)}
+        onConfirm={async () => {
+          await removeUser.mutateAsync();
+          toast.show(t.deleted, { tone: 'success' });
+          void navigate('/users', { replace: true });
+        }}
+      />
+    </section>
   );
 }

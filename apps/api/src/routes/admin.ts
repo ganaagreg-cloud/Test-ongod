@@ -28,6 +28,7 @@ import {
   revokeRequestSchema,
 } from '@ongod/shared';
 import type { AdminQueries } from '../admin/queries';
+import type { AdminUsers } from '../admin/users';
 import type { DecisionService } from '../admin/decisions';
 import type { AdminGuards } from '../admin/guard';
 import type { PlanService } from '../admin/plans';
@@ -48,9 +49,10 @@ export async function adminRoutes(
     plans: PlanService;
     gifts: GiftService;
     comments: CommentService;
+    users: AdminUsers;
   },
 ) {
-  const { guards, decisions, queries, plans, gifts, comments } = opts;
+  const { guards, decisions, queries, plans, gifts, comments, users } = opts;
   app.addHook('onSend', async (_req, reply) => {
     reply.header('cache-control', 'private, no-store');
   });
@@ -165,6 +167,13 @@ export async function adminRoutes(
     admin.get('/admin/users/:id', async (req) => {
       const { id } = adminIdParamsSchema.parse(req.params);
       return adminUserDetailResponseSchema.parse(await queries.userDetail(id));
+    });
+
+    // ADR-0110: delete a member account by hand (spam). Any admin; audited; never an admin account.
+    admin.delete('/admin/users/:id', async (req, reply) => {
+      const { id } = adminIdParamsSchema.parse(req.params);
+      await users.deleteMember(authOf(req).user, id);
+      return reply.code(204).send();
     });
 
     admin.post('/admin/users/:id/grants', async (req, reply) => {
