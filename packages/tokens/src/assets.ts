@@ -39,6 +39,7 @@ export type IconName =
   | 'trash'
   | 'edit'
   | 'eye'
+  | 'eyeOff'
   | 'gift';
 
 /** Path data per icon; `filled` icons are painted solid instead of stroked. */
@@ -123,6 +124,14 @@ export const iconPaths: Record<IconName, { paths: readonly string[]; filled?: tr
     paths: [
       'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z',
       'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+    ],
+  },
+  /** The eye with a slash: "hide password" (password fields, show/hide toggle). */
+  eyeOff: {
+    paths: [
+      'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z',
+      'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+      'M4 4l16 16',
     ],
   },
   mail: {

@@ -15,6 +15,9 @@ export const mn = {
     retry: 'Дахин оролдох',
     cancel: 'Болих',
     or: 'эсвэл',
+    /** Screen-reader names of the eye button on password fields. */
+    showPassword: 'Нууц үгийг харуулах',
+    hidePassword: 'Нууц үгийг нуух',
   },
 
   errors: {
