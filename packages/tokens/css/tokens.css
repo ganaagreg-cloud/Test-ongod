@@ -123,6 +123,7 @@
   --layout-marquee-top: 70px;
   --layout-marquee-bleed: 60px;
   --layout-hero-tracking: 1px;
+  --layout-hero-title-width-per-point: 6.4px;
   --layout-welcome-text-max: 290px;
   --layout-icon-tile: 56px;
   --layout-play-button: 52px;
