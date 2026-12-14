@@ -125,8 +125,12 @@ describe('episode list', () => {
     });
     expect(new URL(body.items[0].coverUrl).host).toBe('test-zone.b-cdn.net');
     expect(new URL(body.items[0].thumbUrl).pathname).toMatch(/-400\.webp$/);
-    // Apps never show prices, bank details, plans or payment buttons.
-    expect(JSON.stringify(body)).not.toMatch(/price|plan|amount|bank|mnt/i);
+    // Apps never show prices, bank details, plans or payment buttons. Random ids and signed URL
+    // tokens are left out of the check: they can contain "mnt" or "plan" by chance.
+    const withoutRandom = JSON.stringify(body, (key, value: unknown) =>
+      key === 'id' || key.endsWith('Url') ? undefined : value,
+    );
+    expect(withoutRandom).not.toMatch(/price|plan|amount|bank|mnt/i);
     // Audio paths are never exposed in the catalog; only play returns a (signed) audio URL.
     expect(JSON.stringify(body)).not.toContain('audio.mp3');
   });
