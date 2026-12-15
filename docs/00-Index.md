@@ -133,6 +133,7 @@ tags: [index]
 | ADR-0109 | [[ADR-0109-store-build-without-payment-code]]                        | accepted                                                                                 |
 | ADR-0110 | [[ADR-0110-admin-trash-spam-delete-password]]                        | accepted                                                                                 |
 | ADR-0111 | [[ADR-0111-password-show-hide-toggle]]                               | accepted                                                                                 |
+| ADR-0112 | [[ADR-0112-watch-time-and-running-costs]]                            | accepted                                                                                 |
 
 ## Research
 
@@ -151,6 +152,7 @@ tags: [index]
 | [[R-bunny-pricing]]                   | VERIFIED   | 2027-01-06    |
 | [[R-bunny-free-encoding-queue]]       | VERIFIED   | 2027-01-27    |
 | [[R-bunny-stream]]                    | TO-VERIFY  | 2027-01-16    |
+| [[R-bunny-billing-api]]               | VERIFIED   | 2027-03-15    |
 | [[R-wire-qpay-gateway]]               | TO-VERIFY  | 2026-11-19    |
 | [[R-bunny-token-auth]]                | VERIFIED   | 2027-01-06    |
 | [[R-claude-code-commands]]            | VERIFIED   | 2026-12-07    |

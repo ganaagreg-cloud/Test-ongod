@@ -143,3 +143,11 @@ Dates are when the entries were logged; the requests came from earlier planning 
 - **Answers** (Ganaa, 2026-12-01): the admin can reset a forgotten password; the trash is for every content, a published one can be deleted with a warning; any admin can delete spam accounts.
 - **Status:** **done in code on 2026-12-01**: [[ADR-0110-admin-trash-spam-delete-password|ADR-0110]]. Needs a server deploy. Open: restore during the 72 hours and the removal of attached data are our assumptions (ADR-0110); price not quoted.
 - **Questions:** (1) only the logged-in admin changing their own password (current password asked), or also an owner resetting another admin's? (2) trash for episodes only? Is a published episode deletable (hidden from members at once)? Can it be restored within the 72 hours? After 72 hours do we also remove its audio/video file, comments, saved items and listening progress? (3) delete = anonymise like the member's own deletion (keeps payment records), or remove completely when the account never paid? Who may do it (owner only or any admin)? Audit entry and a confirmation each time.
+
+### 2026-12-15: Average watch time on the Profile, running costs and renewals on the admin dashboard
+
+- **Client asked** (relayed by Ganaa, 2026-12-15): (1) average watch time on the Profile in the app; (2) on the admin dashboard: server cost and usage, the Bunny balance (үлдэгдэл) with a reminder, the domain expiry date with a reminder, and similar renewals.
+- **In scope:** no, both are new. Watch time needs a new listening log (the app kept only the last position); the dashboard had no cost or server content ([[ADR-0056-admin-dashboard-overview|ADR-0056]]).
+- **Price:** **paid** (Ganaa, 2026-12-15: "they paid it all"). Amount not stated here; quoted range was watch time 400,000 ₮ + admin cost panel 600,000 ₮ (ASSUMPTION based on the brief's add-on range).
+- **Status:** **done in code on 2026-12-15**: [[ADR-0112-watch-time-and-running-costs|ADR-0112]]. Needs a server deploy (migration) and, for the Profile number, a new store build after the Play production review.
+- **Notes:** Bunny balance is automatic once `BUNNY_ACCOUNT_API_KEY` is set on the server ([[R-bunny-billing-api]]). The VPS cost and the domain date are typed in by hand on the new "Сунгалт, төлбөр" page. Watch time counts from the new app build on.

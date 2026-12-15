@@ -33,7 +33,13 @@ const GROUPS: ReadonlyArray<{ label?: string; items: NavItem[] }> = [
       { to: '/comments', label: mn.nav.comments, icon: 'info' },
     ],
   },
-  { label: mn.nav.groupSystem, items: [{ to: '/audit', label: mn.nav.audit, icon: 'settings' }] },
+  {
+    label: mn.nav.groupSystem,
+    items: [
+      { to: '/renewals', label: mn.nav.renewals, icon: 'bell' },
+      { to: '/audit', label: mn.nav.audit, icon: 'settings' },
+    ],
+  },
 ];
 
 const displayName = (user: { firstName?: string; lastName?: string; username: string }) =>

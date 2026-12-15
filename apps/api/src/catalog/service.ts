@@ -15,6 +15,7 @@ import type {
 import type { Db, Prisma } from '../db';
 import { AppError } from '../errors';
 import type { Session, User } from '../generated/prisma/client';
+import { ubDate } from '../lib/dates';
 import { escapeLike } from '../lib/like';
 import { decodeCursor, pageAfter, type Direction, type Entry } from './cursor';
 import { PLAY_URL_TTL_MS, type MediaUrls } from './media';
@@ -190,6 +191,48 @@ export function createCatalogService(deps: CatalogDeps) {
 
   /** Create-if-missing races (two parallel PUTs) surface as P2002; the row exists then. */
   const isDuplicate = (err: unknown) => (err as { code?: string } | null)?.code === 'P2002';
+
+  /** ADR-0112: add played seconds to the member's Ulaanbaatar day (atomic increment). */
+  const addListened = async (userId: string, seconds: number) => {
+    const day = ubDate(clock());
+    const where = { userId_day: { userId, day } };
+    const data = { seconds: { increment: seconds } };
+    try {
+      await db.listenDay.upsert({ where, create: { userId, day, seconds }, update: data });
+    } catch (err) {
+      if (!isDuplicate(err)) throw err;
+      await db.listenDay.update({ where, data });
+    }
+  };
+
+  /** Average per day over the last 30 days, or since the first logged day when that is later. */
+  const listening = async (userId: string): Promise<MeStats['listening']> => {
+    const now = clock();
+    const today = ubDate(now);
+    const from = ubDate(new Date(now.getTime() - 29 * DAY_MS));
+    const weekFrom = ubDate(new Date(now.getTime() - 6 * DAY_MS));
+    const [rows, first] = await Promise.all([
+      db.listenDay.findMany({
+        where: { userId, day: { gte: from, lte: today } },
+        select: { day: true, seconds: true },
+      }),
+      db.listenDay.findFirst({ where: { userId }, orderBy: { day: 'asc' }, select: { day: true } }),
+    ]);
+    const last30DaysSec = rows.reduce((sum, r) => sum + r.seconds, 0);
+    const last7DaysSec = rows
+      .filter((r) => r.day >= weekFrom)
+      .reduce((sum, r) => sum + r.seconds, 0);
+    const start = first && first.day > from ? first.day : from;
+    const countedDays = first
+      ? Math.round((Date.parse(today) - Date.parse(start)) / DAY_MS) + 1
+      : 0;
+    return {
+      averagePerDaySec: countedDays > 0 ? Math.round(last30DaysSec / countedDays) : 0,
+      countedDays,
+      last7DaysSec,
+      last30DaysSec,
+    };
+  };
 
   return {
     categories: () => categories(clock()),
@@ -434,6 +477,7 @@ export function createCatalogService(deps: CatalogDeps) {
       return {
         completedEpisodes: rows.filter((r) => r.completed).length,
         listenedSec,
+        listening: await listening(userId),
       };
     },
 
@@ -512,6 +556,7 @@ export function createCatalogService(deps: CatalogDeps) {
         if (!isDuplicate(err)) throw err;
         await db.playbackProgress.update({ where, data });
       }
+      if (body.listenedSec) await addListened(userId, body.listenedSec);
     },
 
     async save(userId: string, episodeId: string): Promise<void> {

@@ -2,6 +2,11 @@
 // packages/shared. The routes themselves validate with zod inside the handler, so nothing
 // here changes how the API behaves; a test fails when a route has no entry.
 import {
+  opsResponseSchema,
+  renewalResponseSchema,
+  renewalsResponseSchema,
+  createRenewalRequestSchema,
+  updateRenewalRequestSchema,
   adminCommentsPageSchema,
   blockedUsersResponseSchema,
   commentResponseSchema,
@@ -577,6 +582,33 @@ export const ROUTE_DOCS: Record<string, RouteDoc> = {
     responses: { 200: adminCategoryResponseSchema },
   }),
   'DELETE /v1/admin/categories/:id': admin('Delete an empty category', {
+    responses: { 204: noContent },
+  }),
+  'GET /v1/admin/ops': admin(
+    'Costs and server for the dashboard: Bunny balance, CPU/RAM/disk, renewals, watch time, warnings (ADR-0112)',
+    {
+      responses: { 200: opsResponseSchema },
+    },
+  ),
+  'GET /v1/admin/renewals': admin('Renewals (VPS, domain, ...), soonest first', {
+    responses: { 200: renewalsResponseSchema },
+  }),
+  'POST /v1/admin/renewals': admin('Add a renewal; a YYYY-MM-DD date is that Ulaanbaatar day', {
+    body: createRenewalRequestSchema,
+    responses: { 201: renewalResponseSchema },
+  }),
+  'PATCH /v1/admin/renewals/:id': admin('Change a renewal', {
+    body: updateRenewalRequestSchema,
+    responses: { 200: renewalResponseSchema },
+  }),
+  'POST /v1/admin/renewals/:id/renewed': admin(
+    'Paid: move the due date one period on (409 if it changed meanwhile)',
+    {
+      body: z.object({ expectDueAt: z.iso.datetime() }),
+      responses: { 200: renewalResponseSchema },
+    },
+  ),
+  'DELETE /v1/admin/renewals/:id': admin('Delete a renewal', {
     responses: { 204: noContent },
   }),
   'GET /v1/admin/tags': admin('Tags with episode counts', {

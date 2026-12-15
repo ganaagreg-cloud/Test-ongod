@@ -132,6 +132,7 @@ model User {
   commentBlocks    CommentBlock[]     @relation("CommentBlocker")
   commentBlockedBy CommentBlock[]     @relation("CommentBlocked")
   playbackProgress PlaybackProgress[]
+  listenDays       ListenDay[]
   savedEpisodes    SavedEpisode[]
   notifications    Notification[]
   auditLogs        AuditLog[]
@@ -513,6 +514,20 @@ model PlaybackProgress {
   @@index([episodeId])
 }
 
+/// Seconds of playback per member and Ulaanbaatar calendar day (ADR-0112). The app adds the
+/// seconds it played since its last progress save; this is the source of "average watch time".
+model ListenDay {
+  userId  String
+  /// Ulaanbaatar date as YYYY-MM-DD (a string keeps the DB code portable).
+  day     String
+  seconds Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@index([day])
+}
+
 model SavedEpisode {
   userId    String
   episodeId String
@@ -575,4 +590,30 @@ model AuditLog {
 model AppConfig {
   key   String @id
   value String @db.Text
+}
+
+enum RenewalKind {
+  SERVER
+  DOMAIN
+  SERVICE
+  OTHER
+}
+
+/// Something the owner pays again on a date (VPS, domain, ...), typed in by hand (ADR-0112).
+/// The admin dashboard warns `remindDaysBefore` days before `dueAt`.
+model Renewal {
+  id               String      @id @default(cuid())
+  name             String
+  kind             RenewalKind @default(OTHER)
+  /// Price of one renewal in ₮, null when unknown.
+  costMnt          Int?
+  /// How often it repeats, in months (12 = yearly). Null = one time.
+  periodMonths     Int?
+  dueAt            DateTime
+  remindDaysBefore Int         @default(14)
+  note             String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([dueAt])
 }

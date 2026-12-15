@@ -18,6 +18,7 @@ export function audit(
     | 'Tag'
     | 'Series'
     | 'Playlist'
+    | 'Renewal'
     | 'Plan'
     | 'Gift'
     | 'Comment',
