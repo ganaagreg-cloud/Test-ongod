@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { MountainLine } from '@ongod/ui-web';
+import portrait from '../assets/portrait.webp';
 import { useAuth } from '../auth/AuthContext';
 import { mn } from '../i18n/mn';
 
@@ -14,6 +15,8 @@ export function Layout() {
   const simple =
     ['/buy', '/pay', '/status'].includes(pathname) ||
     (pathname === '/login' && (state as { from?: string } | null)?.from === '/buy');
+  // Signing in and choosing a plan sit beside the painting (ADR-0115).
+  const art = ['/buy', '/plans', '/login', '/register'].includes(pathname);
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
 
@@ -65,7 +68,15 @@ export function Layout() {
         </div>
       </header>
 
-      <main id="main" ref={main} tabIndex={-1} className="portal-main">
+      <main
+        id="main"
+        ref={main}
+        tabIndex={-1}
+        className={art ? 'portal-main portal-main--art' : 'portal-main'}
+      >
+        {art ? (
+          <img className="portal-art" src={portrait} alt="" width={1080} height={1528} />
+        ) : null}
         <Outlet />
       </main>
 

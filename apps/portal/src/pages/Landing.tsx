@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
-import { Button, MountainLine, Notice, Skeleton } from '@ongod/ui-web';
+import { Button, Notice, Skeleton } from '@ongod/ui-web';
 import { getPlans } from '../api/endpoints';
-import { PlanCard } from '../components/PlanCard';
+import portrait from '../assets/portrait.webp';
+import { PlanCard, PlanIncludes } from '../components/PlanCard';
 import { StoreBadges } from '../components/StoreBadges';
 import { useAuth } from '../auth/AuthContext';
 import { mn } from '../i18n/mn';
@@ -9,20 +10,8 @@ import { formatMnt } from '../lib/format';
 import { useAsync } from '../lib/useAsync';
 import { usePage } from '../lib/usePage';
 
-// White like the admin (ADR-0114), sections from design A (ADR-0058): hero, facts,
-// three steps, the plans, the app badges and questions.
-
-/** Section heading: a small label over the serif title. */
-function Heading({ id, kicker, title }: { id: string; kicker: string; title: string }) {
-  return (
-    <header className="portal-head">
-      <p className="portal-kicker">{kicker}</p>
-      <h2 id={id} className="portal-head__title">
-        {title}
-      </h2>
-    </header>
-  );
-}
+// Built around the client's painting (ADR-0115): an off-centre hero, a numbered list, the plans on
+// forest green, then the apps and questions.
 
 export default function Landing() {
   usePage({ title: mn.landing.metaTitle, description: mn.landing.metaDescription });
@@ -41,40 +30,37 @@ export default function Landing() {
   return (
     <div className="portal-landing">
       <section className="portal-hero" aria-labelledby="hero-title">
-        <div className="portal-hero__inner">
-          <MountainLine className="portal-hero__motif" />
-          <p className="portal-kicker">{mn.landing.kicker}</p>
+        <img
+          className="portal-hero__art"
+          src={portrait}
+          alt={mn.landing.portraitAlt}
+          width={1080}
+          height={1528}
+          fetchPriority="high"
+        />
+        <div className="portal-hero__text">
           <h1 id="hero-title" className="portal-hero__title">
-            {mn.landing.title}
+            {mn.landing.titleLines.map((line) => (
+              <span key={line}>{line} </span>
+            ))}
           </h1>
           <p className="portal-hero__lead">{mn.landing.lead}</p>
-          <div className="portal-hero__actions">
-            <Link to={cta} className="portal-linkbutton">
-              {signedIn ? mn.nav.plans : mn.landing.planCta}
-            </Link>
-          </div>
+          <Link to={cta} className="portal-linkbutton">
+            {signedIn ? mn.nav.plans : mn.landing.planCta}
+          </Link>
           {cheapest ? (
-            <p className="portal-hero__price">
+            <p className="portal-muted">
               {mn.landing.priceLine(cheapest.name, formatMnt(cheapest.priceMnt))}
             </p>
           ) : null}
         </div>
       </section>
 
-      <div className="portal-wrap">
-        <dl className="portal-facts-strip" aria-label={mn.landing.factsLabel}>
-          {mn.landing.facts.map((f) => (
-            <div key={f.value}>
-              <dt>{f.value}</dt>
-              <dd>{f.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <section className="portal-band portal-band--sunken" aria-labelledby="how-title">
-        <div className="portal-wrap">
-          <Heading id="how-title" kicker={mn.landing.howKicker} title={mn.landing.howTitle} />
+      <section className="portal-band" aria-labelledby="how-title">
+        <div className="portal-wrap portal-split">
+          <h2 id="how-title" className="portal-head__title">
+            {mn.landing.howTitle}
+          </h2>
           <ol className="portal-steps">
             {mn.landing.how.map((step) => (
               <li key={step.title}>
@@ -86,9 +72,14 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="plans" className="portal-band" aria-labelledby="plan-title">
+      <section id="plans" className="portal-band portal-band--forest" aria-labelledby="plan-title">
         <div className="portal-wrap">
-          <Heading id="plan-title" kicker={mn.landing.planKicker} title={mn.landing.planTitle} />
+          <div className="portal-split">
+            <h2 id="plan-title" className="portal-head__title">
+              {mn.landing.planTitle}
+            </h2>
+            <PlanIncludes />
+          </div>
           {plans.loading && !plans.data ? (
             <div className="portal-card" aria-busy="true" aria-label={mn.common.loading}>
               <Skeleton width="50%" />
@@ -98,7 +89,7 @@ export default function Landing() {
           ) : list.length > 0 ? (
             <div className="portal-plans">
               {list.map((plan) => (
-                <PlanCard key={plan.id} plan={plan}>
+                <PlanCard key={plan.id} plan={plan} plans={list}>
                   {paymentsOpen ? (
                     <Link to={cta} className="portal-linkbutton portal-linkbutton--full">
                       {signedIn ? mn.nav.plans : mn.landing.planCta}
@@ -128,22 +119,28 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="portal-band portal-band--tight" aria-labelledby="apps-title">
-        <div className="portal-wrap">
-          <Heading id="apps-title" kicker={mn.landing.appsKicker} title={mn.landing.appsTitle} />
+      <section className="portal-band" aria-labelledby="apps-title">
+        <div className="portal-wrap portal-split">
+          <h2 id="apps-title" className="portal-head__title">
+            {mn.landing.appsTitle}
+          </h2>
           <StoreBadges />
         </div>
       </section>
 
-      <section className="portal-band portal-band--sunken" aria-labelledby="faq-title">
-        <div className="portal-wrap portal-faq">
-          <Heading id="faq-title" kicker={mn.landing.faqKicker} title={mn.landing.faqTitle} />
-          {mn.landing.faq.map((item, i) => (
-            <details key={item.q} open={i === 0}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
+      <section className="portal-band portal-band--last" aria-labelledby="faq-title">
+        <div className="portal-wrap portal-split">
+          <h2 id="faq-title" className="portal-head__title">
+            {mn.landing.faqTitle}
+          </h2>
+          <div className="portal-faq">
+            {mn.landing.faq.map((item, i) => (
+              <details key={item.q} open={i === 0}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
     </div>
