@@ -3,7 +3,8 @@ id: ADR-0116
 title: 'Website: dark and cinematic, like the app at night'
 status: accepted
 date: '2026-12-16'
-supersedes: ['ADR-0114 (the white and green look of the website)', 'ADR-0115 (only the hero layout)']
+supersedes:
+  ['ADR-0114 (the white and green look of the website)', 'ADR-0115 (only the hero layout)']
 tags: [adr, area/portal, area/design]
 ---
 
