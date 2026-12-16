@@ -137,7 +137,7 @@ tags: [index]
 | ADR-0113 | [[ADR-0113-iphone-qpay-in-app-reviewed-update]]                      | accepted                                                                                 |
 | ADR-0114 | [[ADR-0114-simple-website-payment-link]]                             | accepted                                                                                 |
 | ADR-0115 | [[ADR-0115-portal-painting-hero]]                                    | accepted                                                                                 |
-| ADR-0116 | [[ADR-0116-portal-dark-cinematic]]                                   | accepted                                                                                 |
+| ADR-0116 | [[ADR-0116-portal-painting-background]]                              | accepted                                                                                 |
 
 ## Research
 

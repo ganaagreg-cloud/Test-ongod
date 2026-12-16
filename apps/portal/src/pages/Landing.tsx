@@ -10,8 +10,8 @@ import { formatMnt } from '../lib/format';
 import { useAsync } from '../lib/useAsync';
 import { usePage } from '../lib/usePage';
 
-// Dark and cinematic like the app's night look (ADR-0116): the client's painting fills the hero with
-// the title over it, then what members get, three steps, the plans, the apps and questions.
+// The client's painting is the background of the first screen (ADR-0116), the title on its white
+// side, then what members get, three steps, the plans on green, the apps and questions.
 
 export default function Landing() {
   usePage({ title: mn.landing.metaTitle, description: mn.landing.metaDescription });
