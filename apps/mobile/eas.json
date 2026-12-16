@@ -22,6 +22,12 @@
       "environment": "production",
       "channel": "production",
       "autoIncrement": true
+    },
+    "ios-payments": {
+      "extends": "production",
+      "env": {
+        "EXPO_PUBLIC_PAYMENTS_CODE": "true"
+      }
     }
   },
   "submit": {

@@ -13,7 +13,14 @@ test('metro.config.js stubs the payment folders unless the build asks for them',
   assert.ok(existsSync(new URL('../src/payments-off.js', import.meta.url)), 'the stub exists');
 });
 
-test('no EAS build profile turns the payment code on', () => {
-  const eas = read('../eas.json');
-  assert.doesNotMatch(eas, /EXPO_PUBLIC_PAYMENTS_CODE/);
+test('only the ios-payments EAS profile turns the payment code on (ADR-0113)', () => {
+  const { build } = JSON.parse(read('../eas.json')) as {
+    build: Record<string, { env?: Record<string, string> }>;
+  };
+  const on = Object.keys(build).filter((name) => build[name]?.env?.EXPO_PUBLIC_PAYMENTS_CODE);
+  assert.deepEqual(on, ['ios-payments']);
+});
+
+test('the pay screen asks the endpoint that asks Wire, not /me', () => {
+  assert.match(read('../src/testpay/PayScreen.tsx'), /'\/subscriptions\/current'/);
 });

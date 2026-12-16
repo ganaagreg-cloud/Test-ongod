@@ -20,7 +20,7 @@ import type { GiftService } from '../gifts/service';
 import type { PaymentService } from '../payments/service';
 import type { SubscriptionService } from '../subscriptions/service';
 
-/** /v1/plans and /v1/subscriptions: the portal side of SPEC D. Never called by the mobile apps. */
+/** /v1/plans and /v1/subscriptions (SPEC D): the portal, and the apps' payment screens (ADR-0113). */
 export async function subscriptionRoutes(
   app: FastifyInstance,
   opts: {
@@ -32,8 +32,8 @@ export async function subscriptionRoutes(
 ) {
   const { subscriptions, payments, gifts } = opts;
 
-  // Public: the landing page shows the plan and its price before anyone signs up. The mobile
-  // apps never call it (ADR-0006), and /v1/app-config still carries no prices.
+  // Public: the landing page shows the plan and its price before anyone signs up. The apps call
+  // it only from their payment screens (ADR-0113); /v1/app-config still carries no prices.
   // paymentsOpen: false while payments are off (no Wire keys in production, ADR-0072); the portal
   // then shows the plans without buy buttons.
   app.get('/plans', async () =>
@@ -48,7 +48,8 @@ export async function subscriptionRoutes(
 
     authed.post('/subscriptions', async (req, reply) => {
       const body = createSubscriptionRequestSchema.parse(req.body);
-      const created = await subscriptions.create(authOf(req).user, body.planId);
+      const { user, session } = authOf(req);
+      const created = await subscriptions.create(user, body.planId, session.deviceId);
       return reply.code(201).send(createSubscriptionResponseSchema.parse(created));
     });
 
@@ -68,7 +69,8 @@ export async function subscriptionRoutes(
 
     authed.post('/gifts', async (req, reply) => {
       const body = createGiftRequestSchema.parse(req.body);
-      const gift = await gifts.create(authOf(req).user, body.planId);
+      const { user, session } = authOf(req);
+      const gift = await gifts.create(user, body.planId, session.deviceId);
       return reply.code(201).send(giftResponseSchema.parse({ gift }));
     });
 

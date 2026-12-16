@@ -36,6 +36,15 @@ export const mn = {
     support: 'Тусламж',
   },
 
+  // ADR-0113: the page Wire opens after a payment that was started in the mobile app.
+  appReturn: {
+    title: 'Төлбөр хийгдлээ',
+    text: 'Апп руугаа буцна уу. Төлбөр баталгаажмагц апп дээр автоматаар харагдана.',
+    canceledTitle: 'Төлбөр хийгдээгүй',
+    canceledText: 'Апп руугаа буцаад дахин оролдоно уу.',
+    open: 'Апп руу буцах',
+  },
+
   support: {
     metaTitle: 'Тусламж — Зөв үү? Тав уу?',
     metaDescription: 'Асуулт, санал, гомдол эсвэл бүртгэлтэй холбоотой тусламж авах.',
@@ -64,7 +73,6 @@ export const mn = {
     kicker: 'Гишүүдэд зориулсан сан',
     title: 'Зөв үү? Тав уу?',
     lead: 'Аудио ба видео ангиуд нэг дор. Шинэ анги тогтмол нэмэгдэнэ. Эрхээ авч, утсан дээрээ хүссэн үедээ сонсоорой.',
-    browse: 'Сан үзэх',
     priceLine: (plan: string, price: string) => `${plan} ${price} · QPay-ээр төлнө`,
     // TODO(owner): the first two facts describe the owner's own release rhythm; confirm or change.
     factsLabel: 'Товч танилцуулга',
@@ -74,38 +82,6 @@ export const mn = {
       { value: 'Аудио · Видео', text: 'нэг аппад' },
       { value: '2', text: 'төхөөрөмжөөс нэвтэрнэ' },
     ],
-    samplesKicker: 'Сангаас',
-    samplesTitle: 'Шинээр нэмэгдсэн',
-    // TODO(owner): replace the sample episodes with real ones, then drop this note.
-    samplesNote: 'Зөвхөн жишээ. Бүх ангийг аппаас сонсоно.',
-    samples: [
-      { title: 'Малчин өвөөгийн яриа', meta: 'Ярилцлага · Аудио', minutes: 41 },
-      { title: 'Цагаан сарын уламжлал', meta: 'Ёс заншил · Видео', minutes: 24 },
-      { title: 'Их Монгол улсын зам', meta: 'Түүх · Аудио', minutes: 38 },
-      { title: 'Хүннү гүрний үүсэл', meta: 'Түүх · Аудио', minutes: 32 },
-    ],
-    // Decorative covers behind the hero (hidden from screen readers). TODO(owner): sample titles.
-    heroCovers: [
-      'Хөх тэнгэрийн домог',
-      'Говийн шөнийн дуу',
-      'Алтайн цээжин дэх зүрх',
-      'Хүннү гүрний үүсэл',
-      'Малчин өвөөгийн яриа',
-      'Цагаан сарын уламжлал',
-      'Их Монгол улсын зам',
-      'Гэрийн ёс',
-      'Нүүдлийн ухаан',
-      'Морин хуурын түүх',
-      'Өвөг дээдсийн үг',
-      'Хангайн ус',
-      'Тэнгэрийн шүтлэг',
-      'Эх орны дуу',
-      'Хаврын нүүдэл',
-      'Үлгэрийн цаг',
-      'Шинэ жилийн ёс',
-      'Талын салхи',
-    ],
-    episodeNumber: (n: number) => `№ ${String(n).padStart(3, '0')}`,
     howKicker: 'Хэрхэн ажилладаг вэ',
     howTitle: 'Гурван алхам',
     how: [

@@ -37,7 +37,7 @@ export default function Status() {
       <div className="portal-page portal-narrow">
         <h1>{mn.status.title}</h1>
         <p>{mn.status.nothing}</p>
-        <Link to="/plans" className="portal-linkbutton">
+        <Link to="/buy" className="portal-linkbutton">
           {mn.status.choosePlan}
         </Link>
       </div>
@@ -58,12 +58,17 @@ export default function Status() {
           <Notice tone="success" title={mn.status.activeTitle}>
             {mn.status.activeNote}
           </Notice>
+          {/iPhone|Android/.test(navigator.userAgent) ? (
+            <a className="portal-linkbutton portal-linkbutton--full" href="zuvuutavuu://home">
+              {mn.appReturn.open}
+            </a>
+          ) : null}
         </>
       ) : (
         // Expired, cancelled or revoked, each in its own words (audit F10): start again with a plan.
         <>
           <Notice tone="warning">{endedText(subscription)}</Notice>
-          <Link to="/plans" className="portal-linkbutton">
+          <Link to="/buy" className="portal-linkbutton">
             {mn.status.choosePlan}
           </Link>
         </>

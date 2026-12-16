@@ -5,12 +5,15 @@ import { useAuth } from '../auth/AuthContext';
 import { mn } from '../i18n/mn';
 
 /**
- * Header (with the mountain-line motif), main landmark and footer around every page. On the
- * landing page the header lies over the hero (portal design A, ADR-0058).
+ * Header (with the mountain-line motif), main landmark and footer around every page.
  */
 export function Layout() {
   const { status, user, logout } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  // The way to pay (/buy, its login, QPay, the result) has no menu (ADR-0114).
+  const simple =
+    ['/buy', '/pay', '/status'].includes(pathname) ||
+    (pathname === '/login' && (state as { from?: string } | null)?.from === '/buy');
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
 
@@ -25,7 +28,7 @@ export function Layout() {
   }, [pathname]);
 
   return (
-    <div className={pathname === '/' ? 'portal-shell portal-shell--hero' : 'portal-shell'}>
+    <div className="portal-shell">
       <a className="ui-skip-link" href="#main">
         {mn.nav.skip}
       </a>
@@ -35,24 +38,30 @@ export function Layout() {
             <MountainLine className="portal-brand__motif" />
             <span className="portal-brand__name">{mn.appName}</span>
           </Link>
-          <nav className="portal-nav" aria-label={mn.nav.label}>
-            <NavLink to="/plans">{mn.nav.plans}</NavLink>
-            {status === 'authenticated' && user ? (
-              <>
-                <NavLink to="/account">{mn.nav.account}</NavLink>
-                <button type="button" className="portal-nav__button" onClick={() => void logout()}>
-                  {mn.nav.logout}
-                </button>
-              </>
-            ) : (
-              <>
-                <NavLink to="/login">{mn.nav.login}</NavLink>
-                <NavLink to="/register" className="portal-nav__cta">
-                  {mn.nav.register}
-                </NavLink>
-              </>
-            )}
-          </nav>
+          {simple ? null : (
+            <nav className="portal-nav" aria-label={mn.nav.label}>
+              <NavLink to="/plans">{mn.nav.plans}</NavLink>
+              {status === 'authenticated' && user ? (
+                <>
+                  <NavLink to="/account">{mn.nav.account}</NavLink>
+                  <button
+                    type="button"
+                    className="portal-nav__button"
+                    onClick={() => void logout()}
+                  >
+                    {mn.nav.logout}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <NavLink to="/login">{mn.nav.login}</NavLink>
+                  <NavLink to="/register" className="portal-nav__cta">
+                    {mn.nav.register}
+                  </NavLink>
+                </>
+              )}
+            </nav>
+          )}
         </div>
       </header>
 

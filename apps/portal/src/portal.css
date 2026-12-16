@@ -12,24 +12,6 @@
   border-bottom: var(--layout-border-width) solid var(--color-hairline);
 }
 
-/* Landing (design A, ADR-0058): the header lies over the hero and fades into it. */
-.portal-shell--hero {
-  position: relative;
-}
-
-.portal-shell--hero .portal-header {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  border-bottom: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-bg) 92%, transparent),
-    color-mix(in srgb, var(--color-bg) 60%, transparent) 70%,
-    transparent
-  );
-}
-
 .portal-header__inner,
 .portal-footer__inner {
   display: flex;
@@ -122,6 +104,20 @@
 
 .portal-main:focus {
   outline: none;
+}
+
+/* Green panels on the white pages: the same token names, with light values (ADR-0114). */
+.portal-access,
+.portal-giftcode,
+.portal-plan__head {
+  --color-text-primary: var(--color-on-heritage);
+  --color-text-secondary: color-mix(in srgb, var(--color-on-heritage) 80%, transparent);
+  --color-accent-text: var(--color-on-brand-accent);
+  --color-hairline: color-mix(in srgb, var(--color-on-heritage) 25%, transparent);
+  --color-hairline-strong: color-mix(in srgb, var(--color-on-heritage) 35%, transparent);
+  --color-primary: var(--color-on-heritage);
+  --color-on-primary: var(--color-brand);
+  color: var(--color-text-primary);
 }
 
 /* ---------- Page containers ---------- */
@@ -259,54 +255,10 @@
 
 /* ---------- Landing hero ---------- */
 .portal-hero {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: calc(var(--layout-card-width) * 3.4);
-  overflow: hidden;
-  padding: calc(var(--layout-header-height) * 2) 0 var(--space-huge);
-  background:
-    radial-gradient(
-      60% 50% at 20% 10%,
-      color-mix(in srgb, var(--color-glow) 30%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 40% at 85% 25%,
-      color-mix(in srgb, var(--color-heritage) 90%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(180deg, var(--color-brand), var(--color-bg) 78%);
-}
-
-/* Tilted wall of typographic covers behind the text; it fades into the page at the bottom. */
-.portal-hero__covers {
-  position: absolute;
-  top: var(--layout-header-height);
-  left: 50%;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--space-lg);
-  width: calc(var(--layout-card-width) * 7);
-  opacity: 0.45;
-  transform: translateX(-50%) rotate(-8deg);
-}
-
-.portal-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 15%,
-    color-mix(in srgb, var(--color-bg) 88%, transparent) 58%,
-    var(--color-bg)
-  );
+  padding-block: var(--space-huge);
 }
 
 .portal-hero__inner {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -351,35 +303,12 @@
     var(--text-small-font);
 }
 
-/* ---------- Typographic covers ---------- */
-.portal-typecover {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  aspect-ratio: var(--aspect-artwork);
-  padding: var(--space-sm);
-  border-radius: var(--radius-thumb);
-  color: var(--color-text-primary);
-}
-
-.portal-typecover__number {
-  color: var(--color-text-secondary);
-  font: var(--text-caption-weight) var(--text-caption-size) / var(--text-caption-line)
-    var(--text-caption-font);
-}
-
-.portal-typecover__title {
-  font: var(--text-display-weight) var(--text-body-size) / var(--text-body-line)
-    var(--text-display-font);
-}
-
 /* ---------- Facts strip ---------- */
 .portal-facts-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(calc(var(--layout-card-width) * 0.7), 1fr));
   gap: var(--layout-border-width);
-  margin: 0;
+  margin: 0 0 var(--space-huge);
   overflow: hidden;
   border: var(--layout-border-width) solid var(--color-hairline);
   border-radius: var(--radius-card);
@@ -406,44 +335,6 @@
   color: var(--color-text-secondary);
   font: var(--text-small-weight) var(--text-small-size) / var(--text-small-line)
     var(--text-small-font);
-}
-
-/* ---------- Library sample ---------- */
-.portal-episodes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--layout-card-width) * 0.75), 1fr));
-  gap: var(--space-lg) var(--space-md);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.portal-episode {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xxs);
-}
-
-.portal-episode .portal-typecover {
-  margin-bottom: var(--space-xs);
-}
-
-.portal-episode__duration {
-  position: absolute;
-  right: var(--space-xs);
-  bottom: var(--space-xs);
-  min-height: var(--layout-duration-badge-height);
-  padding: 0 var(--space-xs);
-  border-radius: var(--radius-small);
-  background: var(--color-overlay);
-  font: var(--text-caption-weight) var(--text-caption-size) / var(--layout-duration-badge-height)
-    var(--text-caption-font);
-}
-
-.portal-episode__title {
-  margin: 0;
-  font: var(--text-display-weight) var(--text-body-size) / var(--text-body-line)
-    var(--text-display-font);
 }
 
 /* ---------- Steps ---------- */
@@ -510,6 +401,8 @@
   border: var(--layout-border-width) solid var(--color-hairline-strong);
   border-radius: var(--radius-thumb);
   background: var(--color-surface);
+  color: inherit;
+  text-decoration: none;
 }
 
 .portal-store small {
@@ -736,7 +629,7 @@
   align-items: center;
   gap: var(--space-xl);
   padding: var(--space-xl);
-  background: linear-gradient(150deg, var(--color-brand), var(--color-surface));
+  background: linear-gradient(160deg, var(--color-heritage), var(--color-brand));
 }
 
 .portal-access__text {

@@ -5,7 +5,7 @@ import type { WireGateway, WireIntent } from '../src/payments/wire';
 import { toMinor } from '../src/payments/wire';
 import { createPaymentService } from '../src/payments/service';
 import { expirePendingPayments, syncWaitingPayments } from '../src/cron/tasks';
-import { authApp } from './auth-helpers';
+import { authApp, device, loginOn } from './auth-helpers';
 import { call, jobsOf, makeMember, makePlan } from './admin-helpers';
 import { CRON_SECRET, testDb, testEnv } from './helpers';
 
@@ -101,8 +101,6 @@ describe('QPay checkout (Wire)', () => {
       expect.objectContaining({
         subscriptionId: subscription.id,
         amountMnt: 120_000,
-        successUrl: 'http://localhost:3000/status',
-        cancelUrl: 'http://localhost:3000/pay?canceled=1',
       }),
     );
     expect(wire!.intents.get(`pi_${subscription.id}`)!.amount).toBe(120_000);
@@ -110,6 +108,22 @@ describe('QPay checkout (Wire)', () => {
       paymentProvider: 'WIRE',
       wirePaymentIntentId: `pi_${subscription.id}`,
     });
+  });
+
+  it.each([
+    ['web', '/status', '/pay?canceled=1'],
+    ['ios', '/app/return?theme=day', '/app/return?theme=day&canceled=1'],
+    ['android', '/app/return?theme=day', '/app/return?theme=day&canceled=1'],
+  ])('a checkout started on %s comes back to %s (ADR-0113)', async (platform, success, cancel) => {
+    const { wire, plan } = await setup();
+    const { accessToken } = await loginOn(app, 'member@example.com', device(platform, platform));
+    expect((await apply(plan.id, accessToken)).statusCode).toBe(201);
+    expect(wire!.gateway.createCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({
+        successUrl: `http://localhost:3000${success}`,
+        cancelUrl: `http://localhost:3000${cancel}`,
+      }),
+    );
   });
 
   it('ignores a price in the request body (the plan decides)', async () => {

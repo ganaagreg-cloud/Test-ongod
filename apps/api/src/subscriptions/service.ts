@@ -40,7 +40,11 @@ export function createSubscriptionService(deps: {
      * SPEC D: verified email only, one open request per user. Gives the request its QPay checkout
      * (ADR-0041); asking again for the same plan returns the same request and checkout.
      */
-    async create(user: User, planId: string): Promise<{ subscription: SubscriptionDto }> {
+    async create(
+      user: User,
+      planId: string,
+      deviceId: string,
+    ): Promise<{ subscription: SubscriptionDto }> {
       if (!user.emailVerifiedAt) throw new AppError(403, 'EMAIL_NOT_VERIFIED');
       payments.mode(); // 503 now, before a request row exists, if no payment method is configured
       const plan = await db.plan.findFirst({ where: { id: planId, active: true } });
@@ -92,7 +96,7 @@ export function createSubscriptionService(deps: {
             });
           });
           // The Wire call is outside the transaction: it is slow and the member is waiting for it.
-          const ready = await payments.startCheckout(subscription);
+          const ready = await payments.startCheckout(subscription, deviceId);
           return { subscription: toSubscriptionDto(ready) };
         } catch (err) {
           // Two users drew the same code: draw again.
