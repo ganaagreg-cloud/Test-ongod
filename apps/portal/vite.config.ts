@@ -4,8 +4,8 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-/** The white background color, read from the generated tokens CSS (the single source of truth). */
-const themeColor = /\[data-theme="light"\][^}]*?--color-bg:\s*(#[0-9a-fA-F]{6})/.exec(
+/** The dark background color (ADR-0116), read from the generated tokens CSS (the single source of truth). */
+const themeColor = /:root\s*\{[^}]*?--color-bg:\s*(#[0-9a-fA-F]{6})/.exec(
   readFileSync(new URL('../../packages/tokens/css/tokens.css', import.meta.url), 'utf8'),
 )?.[1];
 

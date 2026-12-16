@@ -27,7 +27,10 @@ export function PlanCard({
       aria-label={plan.name}
     >
       <div className="portal-plan__inner">
-        <Heading className="portal-plan__name">{plan.name}</Heading>
+        <div className="portal-plan__head">
+          <Heading className="portal-plan__name">{plan.name}</Heading>
+          {saving ? <span className="portal-plan__badge">{mn.plans.bestBadge}</span> : null}
+        </div>
         <p className="portal-plan__price">{formatMnt(plan.priceMnt)}</p>
         <div className="portal-plan__notes">
           {plan.name === mn.plans.duration(plan.durationDays) ? null : (

@@ -9,7 +9,21 @@
 
 /* ---------- Header and footer ---------- */
 .portal-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   border-bottom: var(--layout-border-width) solid var(--color-hairline);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  backdrop-filter: blur(var(--space-xl)) saturate(1.4);
+}
+
+/* Landing (ADR-0116): the header floats over the painting and fades into it. */
+.portal-header--over {
+  position: absolute;
+  inset-inline: 0;
+  border-bottom: 0;
+  background: transparent;
+  backdrop-filter: none;
 }
 
 .portal-header__inner,
@@ -83,9 +97,10 @@
 
 .portal-nav a.portal-nav__cta {
   padding: 0 var(--space-md);
+  border: var(--layout-border-width) solid var(--color-hairline-strong);
   border-radius: var(--radius-pill);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+  color: var(--color-text-primary);
   font-weight: 600;
   text-decoration: none;
 }
@@ -106,10 +121,10 @@
   outline: none;
 }
 
-/* Green panels on the white pages: the same token names, with light values (ADR-0114). */
-.portal-access,
-.portal-giftcode,
-.portal-band--forest {
+/* Green panels on the white pages (app day mode): the same token names, with light values
+   (ADR-0114). On the dark website the panels keep the dark values (ADR-0116). */
+[data-theme='light'] .portal-access,
+[data-theme='light'] .portal-giftcode {
   --color-text-primary: var(--color-on-heritage);
   --color-text-secondary: color-mix(in srgb, var(--color-on-heritage) 80%, transparent);
   --color-accent-text: var(--color-on-brand-accent);
@@ -190,10 +205,30 @@
   text-decoration: none;
 }
 
+.portal-linkbutton {
+  transition:
+    transform var(--motion-duration) var(--motion-easing),
+    opacity var(--motion-duration) var(--motion-easing);
+}
+
+.portal-linkbutton:hover {
+  opacity: 0.9;
+}
+
+.portal-linkbutton:active {
+  transform: scale(0.96);
+}
+
+.portal-linkbutton:focus-visible {
+  outline: var(--layout-focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--layout-focus-ring-width);
+}
+
 .portal-linkbutton--secondary {
-  border-color: var(--color-hairline);
-  background: transparent;
+  border-color: var(--color-hairline-strong);
+  background: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
   color: var(--color-text-primary);
+  backdrop-filter: blur(var(--space-md));
 }
 
 .portal-linkbutton--ghost {
@@ -240,13 +275,15 @@
   gap: var(--space-xl);
 }
 
-/* Set on brand green: the plans. */
-.portal-band--forest {
-  background: var(--color-brand);
-}
-
-.portal-band--forest a:not(.portal-linkbutton) {
-  color: var(--color-accent-text);
+/* The plans: a forest glow rising behind the cards. */
+.portal-band--plans {
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 50% 100%,
+      color-mix(in srgb, var(--color-glow) 16%, transparent),
+      transparent
+    ),
+    linear-gradient(var(--color-bg), var(--color-brand));
 }
 
 .portal-band--last {
@@ -262,32 +299,110 @@
 }
 
 /* ---------- The painting ---------- */
-/* Phones: across the top, fading into the page like the app's login. */
-.portal-hero__art,
-.portal-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  object-position: 50% 8%;
-  mask-image: linear-gradient(black 70%, transparent);
+/* Landing (ADR-0116): the painting fills the first screen and the title sits over it, like a
+   streaming service. Phones: the painting on top, fading into the page behind the text. */
+.portal-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 92dvh;
+  overflow: hidden;
+  isolation: isolate;
 }
 
-.portal-art {
-  aspect-ratio: 2;
-  object-position: 50% 27%;
+.portal-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.portal-hero__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      transparent 30%,
+      color-mix(in srgb, var(--color-bg) 70%, transparent) 62%,
+      var(--color-bg)
+    ),
+    radial-gradient(
+      ellipse 80% 50% at 20% 100%,
+      color-mix(in srgb, var(--color-glow) 22%, transparent),
+      transparent
+    );
+}
+
+.portal-hero__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  animation: portal-settle 1.6s var(--motion-easing) both;
 }
 
 .portal-hero__text {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-md);
-  padding: 0 var(--layout-screen-padding) var(--space-huge);
+  width: 100%;
+  max-width: calc(var(--layout-overlay-max-width) * 2.4);
+  margin-inline: auto;
+  /* Phones: the face stays clear above the text. */
+  padding: 46dvh var(--layout-screen-padding) var(--space-xxxl);
+}
+
+.portal-hero__text > * {
+  animation: portal-rise 0.6s var(--motion-easing) both;
+}
+
+.portal-hero__text > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.portal-hero__text > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.portal-hero__text > :nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.portal-hero__text > :nth-child(5) {
+  animation-delay: 240ms;
+}
+
+.portal-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xxs) var(--space-sm);
+  border: var(--layout-border-width) solid var(--color-hairline-strong);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-bg) 50%, transparent);
+  color: var(--color-text-primary);
+  font: var(--text-caption-weight) var(--text-caption-size) / var(--text-caption-line)
+    var(--text-caption-font);
+  backdrop-filter: blur(var(--space-md));
+}
+
+.portal-hero__eyebrow::before {
+  content: '';
+  width: var(--layout-dot-size);
+  height: var(--layout-dot-size);
+  border-radius: var(--radius-pill);
+  background: var(--color-glow);
+  box-shadow: 0 0 var(--space-xs) var(--color-glow);
 }
 
 .portal-hero__title {
-  font: var(--text-hero-weight) calc(var(--text-hero-size) * 1.3) / 1 var(--text-hero-font);
+  font: var(--text-hero-weight) calc(var(--text-hero-size) * 1.2) / 1 var(--text-hero-font);
+  letter-spacing: calc(var(--layout-hero-tracking) * -1);
+  text-shadow: 0 var(--space-xxs) var(--space-xxl) var(--color-overlay);
 }
 
 .portal-hero__title span {
@@ -296,8 +411,27 @@
 
 .portal-hero__lead {
   max-width: var(--layout-overlay-max-width);
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
+  opacity: 0.86;
   text-wrap: pretty;
+}
+
+.portal-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-top: var(--space-xs);
+}
+
+/* Sign-in and plan pages: the painting beside the form, fading into the page. */
+.portal-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
+  object-position: 50% 27%;
+  mask-image: linear-gradient(black 55%, transparent);
 }
 
 .portal-main--art h1 {
@@ -305,50 +439,167 @@
     var(--text-display-font);
 }
 
-/* Wider than tall: the painting stands on the right, whole, edge to edge. */
+/* ---------- What members get ---------- */
+.portal-features {
+  position: relative;
+  z-index: 1;
+}
+
+.portal-features__list {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(var(--layout-card-width) * 0.9)), 1fr)
+  );
+  gap: var(--space-sm);
+  margin: 0 auto;
+  list-style: none;
+}
+
+.portal-feature {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: var(--layout-border-width) solid var(--color-hairline);
+  border-radius: var(--radius-category);
+  background: color-mix(in srgb, var(--color-surface-raised) 78%, transparent);
+  backdrop-filter: blur(var(--space-xl));
+}
+
+.portal-feature__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--layout-icon-tile);
+  height: var(--layout-icon-tile);
+  border-radius: var(--radius-thumb);
+  background: linear-gradient(160deg, var(--color-heritage), var(--color-brand));
+  color: var(--color-text-primary);
+}
+
+.portal-feature b,
+.portal-feature small {
+  display: block;
+}
+
+.portal-feature small {
+  color: var(--color-text-secondary);
+  font: var(--text-small-weight) var(--text-small-size) / var(--text-small-line)
+    var(--text-small-font);
+}
+
+/* ---------- The apps ---------- */
+.portal-apps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xl);
+  padding: var(--space-xxl) var(--space-xl);
+  overflow: hidden;
+  border: var(--layout-border-width) solid var(--color-hairline);
+  border-radius: var(--radius-sheet);
+  background:
+    radial-gradient(
+      ellipse 60% 90% at 100% 0%,
+      color-mix(in srgb, var(--color-glow) 20%, transparent),
+      transparent
+    ),
+    linear-gradient(160deg, var(--color-heritage), var(--color-brand));
+}
+
+.portal-apps__motif {
+  width: var(--layout-motif-width);
+  height: var(--layout-motif-height);
+  color: var(--color-accent);
+}
+
+@keyframes portal-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes portal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-md));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-hero__art,
+  .portal-hero__text > * {
+    animation: portal-fade 150ms linear both;
+  }
+}
+
+@keyframes portal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Wider than tall: the painting on the right, the title over the dark left side. */
 @media (min-aspect-ratio: 1/1) {
-  .portal-hero,
+  .portal-hero {
+    justify-content: center;
+    min-height: min(100dvh, calc(var(--layout-overlay-max-width) * 2));
+  }
+
+  .portal-hero__art {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 70%;
+    object-position: 50% 18%;
+  }
+
+  .portal-hero__media::after {
+    background:
+      linear-gradient(
+        90deg,
+        var(--color-bg) 30%,
+        color-mix(in srgb, var(--color-bg) 60%, transparent) 45%,
+        transparent 70%
+      ),
+      linear-gradient(var(--color-overlay), transparent 25%, transparent 70%, var(--color-bg));
+  }
+
+  .portal-hero__text {
+    padding-block: calc(var(--space-huge) * 2) calc(var(--space-huge) * 1.5);
+  }
+
+  .portal-hero__title {
+    font-size: calc(var(--text-hero-size) * 1.9);
+  }
+
+  .portal-features__list {
+    margin-top: calc(var(--space-huge) * -1);
+  }
+
   .portal-main--art {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .portal-hero__art,
-  .portal-art {
-    grid-area: 1 / 2;
-    width: auto;
-    max-width: calc(var(--layout-overlay-max-width) * 1.5);
-    height: 88dvh;
-    aspect-ratio: auto;
-    object-position: 50% 0;
-    mask-image: none;
-  }
-
   .portal-art {
     position: sticky;
     top: 0;
-    height: 100dvh;
+    grid-area: 1 / 2;
+    width: auto;
     max-width: calc(var(--layout-overlay-max-width) * 1.2);
+    height: 100dvh;
+    aspect-ratio: auto;
+    object-position: 50% 0;
+    mask-image: linear-gradient(90deg, transparent, black 35%);
   }
 
-  .portal-hero__text {
-    grid-area: 1 / 1;
-    justify-content: flex-end;
-    gap: var(--space-xl);
-    width: 100%;
-    max-width: calc(var(--layout-overlay-max-width) * 1.6);
-    padding-top: var(--space-huge);
-  }
-
-  /* Starts on the same line as the logo in the header. */
-  .portal-hero__text,
   .portal-main--art > .portal-page {
     width: auto;
     margin-inline: max(0dvw, (100dvw - var(--layout-overlay-max-width) * 2.4) / 2) 0;
-  }
-
-  .portal-hero__title {
-    font-size: calc(var(--text-hero-size) * 2);
   }
 
   .portal-split,
@@ -364,10 +615,25 @@
   .portal-band--last {
     padding-top: 0;
   }
+
+  .portal-apps {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-huge);
+  }
 }
 
 /* ---------- Steps ---------- */
+/* Three cards side by side on wide screens, a gold number on each. */
 .portal-steps {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(var(--layout-card-width) * 1.2)), 1fr)
+  );
+  gap: var(--space-md);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -375,19 +641,21 @@
 }
 
 .portal-steps li {
-  display: grid;
-  grid-template-columns: var(--space-huge) 1fr;
-  column-gap: var(--space-md);
-  padding-block: var(--space-xl);
-  border-top: var(--layout-border-width) solid var(--color-hairline-strong);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-xl);
+  border: var(--layout-border-width) solid var(--color-hairline);
+  border-radius: var(--radius-hero);
+  background: linear-gradient(170deg, var(--color-surface-raised), var(--color-surface));
 }
 
 .portal-steps li::before {
-  content: counter(portal-step);
+  content: '0' counter(portal-step);
   counter-increment: portal-step;
-  grid-row: span 2;
+  padding-bottom: var(--space-md);
   color: var(--color-accent-text);
-  font: var(--text-hero-weight) var(--text-hero-size) / 1 var(--text-hero-font);
+  font: var(--text-hero-weight) var(--text-display-size) / 1 var(--text-hero-font);
 }
 
 .portal-steps h3 {
@@ -411,15 +679,20 @@
 
 .portal-store {
   display: flex;
+  transition: transform var(--motion-duration) var(--motion-easing);
   align-items: center;
   gap: var(--space-sm);
   min-height: var(--layout-icon-tile);
   padding: 0 var(--space-lg);
   border: var(--layout-border-width) solid var(--color-hairline-strong);
   border-radius: var(--radius-thumb);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-bg) 60%, transparent);
   color: inherit;
   text-decoration: none;
+}
+
+a.portal-store:hover {
+  transform: translateY(calc(var(--space-xxs) * -1));
 }
 
 .portal-store small {
@@ -486,10 +759,16 @@
 }
 
 .portal-plan {
-  --plan-fill: var(--color-primary);
-  --plan-ink: var(--color-on-primary);
+  position: relative;
   border: var(--layout-border-width) solid var(--color-hairline-strong);
   border-radius: var(--radius-hero);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  backdrop-filter: blur(var(--space-xl));
+  transition: transform var(--motion-duration) var(--motion-easing);
+}
+
+.portal-plan:hover {
+  transform: translateY(calc(var(--space-xxs) * -1));
 }
 
 .portal-plan__inner {
@@ -500,18 +779,40 @@
   padding: var(--space-xl);
 }
 
-/* The plan that saves money is filled: green on the white pages, white on the green band. */
-.portal-plan--best {
-  border-color: transparent;
-  background: var(--plan-fill);
+.portal-plan__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
 }
 
-.portal-plan--best > .portal-plan__inner {
-  --color-text-primary: var(--plan-ink);
-  --color-text-secondary: color-mix(in srgb, var(--plan-ink) 80%, transparent);
-  --color-primary: var(--plan-ink);
-  --color-on-primary: var(--plan-fill);
-  --color-focus-ring: var(--plan-ink);
+/* The plan that saves money: a gold edge, a badge and the only gold button (one gold element). */
+.portal-plan--best {
+  border-color: var(--color-accent);
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 100% 0%,
+      color-mix(in srgb, var(--color-accent) 14%, transparent),
+      transparent
+    ),
+    linear-gradient(160deg, var(--color-heritage), var(--color-brand));
+}
+
+.portal-plan__badge {
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font: var(--text-caption-weight) var(--text-caption-size) / var(--layout-badge-height)
+    var(--text-caption-font);
+  font-weight: 600;
+}
+
+/* With a plan that saves money, the other plans get the quiet button. */
+.portal-plans:has(.portal-plan--best) .portal-plan:not(.portal-plan--best) .portal-linkbutton {
+  border-color: var(--color-hairline-strong);
+  background: transparent;
   color: var(--color-text-primary);
 }
 

@@ -72,6 +72,16 @@ export const mn = {
       'Зөв үү? Тав уу? — гишүүдэд зориулсан аудио сан. Нэг удаа эрх авч, шинэ ангиудыг утсан дээрээ хүссэн үедээ сонсоорой.',
     titleLines: ['Зөв үү?', 'Тав уу?'],
     portraitAlt: 'Өвгөн дайчны уран зургийн хөрөг',
+    /** Small line over the hero title (ADR-0116). */
+    eyebrow: 'Гишүүдэд зориулсан аудио, видео сан',
+    seePlans: 'Үнэ харах',
+    featuresTitle: 'Юу авах вэ',
+    features: [
+      { icon: 'audio', title: 'Аудио ба видео', text: 'Сангийн бүх анги нэг дор.' },
+      { icon: 'bell', title: 'Шинэ анги', text: 'Шинэ анги тогтмол нэмэгдэнэ.' },
+      { icon: 'device', title: '2 төхөөрөмж', text: 'Нэг бүртгэлээр 2 төхөөрөмжөөс.' },
+      { icon: 'play', title: 'Хүссэн үедээ', text: 'Хаана ч, утсан дээрээ сонсоно.' },
+    ],
     lead: 'Аудио ба видео ангиуд нэг дор. Шинэ анги тогтмол нэмэгдэнэ. Эрхээ авч, утсан дээрээ хүссэн үедээ сонсоорой.',
     priceLine: (plan: string, price: string) => `${plan} ${price} · QPay-ээр төлнө`,
     howTitle: 'Гурван алхам',
@@ -147,6 +157,8 @@ export const mn = {
     perMonth: (price: string) => `Сард ойролцоогоор ${price}`,
     saving: (months: number, amount: string) =>
       `${months} сарыг тус бүрд нь авснаас ${amount} хэмнэнэ`,
+    /** Badge on the plan that saves money (ADR-0116). */
+    bestBadge: 'Хэмнэлттэй',
     // TODO(owner): approve what a plan includes.
     includes: [
       'Сангийн бүх анги, аудио ба видео',

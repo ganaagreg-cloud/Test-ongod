@@ -45,7 +45,7 @@ test('/buy: login, then only the plans, then the QPay checkout', async ({ page }
   await page.goto('/buy');
   await expect(page.getByRole('heading', { name: 'Нэвтрэх' })).toBeVisible();
   await expect(page.locator('.portal-nav')).toHaveCount(0);
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'light');
   await page.screenshot({ path: info.outputPath('login.png') });
   await page.locator('input[name=identifier]').fill(user.email);
   await page.locator('input[name=password]').fill('secret-password');

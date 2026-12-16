@@ -10,14 +10,14 @@ import { mn } from '../i18n/mn';
  */
 export function AppLayout() {
   // The app passes ?theme=day when the member uses day mode: then the page is
-  // white like the website; otherwise it is dark like the app (ADR-0103).
+  // white; otherwise it is dark like the app and, since ADR-0116, like the website (ADR-0103).
   const [params] = useSearchParams();
   const day = params.get('theme') === 'day';
   useEffect(() => {
-    if (day) return;
-    delete document.documentElement.dataset.theme;
+    if (!day) return;
+    document.documentElement.dataset.theme = 'light';
     return () => {
-      document.documentElement.dataset.theme = 'light';
+      delete document.documentElement.dataset.theme;
     };
   }, [day]);
   return (
