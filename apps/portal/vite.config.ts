@@ -4,8 +4,8 @@ import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-/** The dark background color, read from the generated tokens CSS (the single source of truth). */
-const themeColor = /--color-bg:\s*(#[0-9a-fA-F]{6})/.exec(
+/** The white background color, read from the generated tokens CSS (the single source of truth). */
+const themeColor = /\[data-theme="light"\][^}]*?--color-bg:\s*(#[0-9a-fA-F]{6})/.exec(
   readFileSync(new URL('../../packages/tokens/css/tokens.css', import.meta.url), 'utf8'),
 )?.[1];
 
@@ -19,7 +19,7 @@ const PUBLIC_PATHS = [
   '/terms',
   '/delete-account',
 ];
-const PRIVATE_PATHS = ['/account', '/pay', '/status', '/verify', '/forgot', '/reset'];
+const PRIVATE_PATHS = ['/account', '/buy', '/pay', '/status', '/verify', '/forgot', '/reset'];
 
 /**
  * - fills the public URL (og:url, og:image, canonical) and the theme color from the tokens;

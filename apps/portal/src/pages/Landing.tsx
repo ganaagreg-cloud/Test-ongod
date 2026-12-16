@@ -1,18 +1,16 @@
 import { Link } from 'react-router';
 import { Button, MountainLine, Notice, Skeleton } from '@ongod/ui-web';
-import { formatDurationMn } from '@ongod/shared';
 import { getPlans } from '../api/endpoints';
 import { PlanCard } from '../components/PlanCard';
 import { StoreBadges } from '../components/StoreBadges';
-import { TypeCover } from '../components/TypeCover';
 import { useAuth } from '../auth/AuthContext';
 import { mn } from '../i18n/mn';
 import { formatMnt } from '../lib/format';
 import { useAsync } from '../lib/useAsync';
 import { usePage } from '../lib/usePage';
 
-// Portal design A "Aurora" (ADR-0058): forest hero with tilted typographic covers, facts, a
-// sample of the library, three steps, the plans, the app badges and questions.
+// White like the admin (ADR-0114), sections from design A (ADR-0058): hero, facts,
+// three steps, the plans, the app badges and questions.
 
 /** Section heading: a small label over the serif title. */
 function Heading({ id, kicker, title }: { id: string; kicker: string; title: string }) {
@@ -43,16 +41,6 @@ export default function Landing() {
   return (
     <div className="portal-landing">
       <section className="portal-hero" aria-labelledby="hero-title">
-        <div className="portal-hero__covers" aria-hidden="true">
-          {mn.landing.heroCovers.map((title, i) => (
-            <TypeCover key={title} index={i * 2 + Math.floor(i / 6)} className="portal-hero__cover">
-              <span className="portal-typecover__number">
-                {mn.landing.episodeNumber(((i * 17) % 52) + 1)}
-              </span>
-              <span className="portal-typecover__title">{title}</span>
-            </TypeCover>
-          ))}
-        </div>
         <div className="portal-hero__inner">
           <MountainLine className="portal-hero__motif" />
           <p className="portal-kicker">{mn.landing.kicker}</p>
@@ -64,9 +52,6 @@ export default function Landing() {
             <Link to={cta} className="portal-linkbutton">
               {signedIn ? mn.nav.plans : mn.landing.planCta}
             </Link>
-            <a href="#library" className="portal-linkbutton portal-linkbutton--secondary">
-              {mn.landing.browse}
-            </a>
           </div>
           {cheapest ? (
             <p className="portal-hero__price">
@@ -86,33 +71,6 @@ export default function Landing() {
           ))}
         </dl>
       </div>
-
-      <section id="library" className="portal-band" aria-labelledby="samples-title">
-        <div className="portal-wrap">
-          <Heading
-            id="samples-title"
-            kicker={mn.landing.samplesKicker}
-            title={mn.landing.samplesTitle}
-          />
-          <ul className="portal-episodes">
-            {mn.landing.samples.map((s, i) => (
-              <li key={s.title} className="portal-episode">
-                <TypeCover index={[2, 1, 0, 4][i] ?? i}>
-                  <span className="portal-typecover__number">
-                    {mn.landing.episodeNumber(52 - i)}
-                  </span>
-                  <span className="portal-episode__duration">
-                    {formatDurationMn(s.minutes * 60)}
-                  </span>
-                </TypeCover>
-                <h3 className="portal-episode__title">{s.title}</h3>
-                <p className="portal-muted">{s.meta}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="portal-muted">{mn.landing.samplesNote}</p>
-        </div>
-      </section>
 
       <section className="portal-band portal-band--sunken" aria-labelledby="how-title">
         <div className="portal-wrap">

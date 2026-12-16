@@ -11,7 +11,8 @@ import { openCheckout } from '../lib/checkout';
 import { useAsync } from '../lib/useAsync';
 import { usePage } from '../lib/usePage';
 
-export default function Plans() {
+/** `simple` = /buy, the link members get: login, then only the plans (ADR-0114). */
+export default function Plans({ simple = false }: { simple?: boolean }) {
   usePage({ title: mn.plans.metaTitle, description: mn.plans.metaDescription });
   const { status, user } = useAuth();
   const navigate = useNavigate();
@@ -99,7 +100,7 @@ export default function Plans() {
         ))}
         {plans.data && plans.data.plans.length === 0 ? <p>{mn.plans.empty}</p> : null}
       </div>
-      {status === 'authenticated' && paymentsOpen ? (
+      {status === 'authenticated' && paymentsOpen && !simple ? (
         <p>
           <Link to="/gift">{mn.gift.giveLink}</Link>
         </p>

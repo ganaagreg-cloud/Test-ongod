@@ -21,6 +21,7 @@ Payments are switched by configuration, never by removing or commenting out code
 
 `IN_APP_PAYMENT` in the API env file is the switch of [[ADR-0076-in-app-payment-with-bank-deeplinks|ADR-0076]] and [[ADR-0090-gift-codes-and-gift-buying-in-app-behind-switch|ADR-0090]]. `false` (the default): the apps show no price, plan, gift code field or payment button. `true`: "Эрх авах", "Бэлгийн код оруулах" and "Эрх бэлэглэх" appear in the apps without an app update.
 
+- **The iPhone build with payments (`ios-payments`, [[ADR-0113-iphone-qpay-in-app-reviewed-update|ADR-0113]]) is the exception: the switch is `true` while it is in review, and the review notes describe the payment screens.** From `apps/mobile`: `eas build --platform ios --profile ios-payments`, then `eas submit --platform ios --profile production`. The rule below is for builds without payment code.
 - **Keep it `false` from the moment a build is sent to review until the review has passed**, and check `GET /v1/app-config` answers `"inAppPayment": false` before submitting. The reviewer's account must see no code field and no price ([[R-apple-unlock-codes-3-1-1]], [[R-apple-no-payment-ui]]).
 - Turning it on later is the owner's decision and risk (ADR-0076): a store can still remove the app.
 

@@ -60,7 +60,9 @@ const config: ExpoConfig = {
   scheme: 'zuvuutavuu',
   // 0.2.0: the native recording guard and the in-app browser (ADR-0093, ADR-0094). The runtime
   // version follows it, so over-the-air updates never reach a build without those native parts.
-  version: '0.2.0',
+  // 0.3.0: the iPhone build with in-app QPay (ADR-0113); a new runtime, so its updates and the
+  // payment-free builds' updates never mix.
+  version: '0.3.0',
   // 'default' so a fullscreen video can turn to landscape on iOS (R-expo-video-sdk57); every
   // screen is locked to portrait at runtime (src/video/orientation.ts).
   orientation: 'default',
@@ -81,6 +83,9 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'mn.zuvuutavuu.app',
+    // expo-screen-capture adds it for screenshot detection, which the app does not use; Google
+    // Play's photo permission policy would ask us to justify it.
+    blockedPermissions: ['android.permission.READ_MEDIA_IMAGES'],
     // The logo sits inside the central safe zone; the black matches the picture's own edge.
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',

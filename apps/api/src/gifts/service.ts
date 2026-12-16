@@ -92,7 +92,7 @@ export function createGiftService(deps: {
      * Buying a gift: verified email only, like a subscription. The same unpaid gift for the same
      * plan is returned again (so a double click or a reload starts one checkout, not two).
      */
-    async create(user: User, planId: string): Promise<GiftDto> {
+    async create(user: User, planId: string, deviceId: string): Promise<GiftDto> {
       if (!user.emailVerifiedAt) throw new AppError(403, 'EMAIL_NOT_VERIFIED');
       payments.mode(); // 503 now, before a gift row exists, if no payment method is configured
       const plan = await db.plan.findFirst({ where: { id: planId, active: true } });
@@ -133,7 +133,7 @@ export function createGiftService(deps: {
         });
       });
       // The Wire call is outside the transaction: it is slow and the member is waiting for it.
-      return toGiftDto(await payments.startGiftCheckout(gift));
+      return toGiftDto(await payments.startGiftCheckout(gift, deviceId));
     },
 
     /** The buyer's own gifts, newest first. Asks Wire about waiting ones, so a paid gift shows at once. */

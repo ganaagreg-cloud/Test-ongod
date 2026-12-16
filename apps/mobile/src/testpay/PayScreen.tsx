@@ -1,9 +1,15 @@
 // ADR-0076, ADR-0083: "Эрх авах", the QPay (Wire) checkout from the app. Exists only while the
 // server switch `inAppPayment` is on (or in a test build with EXPO_PUBLIC_MOBILE_PAYMENTS).
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { createSubscriptionResponseSchema, plansResponseSchema, type PlanDto } from '@ongod/shared';
+import {
+  createSubscriptionResponseSchema,
+  currentSubscriptionResponseSchema,
+  plansResponseSchema,
+  type PlanDto,
+  type SubscriptionDto,
+} from '@ongod/shared';
 import {
   colors,
   layout,
@@ -29,11 +35,11 @@ export default function PayScreen() {
   const { pending, run } = useSubmit();
   const [plans, setPlans] = useState<PlanDto[] | null>(null);
   const [open, setOpen] = useState(true);
-  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState<SubscriptionDto | null>(null);
+  const [checked, setChecked] = useState(false);
   const [paid, setPaid] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => {
     void client
@@ -45,29 +51,55 @@ export default function PayScreen() {
       .catch(() => setLoadFailed(true));
   }, []);
 
-  // While the bank app is open, ask the API (which asks Wire) until the access is active.
+  // This endpoint asks Wire, so a payment counts even when the webhook is late (/me does not ask).
+  const check = useCallback(async () => {
+    const { subscription, accessUntil } = await client.request('/subscriptions/current', {
+      schema: currentSubscriptionResponseSchema,
+    });
+    if (accessState(accessUntil, new Date()).active) {
+      await refreshUser();
+      setPaid(true);
+      return;
+    }
+    setWaiting(
+      subscription?.status === 'PENDING_PAYMENT' && subscription.checkoutUrl ? subscription : null,
+    );
+  }, [refreshUser]);
+
+  // On opening: pick up a payment that was started before (also after the app was restarted).
   useEffect(() => {
-    if (!checkoutUrl || paid) return;
-    timer.current = setInterval(() => {
-      void refreshUser().then((me) => {
-        if (me && accessState(me.accessUntil, new Date()).active) setPaid(true);
-      });
-    }, POLL_MS);
-    return () => clearInterval(timer.current);
-  }, [checkoutUrl, paid, refreshUser]);
+    void (async () => {
+      await check().catch(() => undefined);
+      setChecked(true);
+    })();
+  }, [check]);
+
+  const isWaiting = waiting !== null;
+  useEffect(() => {
+    if (!isWaiting || paid) return;
+    // No connection: the next round asks again.
+    const timer = setInterval(() => void check().catch(() => undefined), POLL_MS);
+    return () => clearInterval(timer);
+  }, [isWaiting, paid, check]);
 
   // The first plan is chosen until the member taps another one.
   const chosen = plans?.find((plan) => plan.id === picked) ?? plans?.[0];
   const pay = (plan: PlanDto) =>
     void run(async () => {
-      const res = await client.request('/subscriptions', {
-        method: 'POST',
-        body: { planId: plan.id },
-        schema: createSubscriptionResponseSchema,
-      });
-      const url = res.subscription.checkoutUrl;
+      const { subscription } = await client
+        .request('/subscriptions', {
+          method: 'POST',
+          body: { planId: plan.id },
+          schema: createSubscriptionResponseSchema,
+        })
+        .catch(async (error: unknown) => {
+          // Another request is already open: show that one, with the server's message.
+          await check().catch(() => undefined);
+          throw error;
+        });
+      const url = subscription.checkoutUrl;
       if (!url) throw new Error(payMn.failed);
-      setCheckoutUrl(url);
+      setWaiting(subscription);
       await Linking.openURL(url);
     });
 
@@ -82,19 +114,26 @@ export default function PayScreen() {
           <Text style={styles.heading} accessibilityRole="header">
             {payMn.done}
           </Text>
-          <Button label={payMn.back} fullWidth onPress={() => router.back()} />
+          <Button
+            label={payMn.back}
+            fullWidth
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          />
         </View>
-      ) : checkoutUrl ? (
+      ) : waiting?.checkoutUrl ? (
         <View style={styles.card}>
           <Text style={styles.heading} accessibilityRole="header">
             {payMn.waiting}
+          </Text>
+          <Text style={styles.text}>
+            {`${waiting.plan.name} · ${payMn.amount(waiting.amountMnt)}`}
           </Text>
           <Text style={styles.text}>{payMn.waitingText}</Text>
           <Button
             label={payMn.reopen}
             variant="secondary"
             fullWidth
-            onPress={() => void Linking.openURL(checkoutUrl)}
+            onPress={() => void Linking.openURL(waiting.checkoutUrl!).catch(() => undefined)}
           />
         </View>
       ) : (
@@ -130,7 +169,7 @@ export default function PayScreen() {
             <Button
               label={payMn.pay(payMn.amount(chosen.priceMnt))}
               fullWidth
-              loading={pending}
+              loading={pending || !checked}
               onPress={() => pay(chosen)}
             />
           ) : null}
