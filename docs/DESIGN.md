@@ -72,7 +72,7 @@ Tabs: Нүүр / Сан / Хадгалсан / Профайл.
 
 # Portal screens (web, same tokens as CSS vars)
 
-**White and green like the admin since [[ADR-0114-simple-website-payment-link|ADR-0114]]** (`data-theme="light"`): a plain white hero; green panels only for plan heads, the access card and gift codes; no sample episodes. `/buy` (login, then only the plans), `/pay` and `/status` have no menu. Where the text below says dark or aurora, this replaces it.
+**Built around the client's painting since [[ADR-0115-portal-painting-hero|ADR-0115]]**, on the admin's white and green (`data-theme="light"`, [[ADR-0114-simple-website-payment-link|ADR-0114]]): a large left-aligned title beside the painting (above it on phones), steps as a numbered list, plans on a brand-green band with the money-saving plan filled in. The painting also stands beside `/buy`, `/plans`, `/login` and `/register`. Green panels: the access card and gift codes. `/buy` (login, then only the plans), `/pay` and `/status` have no menu. Where the text below says dark or aurora, this replaces it.
 
 Decisions: [[ADR-0058-portal-design-a-aurora|ADR-0058]] (design A "Aurora", mockup `docs/design/portal-mockups/A-aurora.html`)
 

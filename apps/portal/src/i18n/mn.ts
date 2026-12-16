@@ -70,19 +70,10 @@ export const mn = {
     metaTitle: 'Зөв үү? Тав уу? — гишүүдэд зориулсан аудио сан',
     metaDescription:
       'Зөв үү? Тав уу? — гишүүдэд зориулсан аудио сан. Нэг удаа эрх авч, шинэ ангиудыг утсан дээрээ хүссэн үедээ сонсоорой.',
-    kicker: 'Гишүүдэд зориулсан сан',
-    title: 'Зөв үү? Тав уу?',
+    titleLines: ['Зөв үү?', 'Тав уу?'],
+    portraitAlt: 'Өвгөн дайчны уран зургийн хөрөг',
     lead: 'Аудио ба видео ангиуд нэг дор. Шинэ анги тогтмол нэмэгдэнэ. Эрхээ авч, утсан дээрээ хүссэн үедээ сонсоорой.',
     priceLine: (plan: string, price: string) => `${plan} ${price} · QPay-ээр төлнө`,
-    // TODO(owner): the first two facts describe the owner's own release rhythm; confirm or change.
-    factsLabel: 'Товч танилцуулга',
-    facts: [
-      { value: 'Долоо хоног бүр', text: 'шинэ анги нэмэгдэнэ' },
-      { value: '40+ мин', text: 'нэг ангийн дундаж урт' },
-      { value: 'Аудио · Видео', text: 'нэг аппад' },
-      { value: '2', text: 'төхөөрөмжөөс нэвтэрнэ' },
-    ],
-    howKicker: 'Хэрхэн ажилладаг вэ',
     howTitle: 'Гурван алхам',
     how: [
       { title: 'Бүртгүүлэх', text: 'Энд бүртгүүлж, имэйлээ 6 оронтой кодоор баталгаажуулна.' },
@@ -95,7 +86,6 @@ export const mn = {
         text: 'Аппаар нэвтэрч, бүх ангийг утсан дээрээ сонсож, үзнэ.',
       },
     ],
-    planKicker: 'Эрхийн багц',
     planTitle: 'Эрх авах',
     planCta: 'Бүртгүүлж эрх авах',
     haveAccount: 'Бүртгэлтэй юу? Нэвтрэх',
@@ -103,9 +93,7 @@ export const mn = {
     plansUnavailable: 'Эрхийн багцыг ачаалж чадсангүй.',
     /** Payments off (before launch, ADR-0072): plans are shown, not sold. */
     paymentsClosed: 'Төлбөр удахгүй нээгдэнэ. Одоогоор багц худалдан авах боломжгүй.',
-    appsKicker: 'Апп',
     appsTitle: 'Утсан дээрээ сонсоорой',
-    faqKicker: 'Асуулт',
     faqTitle: 'Түгээмэл асуулт',
     faq: [
       {
@@ -157,6 +145,8 @@ export const mn = {
           : `${count} хоног`;
     },
     perMonth: (price: string) => `Сард ойролцоогоор ${price}`,
+    saving: (months: number, amount: string) =>
+      `${months} сарыг тус бүрд нь авснаас ${amount} хэмнэнэ`,
     // TODO(owner): approve what a plan includes.
     includes: [
       'Сангийн бүх анги, аудио ба видео',
