@@ -35,7 +35,7 @@ export function Layout() {
       <a className="ui-skip-link" href="#main">
         {mn.nav.skip}
       </a>
-      <header className="portal-header">
+      <header className={pathname === '/' ? 'portal-header portal-header--over' : 'portal-header'}>
         <div className="portal-header__inner">
           <Link to="/" className="portal-brand" aria-label={mn.appName}>
             <MountainLine className="portal-brand__motif" />

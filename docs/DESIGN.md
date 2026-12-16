@@ -72,7 +72,7 @@ Tabs: Нүүр / Сан / Хадгалсан / Профайл.
 
 # Portal screens (web, same tokens as CSS vars)
 
-**Built around the client's painting since [[ADR-0115-portal-painting-hero|ADR-0115]]**, on the admin's white and green (`data-theme="light"`, [[ADR-0114-simple-website-payment-link|ADR-0114]]): a large left-aligned title beside the painting (above it on phones), steps as a numbered list, plans on a brand-green band with the money-saving plan filled in. The painting also stands beside `/buy`, `/plans`, `/login` and `/register`. Green panels: the access card and gift codes. `/buy` (login, then only the plans), `/pay` and `/status` have no menu. Where the text below says dark or aurora, this replaces it.
+**Painting as the first-screen background since [[ADR-0116-portal-painting-background|ADR-0116]]:** same white and green; the painting fills the landing hero and fades into white behind the title, a sticky glass header, four tiles, step cards, the money-saving plan filled white with a badge. **Built around the client's painting since [[ADR-0115-portal-painting-hero|ADR-0115]]**, on the admin's white and green (`data-theme="light"`, [[ADR-0114-simple-website-payment-link|ADR-0114]]): a large left-aligned title beside the painting (above it on phones), steps as a numbered list, plans on a brand-green band with the money-saving plan filled in. The painting also stands beside `/buy`, `/plans`, `/login` and `/register`. Green panels: the access card and gift codes. `/buy` (login, then only the plans), `/pay` and `/status` have no menu. Where the text below says dark or aurora, this replaces it.
 
 Decisions: [[ADR-0058-portal-design-a-aurora|ADR-0058]] (design A "Aurora", mockup `docs/design/portal-mockups/A-aurora.html`)
 
