@@ -20,6 +20,8 @@ const subInclude = { plan: true, user: true, decidedBy: true } as const;
 const EXPORT_ROW_LIMIT = 50_000;
 /** Rows in the dashboard's "most viewed" and "most commented" lists (ADR-0095). */
 const TOP_LIST_SIZE = 10;
+/** Days in the dashboard chart (ADR-0123). */
+const CHART_DAYS = 30;
 const BOM = String.fromCharCode(0xfeff);
 
 /** Every word must match some field, so "бат 9911" finds a name plus a phone fragment. */
@@ -170,6 +172,8 @@ export function createAdminQueries(deps: { db: Db; now?: (() => Date) | undefine
       const lastMonth = ubMonthStart(at, 1);
       const stuckBefore = new Date(at.getTime() - STUCK_UPLOAD_MS);
       const member = { id: true, username: true, firstName: true, lastName: true } as const;
+      // The chart's first day: today and the 29 Ulaanbaatar days before it.
+      const chartFrom = ubDayStart(ubDate(new Date(at.getTime() - (CHART_DAYS - 1) * DAY_MS)));
 
       const [
         activeUsers,
@@ -184,6 +188,8 @@ export function createAdminQueries(deps: { db: Db; now?: (() => Date) | undefine
         expiringSoon,
         viewed,
         commented,
+        paidLately,
+        joinedLately,
       ] = await Promise.all([
         db.user.count({ where: active }),
         db.subscription.count({ where: { status: 'PENDING_PAYMENT' } }),
@@ -257,7 +263,35 @@ export function createAdminQueries(deps: { db: Db; now?: (() => Date) | undefine
           orderBy: [{ _count: { id: 'desc' } }, { episodeId: 'asc' }],
           take: TOP_LIST_SIZE,
         }),
+        // ADR-0123: the 30-day chart. Few rows (a small library), so grouped here, not in SQL.
+        db.payment.findMany({
+          where: { ...paid, createdAt: { gte: chartFrom } },
+          select: { createdAt: true, amountMnt: true },
+        }),
+        db.user.findMany({
+          where: { role: 'USER', status: { not: 'DELETED' }, createdAt: { gte: chartFrom } },
+          select: { createdAt: true },
+        }),
       ]);
+
+      const daily = Array.from({ length: CHART_DAYS }, (_, i) => ({
+        day: ubDate(new Date(chartFrom.getTime() + i * DAY_MS)),
+        revenueMnt: 0,
+        payments: 0,
+        newUsers: 0,
+      }));
+      const dayIndex = new Map(daily.map((d, i) => [d.day, i]));
+      for (const p of paidLately) {
+        const d = daily[dayIndex.get(ubDate(p.createdAt)) ?? -1];
+        if (d) {
+          d.revenueMnt += p.amountMnt;
+          d.payments += 1;
+        }
+      }
+      for (const u of joinedLately) {
+        const d = daily[dayIndex.get(ubDate(u.createdAt)) ?? -1];
+        if (d) d.newUsers += 1;
+      }
 
       // Titles and "finished" counts for the two top lists, in two small queries.
       const topIds = [...new Set([...viewed, ...commented].map((row) => row.episodeId))];
@@ -301,6 +335,7 @@ export function createAdminQueries(deps: { db: Db; now?: (() => Date) | undefine
           lastMonthMnt: lastMonthSum._sum.amountMnt ?? 0,
           paymentsThisMonth: monthSum._count,
         },
+        daily,
         recentPayments: recent.map((p) => ({
           id: p.id,
           subscriptionId: p.subscriptionId,

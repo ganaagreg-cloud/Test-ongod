@@ -185,6 +185,20 @@ export const dashboardResponseSchema = z.object({
     lastMonthMnt: z.number().int(),
     paymentsThisMonth: z.number().int(),
   }),
+  /**
+   * ADR-0123: the last 30 Ulaanbaatar days, oldest first, today last: money that came in (same
+   * rule as `revenue`), the number of those payments, and new member sign-ups.
+   */
+  daily: z
+    .array(
+      z.object({
+        day: z.iso.date(),
+        revenueMnt: z.number().int(),
+        payments: z.number().int(),
+        newUsers: z.number().int(),
+      }),
+    )
+    .default([]),
   recentPayments: z.array(
     z.object({
       id: idSchema,
