@@ -610,6 +610,8 @@ model Renewal {
   /// How often it repeats, in months (12 = yearly). Null = one time.
   periodMonths     Int?
   dueAt            DateTime
+  /// Charged by itself (card on file): once dueAt passes, the next date follows (ADR-0122).
+  autoPay          Boolean     @default(false)
   remindDaysBefore Int         @default(14)
   note             String?
   createdAt        DateTime    @default(now())
