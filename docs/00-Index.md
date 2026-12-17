@@ -111,7 +111,7 @@ tags: [index]
 | ADR-0087 | [[ADR-0087-eas-project-id-default]]                                  | accepted                                                                                 |
 | ADR-0088 | [[ADR-0088-mobile-intro-pages]]                                      | accepted                                                                                 |
 | ADR-0089 | [[ADR-0089-csp-allow-bunny-hosts]]                                   | accepted                                                                                 |
-| ADR-0090 | [[ADR-0090-gift-codes-and-gift-buying-in-app-behind-switch]]         | accepted                                                                                 |
+| ADR-0090 | [[ADR-0090-gift-codes-and-gift-buying-in-app-behind-switch]]         | accepted (wording in part by ADR-0124)                                                   |
 | ADR-0091 | [[ADR-0091-admin-issued-gift-codes]]                                 | accepted (one code per request: ADR-0096)                                                |
 | ADR-0092 | [[ADR-0092-register-in-steps-without-username]]                      | accepted                                                                                 |
 | ADR-0093 | [[ADR-0093-legal-pages-inside-the-app-logout-on-profile]]            | accepted                                                                                 |
@@ -139,6 +139,7 @@ tags: [index]
 | ADR-0115 | [[ADR-0115-portal-painting-hero]]                                    | accepted                                                                                 |
 | ADR-0116 | [[ADR-0116-portal-painting-background]]                              | accepted                                                                                 |
 | ADR-0120 | [[ADR-0120-watch-time-and-running-costs]]                            | accepted                                                                                 |
+| ADR-0124 | [[ADR-0124-promo-code-wording-and-pay-row-on-profile]]               | accepted                                                                                 |
 
 ## Research
 

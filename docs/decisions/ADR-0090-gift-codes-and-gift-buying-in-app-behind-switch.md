@@ -1,7 +1,7 @@
 ---
 id: ADR-0090
 title: 'Gift codes and gift buying in the mobile apps, only while the server switch inAppPayment is on'
-status: accepted
+status: 'accepted (the app wording of the Профайл row, the no-access sheet row and the after-sign-up step superseded in part by [[ADR-0124-promo-code-wording-and-pay-row-on-profile|ADR-0124]]; the rest stands)'
 date: '2026-11-12'
 tags: [adr, area/mobile, area/backend, area/payments, store/apple]
 ---

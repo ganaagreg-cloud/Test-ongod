@@ -9,6 +9,7 @@ import { useStats } from '../../../src/data/queries';
 import { mn } from '../../../src/i18n/mn';
 import { inpayMn } from '../../../src/inpay/mn';
 import { useInAppPayment } from '../../../src/inpay/useInAppPayment';
+import { payMn } from '../../../src/testpay/mn';
 import { accessState, listenedHours } from '../../../src/lib/episode';
 import { openInApp } from '../../../src/lib/openInApp';
 import { themeMode } from '../../../src/theme/boot';
@@ -29,8 +30,8 @@ import {
 
 /**
  * Профайл (dark): name, access card, numbers, menu, then "Гарах" under the notification switch
- * (DESIGN "Профайл", ADR-0093). The gift rows exist only while the switch `inAppPayment` is on
- * (ADR-0090).
+ * (DESIGN "Профайл", ADR-0093). The pay and code rows exist only while the switch `inAppPayment`
+ * is on (ADR-0090, ADR-0124); "Эрх авах" only for a member without access.
  */
 export default function Profile() {
   const { user, refreshUser, logout } = useAuth();
@@ -120,6 +121,12 @@ export default function Profile() {
               icon="profile"
               onPress={() => router.push('/settings/blocked')}
             />
+            {/* ADR-0124: a way to pay that does not need a locked item first. */}
+            {paymentsOn ? (
+              access.active ? null : (
+                <ListItem title={payMn.open} icon="wallet" onPress={() => router.push('/pay')} />
+              )
+            ) : null}
             {paymentsOn ? (
               <ListItem
                 title={inpayMn.redeem.row}

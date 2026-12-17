@@ -1,4 +1,4 @@
-// ADR-0090: "Бэлгийн код". Not reachable while the server switch `inAppPayment` is off.
+// ADR-0090, ADR-0124: "Промо код" (promo and gift codes). Not reachable while the server switch `inAppPayment` is off.
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { RedeemScreen } from '../../../src/inpay/RedeemScreen';
 import { useInAppPayment } from '../../../src/inpay/useInAppPayment';
