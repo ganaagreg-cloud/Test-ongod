@@ -2,7 +2,13 @@ import { z } from 'zod';
 
 // /v1/plans and /v1/subscriptions (SPEC D). Portal only: the mobile apps never call these.
 
+/** An unpaid gift expires after this many days (SPEC J). */
 export const PENDING_PAYMENT_TTL_DAYS = 7;
+/**
+ * An unpaid plan request (the payment page) expires after this many minutes (ADR-0119). The Wire
+ * payment intent gets the same deadline, so the QPay invoice closes with it.
+ */
+export const PENDING_PAYMENT_TTL_MINUTES = 15;
 export const REMINDER_DAYS_BEFORE_END = 14;
 
 /**
@@ -46,6 +52,8 @@ export const subscriptionSchema = z.object({
   paymentProvider: z.enum(['WIRE', 'MOCK', 'NONE']),
   /** Where to pay; only while the request is PENDING_PAYMENT. */
   checkoutUrl: z.string().nullable(),
+  /** When an unpaid request stops being payable (ADR-0119); null once it is not PENDING_PAYMENT. */
+  expiresAt: z.iso.datetime().nullable().optional(),
   createdAt: z.iso.datetime(),
 });
 export type SubscriptionDto = z.infer<typeof subscriptionSchema>;

@@ -21,6 +21,8 @@ export interface WireGateway {
     description: string;
     successUrl: string;
     cancelUrl: string;
+    /** The intent is cancelled by Wire at this moment if unpaid, which closes the QPay invoice (ADR-0119). */
+    expiresAt?: Date;
   }): Promise<{ paymentIntentId: string; checkoutUrl: string }>;
   retrieveIntent(id: string): Promise<WireIntent>;
 }
@@ -41,6 +43,17 @@ export const isSucceeded = (intent: Pick<WireIntent, 'status'>) => intent.status
 export const isDead = (intent: Pick<WireIntent, 'status'>) =>
   intent.status === 'canceled' || intent.status === 'failed';
 
+/**
+ * Wire accepts `expires_at` from 5 minutes to 24 hours ahead (else 400 expires_at_invalid,
+ * docs.wire.mn, read 2026-12-17). A retry that comes late is moved to the earliest allowed time.
+ */
+const MIN_EXPIRY_MS = 5 * 60_000 + 30_000;
+const MAX_EXPIRY_MS = 24 * 3_600_000 - 60_000;
+export const wireExpiresAt = (deadline: Date, now = Date.now()) =>
+  Math.floor(
+    Math.min(Math.max(deadline.getTime(), now + MIN_EXPIRY_MS), now + MAX_EXPIRY_MS) / 1000,
+  );
+
 /** The real gateway, or null when no API key is set (development: the mock checkout is used). */
 export function createWireGateway(
   env: Pick<Env, 'WIRE_API_KEY' | 'WIRE_ALLOWED_OPERATORS'>,
@@ -59,8 +72,10 @@ export function createWireGateway(
           subscription_id: input.subscriptionId,
           description: input.description.slice(0, 200),
         },
+        // Not in the SDK's types yet; the SDK sends every field of the body as given.
+        ...(input.expiresAt ? { expires_at: wireExpiresAt(input.expiresAt) } : {}),
         idempotencyKey: `pi-${input.subscriptionId}`,
-      });
+      } as Parameters<typeof wire.paymentIntents.create>[0]);
       const session = await wire.request<{ id: string; url: string }>(
         'POST',
         '/v1/checkout/sessions',

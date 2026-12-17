@@ -1638,3 +1638,27 @@ a.portal-store:hover {
   stroke-dashoffset: 48;
   animation: portal-draw 0.4s var(--motion-easing) 0.6s forwards;
 }
+
+/* ---------- Payment time limit (ADR-0119) ---------- */
+.portal-pay__timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-block: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-glow) 10%, var(--color-surface));
+  color: var(--color-text-secondary);
+}
+
+.portal-pay__timer strong {
+  color: var(--color-brand);
+  font: 700 var(--text-h2-size) / var(--text-h2-line) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-pay__expired {
+  display: grid;
+  gap: var(--space-sm);
+}
