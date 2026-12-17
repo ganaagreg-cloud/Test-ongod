@@ -172,6 +172,15 @@ export const meStatsResponseSchema = z.object({
   completedEpisodes: z.number().int().nonnegative(),
   /** Listening time: the duration of finished episodes plus the saved position of the others. */
   listenedSec: z.number().int().nonnegative(),
+  /** Real playback time from the listening log (ADR-0120). */
+  listening: z.object({
+    /** Average seconds per day over `countedDays` (the last 30 Ulaanbaatar days, or fewer when
+     *  the member's first logged day is more recent). */
+    averagePerDaySec: z.number().int().nonnegative(),
+    countedDays: z.number().int().nonnegative(),
+    last7DaysSec: z.number().int().nonnegative(),
+    last30DaysSec: z.number().int().nonnegative(),
+  }),
 });
 export type MeStats = z.infer<typeof meStatsResponseSchema>;
 
@@ -180,9 +189,17 @@ export type MeStats = z.infer<typeof meStatsResponseSchema>;
 /** 24 h: far above any episode, rejects nonsense. */
 export const MAX_POSITION_SEC = 86_400;
 
+/** One save can carry at most this much playback (the app saves every 15 s; this covers offline gaps). */
+export const MAX_LISTENED_SEC = 900;
+
 export const saveProgressRequestSchema = z.object({
   positionSec: z.number().int().min(0).max(MAX_POSITION_SEC),
   completed: z.boolean().default(false),
+  /**
+   * Seconds actually played since the last save that the server accepted (ADR-0120). Older app
+   * builds leave it out; the server adds it to the member's day for "average watch time".
+   */
+  listenedSec: z.number().int().min(0).max(MAX_LISTENED_SEC).optional(),
 });
 export type SaveProgressRequest = z.input<typeof saveProgressRequestSchema>;
 

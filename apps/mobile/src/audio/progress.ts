@@ -18,7 +18,17 @@ export const SAVE_EVERY_SEC = 15;
 export interface ProgressBody {
   positionSec: number;
   completed: boolean;
+  /** Seconds played since the last accepted save (ADR-0120); left out when 0. */
+  listenedSec?: number;
 }
+
+/**
+ * A jump between two engine updates bigger than this is a seek or a stall, not playback, and is
+ * not counted as watch time (updates come about every second; 2x speed doubles the step).
+ */
+export const MAX_PLAY_STEP_SEC = 5;
+/** Same cap as the server (MAX_LISTENED_SEC): more stays for the next save. */
+const MAX_LISTENED_PER_SAVE = 900;
 
 export type SaveReason = 'tick' | 'pause' | 'seek' | 'ended' | 'sleep' | 'switch' | 'close';
 
@@ -37,6 +47,9 @@ export function createProgressSaver(
   let running = false;
   let wantSend = false;
   let wantEnded = false;
+  /** Played seconds the server has not accepted yet (kept across failed saves). */
+  let unsent = 0;
+  let lastPosition: number | undefined;
 
   const current = (ended: boolean): ProgressBody => ({
     positionSec: Math.max(0, Math.floor(positionSec)),
@@ -61,8 +74,11 @@ export function createProgressSaver(
           const id = episodeId;
           const body = current(wasEnded);
           if (same(saved, body)) continue;
+          const listened = Math.min(MAX_LISTENED_PER_SAVE, Math.floor(unsent));
+          const sent = listened > 0 ? { ...body, listenedSec: listened } : body;
           try {
-            await save(id, body);
+            await save(id, sent);
+            unsent = Math.max(0, unsent - listened);
             if (id === episodeId) saved = body;
           } catch {
             // Offline or a server hiccup: the next trigger sends the then-current position.
@@ -88,6 +104,7 @@ export function createProgressSaver(
       episodeId = id;
       durationSec = duration;
       positionSec = startAtSec;
+      lastPosition = startAtSec;
       wantSend = false;
       wantEnded = false;
       saved = { positionSec: Math.floor(startAtSec), completed: false };
@@ -97,6 +114,11 @@ export function createProgressSaver(
     },
     /** Every engine update: remembers the position and saves on the interval while playing. */
     update(position: number, playing: boolean): void {
+      if (playing && lastPosition !== undefined) {
+        const step = position - lastPosition;
+        if (step > 0 && step <= MAX_PLAY_STEP_SEC) unsent += step;
+      }
+      lastPosition = position;
       positionSec = position;
       if (playing && saved && position - saved.positionSec >= intervalSec) void send(false);
     },

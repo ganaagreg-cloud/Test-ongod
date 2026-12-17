@@ -199,6 +199,43 @@ test('progress: saves every 15 s while playing, not while paused, whole seconds 
   assert.deepEqual(sent[2], ['ep1', { positionSec: 300, completed: false }]);
 });
 
+test('progress: sends the seconds really played, not seeks or paused time (ADR-0120)', async () => {
+  const sent: ProgressBody[] = [];
+  const saver = createProgressSaver(async (_id, body) => void sent.push(body));
+  saver.track('ep1', 6000, 100);
+  for (let p = 101; p <= 112; p++) saver.update(p, true); // 12 s of play
+  saver.update(1000, true); // a seek: not played
+  saver.update(1001, true); // +1
+  saver.update(1500, false); // paused, then moved: not played
+  await saver.flush('pause');
+  const total = () => sent.reduce((sum, b) => sum + (b.listenedSec ?? 0), 0);
+  assert.equal(total(), 13, 'the timed save after the seek carried 12, the pause 1');
+  assert.deepEqual(sent.at(-1), { positionSec: 1500, completed: false, listenedSec: 1 });
+
+  saver.update(1500.5, true);
+  saver.update(1502, true); // 0.5 + 1.5
+  await saver.flush('pause');
+  assert.deepEqual(sent.at(-1), { positionSec: 1502, completed: false, listenedSec: 2 });
+});
+
+test('progress: played seconds of a failed save go out with the next one', async () => {
+  const sent: ProgressBody[] = [];
+  let fail = true;
+  const saver = createProgressSaver(async (_id, body) => {
+    if (fail) {
+      fail = false;
+      throw new Error('offline');
+    }
+    sent.push(body);
+  });
+  saver.track('ep1', 6000, 0);
+  for (let p = 1; p <= 10; p++) saver.update(p, true);
+  await saver.flush('pause'); // fails
+  for (let p = 11; p <= 15; p++) saver.update(p, true);
+  await saver.flush('pause');
+  assert.deepEqual(sent, [{ positionSec: 15, completed: false, listenedSec: 15 }]);
+});
+
 test('progress: nothing is sent twice for the same position', async () => {
   const sent: ProgressBody[] = [];
   const saver = createProgressSaver(async (_id, body) => void sent.push(body));

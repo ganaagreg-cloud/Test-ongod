@@ -94,6 +94,14 @@ export default function Profile() {
               <NumberTicker value={listenedHours(stats.data?.listenedSec ?? 0)} textStyle="h1" />
               <Text style={styles.statLabel}>{mn.profile.hours}</Text>
             </View>
+            {/* ADR-0120: real playback time per day, from the listening log. */}
+            <View style={styles.stat}>
+              <NumberTicker
+                value={Math.round((stats.data?.listening?.averagePerDaySec ?? 0) / 60)}
+                textStyle="h1"
+              />
+              <Text style={styles.statLabel}>{mn.profile.averagePerDay}</Text>
+            </View>
           </Enter>
 
           <Enter index={3} style={styles.menu}>

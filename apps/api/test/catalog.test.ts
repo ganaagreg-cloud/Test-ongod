@@ -482,14 +482,22 @@ describe('GET /v1/me/stats (ADR-0039)', () => {
 
     const res = await get('/v1/me/stats', user.accessToken);
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ completedEpisodes: 2, listenedSec: 1800 + 600 + 120 });
+    expect(res.json()).toEqual({
+      completedEpisodes: 2,
+      listenedSec: 1800 + 600 + 120,
+      listening: { averagePerDaySec: 0, countedDays: 0, last7DaysSec: 0, last30DaysSec: 0 },
+    });
   });
 
   it('is zero for a new member, and works without access (the profile shows it)', async () => {
     const user = await memberOn(app, { accessUntil: null });
     const res = await get('/v1/me/stats', user.accessToken);
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ completedEpisodes: 0, listenedSec: 0 });
+    expect(res.json()).toEqual({
+      completedEpisodes: 0,
+      listenedSec: 0,
+      listening: { averagePerDaySec: 0, countedDays: 0, last7DaysSec: 0, last30DaysSec: 0 },
+    });
   });
 });
 

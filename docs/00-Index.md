@@ -138,6 +138,7 @@ tags: [index]
 | ADR-0114 | [[ADR-0114-simple-website-payment-link]]                             | accepted                                                                                 |
 | ADR-0115 | [[ADR-0115-portal-painting-hero]]                                    | accepted                                                                                 |
 | ADR-0116 | [[ADR-0116-portal-painting-background]]                              | accepted                                                                                 |
+| ADR-0120 | [[ADR-0120-watch-time-and-running-costs]]                            | accepted                                                                                 |
 
 ## Research
 
@@ -156,6 +157,7 @@ tags: [index]
 | [[R-bunny-pricing]]                   | VERIFIED   | 2027-01-06    |
 | [[R-bunny-free-encoding-queue]]       | VERIFIED   | 2027-01-27    |
 | [[R-bunny-stream]]                    | TO-VERIFY  | 2027-01-16    |
+| [[R-bunny-billing-api]]               | VERIFIED   | 2027-03-15    |
 | [[R-wire-qpay-gateway]]               | TO-VERIFY  | 2026-11-19    |
 | [[R-bunny-token-auth]]                | VERIFIED   | 2027-01-06    |
 | [[R-claude-code-commands]]            | VERIFIED   | 2026-12-07    |

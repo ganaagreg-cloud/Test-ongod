@@ -345,6 +345,7 @@ export const mn = {
     daysLeft: (days: number) => `${days} хоног үлдсэн`,
     finished: 'Сонсож дуусгасан',
     hours: 'Сонссон цаг',
+    averagePerDay: 'Өдөрт дунджаар, мин',
     settings: 'Тохиргоо',
     devices: 'Төхөөрөмжүүд',
     blocked: 'Хаасан хэрэглэгчид',

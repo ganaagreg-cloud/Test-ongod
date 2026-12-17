@@ -64,6 +64,8 @@ export async function resetDb(db = testDb) {
     db.notification.deleteMany(),
     db.savedEpisode.deleteMany(),
     db.playbackProgress.deleteMany(),
+    db.listenDay.deleteMany(),
+    db.renewal.deleteMany(),
     db.mediaAsset.deleteMany(),
     db.episodeTag.deleteMany(),
     db.playlistItem.deleteMany(),

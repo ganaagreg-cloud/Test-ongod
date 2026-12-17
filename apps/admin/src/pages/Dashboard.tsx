@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import type { DashboardDto } from '@ongod/shared';
 import { Badge, Button, Icon, Skeleton } from '@ongod/ui-web';
 import { dashboardQuery } from '../api/queries';
+import { OpsAlerts, OpsSection } from './DashboardOps';
 import { LoadError, MediaBadge, PageHeader, useNow } from '../components/bits';
 import { formatDate, formatMnt } from '../lib/format';
 import { whenLabel } from '../lib/when';
@@ -36,7 +37,9 @@ export function DashboardPage() {
         </Button>
       </PageHeader>
       {error ? <LoadError error={error} onRetry={() => void refetch()} /> : null}
+      <OpsAlerts />
       {data ? <Overview data={data} /> : <Loading />}
+      <OpsSection />
     </>
   );
 }

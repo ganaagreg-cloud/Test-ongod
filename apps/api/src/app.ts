@@ -16,6 +16,9 @@ import { createCommentService } from './comments/service';
 import { createGiftService } from './gifts/service';
 import { commentRoutes } from './routes/comments';
 import { createTagService } from './admin/tags';
+import { createOpsService } from './admin/ops';
+import { adminOpsRoutes } from './routes/admin-ops';
+import { createBunnyBillingClient, type BunnyBillingClient } from './lib/bunnyBilling';
 import { createAdminQueries } from './admin/queries';
 import { createAdminUsers } from './admin/users';
 import { createAuthGuard } from './auth/guard';
@@ -82,6 +85,10 @@ export interface AppDeps {
   mediaRuntime?: MediaRuntime;
   /** Wire payment gateway (QPay); built from WIRE_API_KEY by default, null = mock checkout. Tests pass a fake. */
   wire?: WireGateway | null;
+  /** Bunny account billing for the dashboard (ADR-0120); from BUNNY_ACCOUNT_API_KEY by default, null = not set up. */
+  bunnyBilling?: BunnyBillingClient | null;
+  /** Server numbers for the dashboard; tests pass fixed ones. */
+  serverStats?: Parameters<typeof createOpsService>[0]['serverStats'];
   /** Clock for the catalog and subscriptions (visibility, play expiry, periods); tests pass a fixed one. */
   now?: () => Date;
 }
@@ -212,6 +219,23 @@ export async function buildApp(deps: AppDeps) {
         gifts,
         comments,
         users: createAdminUsers({ db, auth }),
+      });
+      await v1.register(adminOpsRoutes, {
+        guards: createAdminGuards(requireAuth),
+        ops: createOpsService({
+          db,
+          billing:
+            deps.bunnyBilling !== undefined
+              ? deps.bunnyBilling
+              : env.BUNNY_ACCOUNT_API_KEY
+                ? createBunnyBillingClient({ apiKey: env.BUNNY_ACCOUNT_API_KEY })
+                : null,
+          lowBalanceUsd: env.BUNNY_LOW_BALANCE_USD,
+          usdToMnt: env.USD_TO_MNT,
+          diskPath: env.OPS_DISK_PATH,
+          now: deps.now,
+          serverStats: deps.serverStats,
+        }),
       });
       await v1.register(commentRoutes, { comments, requireAuth });
       const contentService = createContentService({

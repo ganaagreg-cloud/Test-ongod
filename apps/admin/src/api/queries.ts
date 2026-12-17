@@ -14,6 +14,11 @@ import {
   adminSeriesDetailResponseSchema,
   adminSeriesListResponseSchema,
   adminTagResponseSchema,
+  opsResponseSchema,
+  renewalResponseSchema,
+  renewalsResponseSchema,
+  type CreateRenewalRequest,
+  type UpdateRenewalRequest,
   adminTagsResponseSchema,
   bulkResponseSchema,
   previewResponseSchema,
@@ -675,4 +680,49 @@ export function usePlaylistActions(playlistId: string | undefined) {
     onSettled: done,
   });
   return { create, update, remove, addItems, removeItem, reorder, reorderHome, uploadCover };
+}
+
+// ---- ADR-0120: costs, server and renewals ----
+
+export const opsQuery = () =>
+  queryOptions({
+    queryKey: ['ops'],
+    queryFn: ({ signal }) => api('/admin/ops', { schema: opsResponseSchema, signal }),
+    // The server keeps the Bunny answer for 10 minutes; a minute here is plenty.
+    refetchInterval: 60_000,
+  });
+
+export const renewalsQuery = () =>
+  queryOptions({
+    queryKey: ['renewals'],
+    queryFn: ({ signal }) => api('/admin/renewals', { schema: renewalsResponseSchema, signal }),
+  });
+
+export function useRenewalActions() {
+  const invalidate = useInvalidate();
+  const done = () => invalidate('renewals', 'ops');
+  const create = useMutation({
+    mutationFn: (v: CreateRenewalRequest) =>
+      api('/admin/renewals', { method: 'POST', body: v, schema: renewalResponseSchema }),
+    onSuccess: done,
+  });
+  const update = useMutation({
+    mutationFn: ({ id, ...body }: UpdateRenewalRequest & { id: string }) =>
+      api(`/admin/renewals/${id}`, { method: 'PATCH', body, schema: renewalResponseSchema }),
+    onSuccess: done,
+  });
+  const renewed = useMutation({
+    mutationFn: (v: { id: string; expectDueAt: string }) =>
+      api(`/admin/renewals/${v.id}/renewed`, {
+        method: 'POST',
+        body: { expectDueAt: v.expectDueAt },
+        schema: renewalResponseSchema,
+      }),
+    onSettled: done,
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api(`/admin/renewals/${id}`, { method: 'DELETE' }),
+    onSuccess: done,
+  });
+  return { create, update, renewed, remove };
 }

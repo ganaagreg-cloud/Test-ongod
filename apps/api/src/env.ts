@@ -127,6 +127,18 @@ export const envSchema = z
     ),
     /** Token Authentication key of the library's pull zone (signed HLS URLs). */
     BUNNY_STREAM_TOKEN_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+    /**
+     * ADR-0120: a Bunny account API key used only to read the balance on the admin dashboard
+     * (GET https://api.bunny.net/billing). Prefer a scoped key with Billing.Read only. Empty =
+     * the card says "not set up".
+     */
+    BUNNY_ACCOUNT_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+    /** Dashboard warning when the Bunny balance is under this, in USD. */
+    BUNNY_LOW_BALANCE_USD: z.coerce.number().min(0).default(20),
+    /** ₮ per USD for the ₮ figures on the dashboard (an owner-set rate, not a live one). */
+    USD_TO_MNT: z.coerce.number().positive().default(3600),
+    /** Disk the server card reports (the one that holds uploads and the database). */
+    OPS_DISK_PATH: z.string().default('/'),
 
     // QPay through Wire (ADR-0041). Without WIRE_API_KEY development uses a mock checkout and
     // production has payments off (the portal says "Удахгүй нээгдэнэ", ADR-0072).
