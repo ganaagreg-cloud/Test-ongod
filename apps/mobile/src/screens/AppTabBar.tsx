@@ -44,8 +44,9 @@ export function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) 
   };
 
   return (
-    // The tab bar reads the surface: brand green with a paper pill over the cream Сан screen.
-    <SurfaceProvider surface={active === 'library' ? 'cream' : 'dark'}>
+    // One bar on every tab, Сан included (ADR-0121, Ganaa: "day is day, no exceptions"): white
+    // with the green pill by day, dark forest by night.
+    <SurfaceProvider surface="dark">
       <DockBackdrop bottomSpace={insets.bottom + layout.tabBarGap} />
       <View
         pointerEvents="box-none"

@@ -50,7 +50,9 @@ export function PushSwitch() {
         disabled={busy}
         onValueChange={toggle}
         trackColor={{ false: colors.surfaceSunken, true: colors.accent }}
-        thumbColor={colors.textPrimary}
+        // onHeritage: white by day, paper by night. textPrimary is green by day, the same as the
+        // green track, so the knob vanished (iPhone recording 2026-12-17).
+        thumbColor={colors.onHeritage}
         ios_backgroundColor={colors.surfaceSunken}
       />
     </View>
