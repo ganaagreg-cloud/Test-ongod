@@ -152,6 +152,7 @@ function OpsCards({ data }: { data: OpsDto }) {
                 <small>
                   {formatDate(r.dueAt)}
                   {r.costMnt !== null ? ` · ${formatMnt(r.costMnt)}` : ''}
+                  {r.autoPay ? ` · ${mn.renewals.autoPayShort}` : ''}
                 </small>
               </span>
               <span className="admin-dash-row__side">
