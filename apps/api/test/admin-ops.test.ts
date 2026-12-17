@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { ServerStatsDto } from '@ongod/shared';
 import { afterEach, describe, expect, it } from 'vitest';
-import { addMonths } from '../src/admin/ops';
+import { addMonths, nextAutoDue } from '../src/admin/ops';
 import {
   BunnyBillingError,
   createBunnyBillingClient,
@@ -337,6 +337,80 @@ describe('renewals', () => {
     });
     expect(res.statusCode).toBe(409);
     expect(res.json().error.code).toBe('RENEWAL_ONE_TIME');
+  });
+});
+
+describe('automatic monthly charges (ADR-0122)', () => {
+  it('rolls a passed date to the next 15th, counts days to it, never overdue, no "paid"', async () => {
+    await opsApp();
+    const admin = await makeAdmin(app);
+    // NOW is Dec 15, 12:00 in Ulaanbaatar: the Nov 15 charge is past, Dec 15 is today.
+    const vps = (
+      await call(app, 'POST', '/v1/admin/renewals', admin.accessToken, {
+        name: 'Сервер',
+        kind: 'SERVER',
+        costMnt: 60_000,
+        periodMonths: 1,
+        dueAt: '2026-11-15',
+        autoPay: true,
+      })
+    ).json().renewal;
+    expect(vps).toMatchObject({
+      autoPay: true,
+      dueAt: '2026-12-14T16:00:00.000Z', // Dec 15 itself: still today
+      daysLeft: 0,
+      state: 'soon',
+    });
+
+    const manual = (
+      await call(app, 'POST', '/v1/admin/renewals', admin.accessToken, {
+        name: 'Гараар',
+        periodMonths: 1,
+        dueAt: '2026-11-15',
+      })
+    ).json().renewal;
+    expect(manual).toMatchObject({ autoPay: false, state: 'overdue' });
+
+    const paid = await call(
+      app,
+      'POST',
+      `/v1/admin/renewals/${vps.id}/renewed`,
+      admin.accessToken,
+      {
+        expectDueAt: vps.dueAt,
+      },
+    );
+    expect(paid.statusCode).toBe(409);
+    expect(paid.json().error.code).toBe('RENEWAL_AUTO_PAY');
+
+    const ops = (await call(app, 'GET', '/v1/admin/ops', admin.accessToken)).json();
+    expect(ops.alerts).toEqual([
+      { kind: 'renewal', level: 'danger', ref: manual.id },
+      { kind: 'renewal', level: 'warning', ref: vps.id },
+    ]);
+  });
+
+  it('nextAutoDue keeps the day of the month and leaves future dates alone', () => {
+    const ub = (s: string) => new Date(`${s}T00:00:00+08:00`);
+    const at = (s: string) => new Date(`${s}+08:00`);
+    expect(nextAutoDue(ub('2026-10-15'), 1, at('2026-12-17T21:00:00')).toISOString()).toBe(
+      ub('2027-01-15').toISOString(),
+    );
+    expect(nextAutoDue(ub('2026-12-15'), 1, at('2026-12-15T23:59:00')).toISOString()).toBe(
+      ub('2026-12-15').toISOString(),
+    );
+    expect(nextAutoDue(ub('2026-12-15'), 1, at('2026-12-16T00:00:00')).toISOString()).toBe(
+      ub('2027-01-15').toISOString(),
+    );
+    expect(nextAutoDue(ub('2026-01-31'), 1, at('2026-03-01T08:00:00')).toISOString()).toBe(
+      ub('2026-03-31').toISOString(),
+    );
+    expect(nextAutoDue(ub('2028-01-10'), 1, at('2026-12-17T21:00:00')).toISOString()).toBe(
+      ub('2028-01-10').toISOString(),
+    );
+    expect(nextAutoDue(ub('2026-01-01'), null, at('2026-12-17T21:00:00')).toISOString()).toBe(
+      ub('2026-01-01').toISOString(),
+    );
   });
 });
 

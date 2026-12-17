@@ -13,7 +13,13 @@ export const renewalSchema = z.object({
   kind: renewalKindSchema,
   costMnt: z.number().int().nullable(),
   periodMonths: z.number().int().nullable(),
+  /**
+   * The next date to pay. For an `autoPay` row whose stored date has passed, the server rolls it
+   * forward by whole periods to the next one (ADR-0122).
+   */
   dueAt: z.iso.datetime(),
+  /** Charged by itself every period (card on file): never overdue, no "paid" button. */
+  autoPay: z.boolean(),
   remindDaysBefore: z.number().int(),
   note: z.string().nullable(),
   /** Whole days until `dueAt` (negative = overdue), counted from now. */
@@ -39,6 +45,7 @@ export const createRenewalRequestSchema = z.object({
   periodMonths: z.number().int().min(1).max(120).nullable().default(12),
   /** A date (YYYY-MM-DD, Ulaanbaatar) or a full ISO time. */
   dueAt: z.union([z.iso.date(), z.iso.datetime()]),
+  autoPay: z.boolean().default(false),
   remindDaysBefore: z.number().int().min(0).max(365).default(14),
   note: nullableText(500).default(null),
 });
@@ -51,6 +58,7 @@ export const updateRenewalRequestSchema = z
     costMnt: z.number().int().min(0).max(1_000_000_000).nullable(),
     periodMonths: z.number().int().min(1).max(120).nullable(),
     dueAt: z.union([z.iso.date(), z.iso.datetime()]),
+    autoPay: z.boolean(),
     remindDaysBefore: z.number().int().min(0).max(365),
     note: nullableText(500),
   })

@@ -14,6 +14,9 @@ const PERIODS = ['1', '3', '6', '12', '24', 'none'] as const;
 
 export function RenewalStateBadge({ renewal }: { renewal: RenewalDto }) {
   if (renewal.state === 'overdue') return <Badge tone="danger">{t.states.overdue}</Badge>;
+  if (renewal.autoPay && renewal.state === 'soon') {
+    return <Badge tone="warning">{t.states.autoSoon(renewal.daysLeft)}</Badge>;
+  }
   if (renewal.state === 'soon') {
     return <Badge tone="warning">{t.states.soon(renewal.daysLeft)}</Badge>;
   }
@@ -78,6 +81,7 @@ export function RenewalsPage() {
                       {t.kinds[r.kind]} ·{' '}
                       {t.periods[r.periodMonths ? String(r.periodMonths) : 'none'] ??
                         `${r.periodMonths}`}
+                      {r.autoPay ? ` · ${t.autoPayShort}` : ''}
                     </small>
                   </td>
                   <td>{r.costMnt !== null ? formatMnt(r.costMnt) : mn.common.none}</td>
@@ -87,7 +91,7 @@ export function RenewalsPage() {
                   </td>
                   <td>
                     <span className="admin-row-actions">
-                      {r.periodMonths ? (
+                      {r.periodMonths && !r.autoPay ? (
                         <Button
                           variant="secondary"
                           onClick={() => void markRenewed(r)}
@@ -141,6 +145,14 @@ export function RenewalsPage() {
   );
 }
 
+/** True when `day` (YYYY-MM-DD) is more than one period after today, Ulaanbaatar. */
+function isPastOnePeriod(day: string, months: number): boolean {
+  const today = todayUlaanbaatar();
+  const [y, m, d] = today.split('-').map(Number) as [number, number, number];
+  const limit = new Date(Date.UTC(y, m - 1 + months, d)).toISOString().slice(0, 10);
+  return day > limit;
+}
+
 function RenewalFields({ editing, onClose }: { editing: RenewalDto | 'new'; onClose: () => void }) {
   const toast = useToast();
   const { create, update } = useRenewalActions();
@@ -154,6 +166,7 @@ function RenewalFields({ editing, onClose }: { editing: RenewalDto | 'new'; onCl
   const [due, setDue] = useState(
     existing ? toUlaanbaatarIso(new Date(existing.dueAt)).slice(0, 10) : todayUlaanbaatar(),
   );
+  const [autoPay, setAutoPay] = useState(existing?.autoPay ?? false);
   const [remind, setRemind] = useState(String(existing?.remindDaysBefore ?? 14));
   const [note, setNote] = useState(existing?.note ?? '');
   const [error, setError] = useState<string>();
@@ -167,6 +180,9 @@ function RenewalFields({ editing, onClose }: { editing: RenewalDto | 'new'; onCl
     periodOptions.push({ value: period, label: `${period}` });
   }
 
+  // A monthly bill dated a year ahead is almost always a typo or an extra "paid" click (ADR-0122).
+  const tooFar = period !== 'none' && due !== '' && isPastOnePeriod(due, Number(period));
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(undefined);
@@ -177,6 +193,7 @@ function RenewalFields({ editing, onClose }: { editing: RenewalDto | 'new'; onCl
       costMnt: costMnt !== null && Number.isFinite(costMnt) ? Math.round(costMnt) : null,
       periodMonths: period === 'none' ? null : Number(period),
       dueAt: due,
+      autoPay: period !== 'none' && autoPay,
       remindDaysBefore: Math.max(0, Math.round(Number(remind) || 0)),
       note: note.trim() === '' ? null : note.trim(),
     };
@@ -215,12 +232,26 @@ function RenewalFields({ editing, onClose }: { editing: RenewalDto | 'new'; onCl
         onChange={(event) => setCost(event.target.value)}
       />
       <SelectField label={t.period} value={period} onChange={setPeriod} options={periodOptions} />
+      {period !== 'none' ? (
+        <div>
+          <label className="admin-check">
+            <input
+              type="checkbox"
+              checked={autoPay}
+              onChange={(event) => setAutoPay(event.target.checked)}
+            />
+            <span>{t.autoPay}</span>
+          </label>
+          <p className="admin-hint">{t.autoPayHint}</p>
+        </div>
+      ) : null}
       <Input
-        label={t.due}
+        label={autoPay && period !== 'none' ? t.dueAuto : t.due}
         type="date"
         value={due}
         onChange={(event) => setDue(event.target.value)}
         required
+        {...(tooFar ? { hint: t.dueTooFar(t.periods[period] ?? period) } : {})}
       />
       <Input
         label={t.remind}
