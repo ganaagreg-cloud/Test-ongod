@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mn } from '../src/i18n/mn';
 import { STUCK_UPLOAD_MS } from '@ongod/shared';
-import { ubMonthStart } from '../src/lib/dates';
+import { ubDate, ubMonthStart } from '../src/lib/dates';
 import { generateReferenceCode } from '../src/subscriptions/period';
 import { makeCategory, makeEpisode } from './catalog-helpers';
 import { testDb } from './helpers';
@@ -588,6 +588,48 @@ describe('users, dashboard, audit, export', () => {
       subscriptionId: sub.id,
       user: { id: member.userId },
     });
+  });
+
+  it('dashboard daily: 30 Ulaanbaatar days, today last, money that came in and sign-ups (ADR-0123)', async () => {
+    const plan = await makePlan();
+    const member = await makeMember(app);
+    const sub = await testDb.subscription.create({
+      data: {
+        userId: member.userId,
+        planId: plan.id,
+        status: 'ACTIVE',
+        referenceCode: 'ONG-DAILY2',
+        amountMnt: 19_000,
+      },
+    });
+    const pay = (
+      amountMnt: number,
+      createdAt: Date,
+      status: 'COMPLETED' | 'REFUNDED' = 'COMPLETED',
+    ) =>
+      testDb.payment.create({
+        data: { subscriptionId: sub.id, amountMnt, createdAt, method: 'QPAY', status },
+      });
+    const now = new Date();
+    await pay(19_000, now);
+    await pay(49_000, now);
+    await pay(99_000, new Date(now.getTime() - 3 * DAY));
+    await pay(70_000, now, 'REFUNDED');
+    await pay(30_000, new Date(now.getTime() - 40 * DAY));
+
+    const body = (await get('/v1/admin/dashboard')).json();
+    expect(body.daily).toHaveLength(30);
+    const today = body.daily.at(-1);
+    expect(today.day).toBe(ubDate(now));
+    expect(today).toMatchObject({ revenueMnt: 68_000, payments: 2 });
+    // The member made by makeMember signed up today.
+    expect(today.newUsers).toBeGreaterThanOrEqual(1);
+    expect(
+      body.daily.find((d: { day: string }) => d.day === ubDate(new Date(now.getTime() - 3 * DAY))),
+    ).toMatchObject({ revenueMnt: 99_000, payments: 1 });
+    expect(
+      body.daily.reduce((sum: number, d: { revenueMnt: number }) => sum + d.revenueMnt, 0),
+    ).toBe(167_000);
   });
 
   it('dashboard content: next scheduled items and broken or stuck files (ADR-0056)', async () => {

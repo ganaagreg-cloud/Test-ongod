@@ -40,7 +40,17 @@ export type IconName =
   | 'edit'
   | 'eye'
   | 'eyeOff'
-  | 'gift';
+  | 'gift'
+  | 'wallet'
+  | 'users'
+  | 'clock'
+  | 'calendar'
+  | 'trendUp'
+  | 'trendDown'
+  | 'server'
+  | 'cloud'
+  | 'chart'
+  | 'message';
 
 /** Path data per icon; `filled` icons are painted solid instead of stroked. */
 export const iconPaths: Record<IconName, { paths: readonly string[]; filled?: true }> = {
@@ -140,6 +150,34 @@ export const iconPaths: Record<IconName, { paths: readonly string[]; filled?: tr
       'M4 7l8 6 8-6',
     ],
   },
+  // Admin dashboard (ADR-0123).
+  wallet: {
+    paths: [
+      'M4 7.5A2.5 2.5 0 0 1 6.5 5H18v2.5',
+      'M4 7.5v10A2.5 2.5 0 0 0 6.5 20H20v-12.5H6.5A2.5 2.5 0 0 1 4 7.5z',
+      'M16 14h.01',
+    ],
+  },
+  users: {
+    paths: [
+      'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+      'M2.5 20a6.5 6.5 0 0 1 13 0',
+      'M15.5 4.3a3.5 3.5 0 0 1 0 6.4',
+      'M18 14.2a6.5 6.5 0 0 1 3.5 5.8',
+    ],
+  },
+  clock: { paths: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 7.5V12l3 2'] },
+  calendar: { paths: ['M4.5 6h15v14h-15z', 'M4.5 10.5h15', 'M8.5 3.5v4', 'M15.5 3.5v4'] },
+  trendUp: { paths: ['M3.5 17l6-6 4 4 7-7.5', 'M15 7.5h5.5V13'] },
+  trendDown: { paths: ['M3.5 7l6 6 4-4 7 7.5', 'M15 16.5h5.5V11'] },
+  server: {
+    paths: ['M4 4.5h16v6H4z', 'M4 13.5h16v6H4z', 'M7.5 7.5h.01', 'M7.5 16.5h.01'],
+  },
+  cloud: {
+    paths: ['M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.46A3.75 3.75 0 0 1 17.25 18.5z'],
+  },
+  chart: { paths: ['M4 20h16', 'M7 16.5v-5', 'M12 16.5V7', 'M17 16.5v-8'] },
+  message: { paths: ['M4.5 5h15v10.5h-9L6 19.5v-4H4.5z'] },
 };
 
 /**
