@@ -5,7 +5,7 @@ import { ApiError } from '../api/client';
 import { createSubscription, getPlans } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorNotice } from '../components/ErrorNotice';
-import { PlanCard, PlanIncludes } from '../components/PlanCard';
+import { PlanCard } from '../components/PlanCard';
 import { mn } from '../i18n/mn';
 import { openCheckout } from '../lib/checkout';
 import { useAsync } from '../lib/useAsync';
@@ -100,7 +100,6 @@ export default function Plans({ simple = false }: { simple?: boolean }) {
         ))}
         {plans.data && plans.data.plans.length === 0 ? <p>{mn.plans.empty}</p> : null}
       </div>
-      <PlanIncludes />
       {status === 'authenticated' && paymentsOpen && !simple ? (
         <p>
           <Link to="/gift">{mn.gift.giveLink}</Link>

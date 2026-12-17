@@ -182,6 +182,29 @@
   opacity: 0.5;
 }
 
+/* A field with a small icon at the start (Input icon prop). */
+.ui-field__control {
+  position: relative;
+  display: block;
+}
+
+.ui-field__control .ui-field__input {
+  padding-inline-start: calc(var(--space-md) + var(--layout-icon-size-small) + var(--space-sm));
+}
+
+.ui-field__icon {
+  position: absolute;
+  inset-inline-start: var(--space-md);
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+}
+
+.ui-field__control:focus-within .ui-field__icon {
+  color: var(--color-text-primary);
+}
+
 .ui-field.has-error .ui-field__input {
   border-color: var(--color-danger);
 }

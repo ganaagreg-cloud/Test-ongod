@@ -74,6 +74,7 @@ export default function Register() {
       <form className="portal-form" onSubmit={(e) => void onSubmit(e)} noValidate>
         <Input
           label={mn.register.lastName}
+          icon="profile"
           autoComplete="family-name"
           value={values.lastName}
           onChange={set('lastName')}
@@ -81,6 +82,7 @@ export default function Register() {
         />
         <Input
           label={mn.register.firstName}
+          icon="profile"
           autoComplete="given-name"
           value={values.firstName}
           onChange={set('firstName')}
@@ -88,6 +90,7 @@ export default function Register() {
         />
         <Input
           label={mn.register.phone}
+          icon="device"
           type="tel"
           autoComplete="tel"
           inputMode="tel"
@@ -97,6 +100,7 @@ export default function Register() {
         />
         <Input
           label={mn.register.email}
+          icon="mail"
           type="email"
           autoComplete="email"
           autoCapitalize="none"

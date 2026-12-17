@@ -54,6 +54,11 @@ export default function Status() {
 
       {subscription.status === 'ACTIVE' ? (
         <>
+          {/* A check that draws itself (ADR-0117); decorative, the notice below says it. */}
+          <svg className="portal-done" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+            <circle cx="28" cy="28" r="26" />
+            <path d="M17 29l7 7 15-16" />
+          </svg>
           <Timeline steps={activeSteps(subscription.endsAt)} stateLabels={mn.status.stateLabels} />
           <Notice tone="success" title={mn.status.activeTitle}>
             {mn.status.activeNote}

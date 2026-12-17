@@ -4,6 +4,7 @@ import { passwordSchema } from '@ongod/shared';
 import { Button, Input } from '@ongod/ui-web';
 import { resetPassword } from '../api/endpoints';
 import { ErrorNotice } from '../components/ErrorNotice';
+import { CodeBoxes } from '../components/CodeBoxes';
 import { mn } from '../i18n/mn';
 import { usePage } from '../lib/usePage';
 
@@ -43,19 +44,19 @@ export default function Reset() {
       <form className="portal-form" onSubmit={(e) => void onSubmit(e)} noValidate>
         <Input
           label={mn.reset.email}
+          icon="mail"
           type="email"
           autoComplete="email"
           autoCapitalize="none"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <Input
+        <CodeBoxes
           label={mn.reset.code}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
+          digitLabel={mn.verify.codeDigit}
+          name="reset-code"
           value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+          onChange={setCode}
         />
         <Input
           label={mn.reset.newPassword}
