@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import type { z } from 'zod';
-import type { currentSubscriptionResponseSchema } from '@ongod/shared';
+import {
+  PENDING_PAYMENT_TTL_MINUTES,
+  type currentSubscriptionResponseSchema,
+  type SubscriptionDto,
+} from '@ongod/shared';
 import { Button, Notice, Skeleton } from '@ongod/ui-web';
 import { getCurrentSubscription } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
@@ -14,11 +18,30 @@ import { usePage } from '../lib/usePage';
 
 type Current = z.infer<typeof currentSubscriptionResponseSchema>;
 
-/** Every 2 s at first, every 4 s after 40 s, and it stops after 10 minutes (ADR-0041). */
+/** Every 2 s at first, every 4 s after 40 s, and it stops a minute after the time limit (ADR-0041, ADR-0119). */
 const FAST_MS = 2_000;
 const SLOW_MS = 4_000;
 const SLOW_AFTER_MS = 40_000;
-const GIVE_UP_MS = 10 * 60_000;
+const GIVE_UP_MS = (PENDING_PAYMENT_TTL_MINUTES + 1) * 60_000;
+const TTL_MS = PENDING_PAYMENT_TTL_MINUTES * 60_000;
+
+/** When the request stops being payable: the server's deadline, else 15 minutes after it was made. */
+const deadlineOf = (s: SubscriptionDto) =>
+  s.expiresAt ? Date.parse(s.expiresAt) : Date.parse(s.createdAt) + TTL_MS;
+
+/** 14:05 style: minutes and seconds left. */
+const clock = (ms: number) => {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+};
+
+/**
+ * Ran out of time unpaid (ADR-0119): our expiry (EXPIRED, never granted), Wire closing the
+ * intent at the same deadline (CANCELLED after it), or the countdown reaching zero.
+ */
+const timedOut = (s: SubscriptionDto, now: number) =>
+  (s.status === 'EXPIRED' && s.startsAt === null) ||
+  ((s.status === 'PENDING_PAYMENT' || s.status === 'CANCELLED') && now >= deadlineOf(s));
 
 /** The waiting room for a QPay payment: pay at the checkout, come back here, access arrives by itself. */
 export default function Pay() {
@@ -30,10 +53,18 @@ export default function Pay() {
   const first = useAsync((signal) => getCurrentSubscription(signal));
   const [live, setLive] = useState<Current>();
   const [stopped, setStopped] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   const current = live ?? first.data;
   const subscription = current?.subscription;
   const waiting = subscription?.status === 'PENDING_PAYMENT';
+
+  // The countdown: one tick a second while the request can still be paid.
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(timer);
+  }, [waiting]);
 
   // Ask the API (which asks Wire) until the payment shows up as ACTIVE.
   useEffect(() => {
@@ -89,10 +120,27 @@ export default function Pay() {
 
   if (!subscription) return <Navigate to="/buy" replace />;
   if (subscription.status === 'ACTIVE') return <Navigate to="/status" replace />;
+  if (timedOut(subscription, now)) {
+    return (
+      <div className="portal-page portal-narrow portal-pay">
+        <section aria-labelledby="pay-expired" className="portal-card portal-pay__expired">
+          <h1 id="pay-expired" className="portal-card__title">
+            {mn.pay.expiredTitle}
+          </h1>
+          <p>{mn.pay.expiredBody(PENDING_PAYMENT_TTL_MINUTES)}</p>
+          <p className="portal-muted">{mn.pay.expiredPaidNote}</p>
+          <Link className="portal-linkbutton portal-linkbutton--full" to="/buy">
+            {mn.pay.startOver}
+          </Link>
+        </section>
+      </div>
+    );
+  }
   if (subscription.status !== 'PENDING_PAYMENT') {
-    // Cancelled at the checkout, expired or closed: start again.
+    // Cancelled at the checkout, or closed: start again.
     return <Navigate to="/buy" replace />;
   }
+  const left = deadlineOf(subscription) - now;
 
   return (
     <div className="portal-page portal-narrow portal-pay">
@@ -115,6 +163,15 @@ export default function Pay() {
           </div>
         </dl>
         <p className="portal-muted">{mn.pay.qpayNote}</p>
+        {/* The time limit (ADR-0119). A timer is not a live region, so it is not read out every second. */}
+        <div
+          className="portal-pay__timer"
+          role="timer"
+          aria-label={mn.pay.timeLeftLabel(clock(left))}
+        >
+          <span>{mn.pay.timeNote(PENDING_PAYMENT_TTL_MINUTES)}</span>
+          <strong aria-hidden="true">{clock(left)}</strong>
+        </div>
         {canceledAtCheckout ? <Notice tone="warning">{mn.pay.canceled}</Notice> : null}
         {subscription.checkoutUrl ? (
           <Button fullWidth onClick={() => openCheckout(subscription.checkoutUrl!, navigate)}>

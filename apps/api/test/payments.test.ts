@@ -335,7 +335,7 @@ describe('Wire webhook', () => {
     expect((await webhook(stranger, sign(stranger))).json()).toEqual({ ok: true, unknown: true });
   });
 
-  it('a payment that arrives after the 7-day expiry still grants the access that was paid for', async () => {
+  it('a payment that arrives after the time limit still grants the access that was paid for', async () => {
     const { wire, subscription, intentId } = await pay();
     await testDb.subscription.update({
       where: { id: subscription.id },
@@ -703,9 +703,9 @@ describe('cron: syncWaitingPayments', () => {
     expect(calls).toBeLessThan(6);
     for (const s of subs) expect((await row(s.sub.id)).status).toBe('PENDING_PAYMENT');
 
-    // Later work in the tick still runs.
+    // Later work in the tick still runs: the six unpaid day-old requests expire (ADR-0119).
     expect(await expirePendingPayments.run({ db: testDb, now: new Date() })).toEqual({
-      affected: 0,
+      affected: subs.length,
     });
   });
 

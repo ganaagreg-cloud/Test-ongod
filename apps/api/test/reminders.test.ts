@@ -182,7 +182,7 @@ describe('access-ending reminder (SPEC F)', () => {
 });
 
 describe('expiry (SPEC D, F)', () => {
-  it('PENDING_PAYMENT older than 7 days becomes EXPIRED; other states are left alone', async () => {
+  it('PENDING_PAYMENT older than 15 minutes becomes EXPIRED; other states are left alone (ADR-0119)', async () => {
     const app = await testApp();
     const plan = await makePlan();
     const member = await makeMember(app, 'm@example.com');
@@ -198,8 +198,9 @@ describe('expiry (SPEC D, F)', () => {
           createdAt: new Date(Date.now() - ageDays * DAY),
         },
       });
-    const old = await mk('ONG-OLD22', 'PENDING_PAYMENT', 7.1);
-    const fresh = await mk('ONG-NEW22', 'PENDING_PAYMENT', 6.9);
+    const minutes = (n: number) => (n * 60_000) / DAY;
+    const old = await mk('ONG-OLD22', 'PENDING_PAYMENT', minutes(15.5));
+    const fresh = await mk('ONG-NEW22', 'PENDING_PAYMENT', minutes(14));
     const closed = await mk('ONG-SUB22', 'CANCELLED', 30);
 
     expect(await expirePendingPayments.run({ db: testDb, now: new Date() })).toEqual({

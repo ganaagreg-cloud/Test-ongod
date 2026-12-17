@@ -11,7 +11,7 @@ import { DAY_MS, ubDate } from '../lib/dates';
 import { generateGiftCode } from '../gifts/code';
 import { enqueuePush } from '../push';
 import { latestActiveEnd, refreshAccessUntil } from '../subscriptions/access';
-import { toSubscriptionDto } from '../subscriptions/dto';
+import { pendingDeadline, toSubscriptionDto } from '../subscriptions/dto';
 import { computePeriod } from '../subscriptions/period';
 import {
   isDead,
@@ -282,6 +282,7 @@ export function createPaymentService(deps: {
           subscriptionId: sub.id,
           amountMnt: sub.amountMnt,
           description: `Зөв үү? Тав уу? · ${sub.plan.name}`,
+          expiresAt: pendingDeadline(sub.createdAt),
           ...(await returnUrls(sub.userId, deviceId, {
             success: '/status',
             cancel: '/pay?canceled=1',
