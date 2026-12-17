@@ -18,3 +18,16 @@ export function savingOf(plan: Priced, plans: Priced[]): { months: number; amoun
   const amount = monthly.priceMnt * months - plan.priceMnt;
   return amount > 0 ? { months, amount } : null;
 }
+
+/**
+ * The one plan that gets the badge and is raised (ADR-0118): of the plans that save money, the
+ * one with the lowest price per month. Null when no plan saves money.
+ */
+export function bestPlanOf<T extends Priced>(plans: T[]): T | null {
+  let best: T | null = null;
+  for (const plan of plans) {
+    if (!savingOf(plan, plans)) continue;
+    if (!best || plan.priceMnt / plan.durationDays < best.priceMnt / best.durationDays) best = plan;
+  }
+  return best;
+}
