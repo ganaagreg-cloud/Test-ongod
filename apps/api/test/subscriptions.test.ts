@@ -4,6 +4,7 @@ import { testDb } from './helpers';
 import { DAY, call, makeMember, makePlan, paymentApp } from './admin-helpers';
 
 let app: FastifyInstance;
+const MINUTE = 60_000;
 
 beforeEach(async () => {
   ({ app } = await paymentApp());
@@ -154,7 +155,7 @@ describe('POST /v1/subscriptions', () => {
         planId: plan.id,
         referenceCode: 'ONG-OLDOL',
         amountMnt: 1,
-        createdAt: new Date(Date.now() - 8 * DAY),
+        createdAt: new Date(Date.now() - 16 * MINUTE),
       },
     });
     const res = await call(app, 'POST', '/v1/subscriptions', user.accessToken, { planId: plan.id });
@@ -209,6 +210,47 @@ describe('GET /v1/subscriptions/current', () => {
     res = (await call(app, 'GET', '/v1/subscriptions/current', user.accessToken)).json();
     expect(res.subscription.status).toBe('CANCELLED');
     expect(res.subscription.checkoutUrl).toBeNull();
+  });
+
+  it('gives an open request a 15-minute deadline and expires it when the time is up (ADR-0119)', async () => {
+    const plan = await makePlan();
+    const user = await makeMember(app);
+    const before = Date.now();
+    const created = (
+      await call(app, 'POST', '/v1/subscriptions', user.accessToken, { planId: plan.id })
+    ).json().subscription;
+    const deadline = Date.parse(created.expiresAt);
+    expect(deadline).toBeGreaterThanOrEqual(before + 15 * MINUTE - 1000);
+    expect(deadline).toBeLessThanOrEqual(Date.now() + 15 * MINUTE + 1000);
+
+    // Ten minutes in: still payable, same request and checkout.
+    await testDb.subscription.update({
+      where: { id: created.id },
+      data: { createdAt: new Date(Date.now() - 10 * MINUTE) },
+    });
+    let res = (await call(app, 'GET', '/v1/subscriptions/current', user.accessToken)).json();
+    expect(res.subscription.status).toBe('PENDING_PAYMENT');
+    expect(res.subscription.checkoutUrl).toBe(created.checkoutUrl);
+
+    // Sixteen minutes in: expired at once, without waiting for the cron; no checkout link.
+    await testDb.subscription.update({
+      where: { id: created.id },
+      data: { createdAt: new Date(Date.now() - 16 * MINUTE) },
+    });
+    res = (await call(app, 'GET', '/v1/subscriptions/current', user.accessToken)).json();
+    expect(res.subscription.id).toBe(created.id);
+    expect(res.subscription.status).toBe('EXPIRED');
+    expect(res.subscription.checkoutUrl).toBeNull();
+    expect(res.subscription.expiresAt).toBeNull();
+
+    // Starting again makes a new request with the plan's price of today.
+    await testDb.plan.update({ where: { id: plan.id }, data: { priceMnt: 19_000 } });
+    const again = (
+      await call(app, 'POST', '/v1/subscriptions', user.accessToken, { planId: plan.id })
+    ).json().subscription;
+    expect(again.id).not.toBe(created.id);
+    expect(again.amountMnt).toBe(19_000);
+    expect(again.status).toBe('PENDING_PAYMENT');
   });
 
   it("never shows another user's subscription", async () => {

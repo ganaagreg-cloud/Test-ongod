@@ -2,6 +2,7 @@ import {
   TRASH_KEEP_HOURS,
   NOTIFICATION_KEEP_DAYS,
   PENDING_PAYMENT_TTL_DAYS,
+  PENDING_PAYMENT_TTL_MINUTES,
   REMINDER_DAYS_BEFORE_END,
 } from '@ongod/shared';
 import { audit } from '../admin/audit';
@@ -30,7 +31,10 @@ export interface CronTask {
   run(ctx: CronTaskContext): Promise<{ affected: number }>;
 }
 
-/** A request that expired a few days ago may still have been paid on its last day. */
+/**
+ * A request that expired a few days ago may still have been paid on its last day. Gifts still wait
+ * 7 days; a plan request now waits 15 minutes (ADR-0119), so this window is wider than it needs.
+ */
 const SYNC_WINDOW_DAYS = PENDING_PAYMENT_TTL_DAYS + 3;
 
 export interface SyncWaitingPaymentsOptions {
@@ -164,12 +168,13 @@ export const expireGifts: CronTask = {
   },
 };
 
-/** SPEC D: PENDING_PAYMENT expires after 7 days. */
+/** SPEC D (ADR-0119): an unpaid PENDING_PAYMENT expires after PENDING_PAYMENT_TTL_MINUTES. */
 export const expirePendingPayments: CronTask = {
   name: 'expirePendingPayments',
   async run({ db, now }) {
+    const cutoff = new Date(now.getTime() - PENDING_PAYMENT_TTL_MINUTES * 60_000);
     const { count } = await db.subscription.updateMany({
-      where: { status: 'PENDING_PAYMENT', createdAt: { lt: new Date(now.getTime() - 7 * DAY_MS) } },
+      where: { status: 'PENDING_PAYMENT', createdAt: { lt: cutoff } },
       data: { status: 'EXPIRED' },
     });
     return { affected: count };

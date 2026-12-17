@@ -7,6 +7,7 @@ import { JobWorker } from '../src/jobs/worker';
 import { CRON_SECRET, testApp, testDb } from './helpers';
 
 const DAY = 24 * 60 * 60_000;
+const MINUTE = 60_000;
 
 async function seedSubscriptions() {
   const user = await testDb.user.create({
@@ -22,13 +23,14 @@ async function seedSubscriptions() {
         ...base,
         referenceCode: 'ONG-AAAAA',
         status: 'PENDING_PAYMENT',
-        createdAt: new Date(Date.now() - 8 * DAY),
+        // Past the 15-minute payment limit (ADR-0119).
+        createdAt: new Date(Date.now() - 16 * MINUTE),
       },
       {
         ...base,
         referenceCode: 'ONG-BBBBB',
         status: 'PENDING_PAYMENT',
-        createdAt: new Date(Date.now() - 1 * DAY),
+        createdAt: new Date(Date.now() - 10 * MINUTE),
       },
       {
         ...base,
