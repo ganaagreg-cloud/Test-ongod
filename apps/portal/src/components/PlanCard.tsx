@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { PlanDto } from '@ongod/shared';
 import { mn } from '../i18n/mn';
 import { formatMnt } from '../lib/format';
-import { perMonth, savingOf } from '../lib/planPrice';
+import { bestPlanOf, perMonth, savingOf } from '../lib/planPrice';
 
 /**
  * A plan: name, price, what it includes and the call to action. One that saves money is raised,
@@ -24,14 +24,16 @@ export function PlanCard({
 }) {
   const monthly = perMonth(plan);
   const saving = savingOf(plan, plans);
+  // Every plan that saves money says how much; only the best one is raised with the badge.
+  const best = bestPlanOf(plans) === plan;
   return (
     <article
-      className={saving ? 'portal-plan portal-plan--best' : 'portal-plan'}
+      className={best ? 'portal-plan portal-plan--best' : 'portal-plan'}
       aria-label={plan.name}
     >
-      {saving ? <span className="portal-plan__shine" aria-hidden="true" /> : null}
+      {best ? <span className="portal-plan__shine" aria-hidden="true" /> : null}
       <div className="portal-plan__inner">
-        {saving ? <span className="portal-plan__badge">{mn.plans.bestBadge}</span> : null}
+        {best ? <span className="portal-plan__badge">{mn.plans.bestBadge}</span> : null}
         <Heading className="portal-plan__name">{plan.name}</Heading>
         <p className="portal-plan__price">{formatMnt(plan.priceMnt)}</p>
         <div className="portal-plan__notes">
