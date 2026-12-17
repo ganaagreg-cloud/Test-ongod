@@ -100,8 +100,20 @@ export default function Pay() {
       <p className="portal-lead">{mn.pay.lead(subscription.plan.name)}</p>
 
       <section aria-labelledby="pay-summary" className="portal-card">
-        <h2 id="pay-summary">{mn.pay.amount}</h2>
-        <p className="portal-plan__price">{formatMnt(subscription.amountMnt)}</p>
+        <h2 id="pay-summary" className="portal-card__title">
+          {subscription.plan.name}
+        </h2>
+        {/* Order summary before QPay (ADR-0117). */}
+        <dl className="portal-summary">
+          <div>
+            <dt>{mn.pay.summaryLength}</dt>
+            <dd>{mn.plans.duration(subscription.plan.durationDays)}</dd>
+          </div>
+          <div className="portal-summary__total">
+            <dt>{mn.pay.amount}</dt>
+            <dd>{formatMnt(subscription.amountMnt)}</dd>
+          </div>
+        </dl>
         <p className="portal-muted">{mn.pay.qpayNote}</p>
         {canceledAtCheckout ? <Notice tone="warning">{mn.pay.canceled}</Notice> : null}
         {subscription.checkoutUrl ? (

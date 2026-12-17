@@ -4,7 +4,7 @@ import { Button, Notice, Skeleton } from '@ongod/ui-web';
 import { createGift, getPlans } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorNotice } from '../components/ErrorNotice';
-import { PlanCard, PlanIncludes } from '../components/PlanCard';
+import { PlanCard } from '../components/PlanCard';
 import { mn } from '../i18n/mn';
 import { openCheckout } from '../lib/checkout';
 import { useAsync } from '../lib/useAsync';
@@ -77,7 +77,6 @@ export default function GiftBuy() {
         ))}
         {plans.data && plans.data.plans.length === 0 ? <p>{mn.plans.empty}</p> : null}
       </div>
-      <PlanIncludes />
 
       <section className="portal-section" aria-labelledby="gift-how">
         <h2 id="gift-how">{mn.gift.howTitle}</h2>

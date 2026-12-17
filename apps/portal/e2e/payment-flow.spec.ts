@@ -62,7 +62,7 @@ test('register -> verify -> pay -> review -> approved -> access', async ({ page,
   // ---- register and verify the email ----
   await register(page, email);
   await expect(page.getByRole('heading', { name: 'Имэйлээ баталгаажуулна уу' })).toBeVisible();
-  await page.getByLabel('Баталгаажуулах код').fill(await emailedCode(email));
+  await page.getByLabel('1-р орон').fill(await emailedCode(email));
   await page.getByRole('button', { name: 'Баталгаажуулах' }).click();
   await expect(page.getByText('Имэйл баталгаажлаа. Одоо нэвтэрч болно.')).toBeVisible();
 
@@ -129,7 +129,7 @@ test('a canceled payment says so and the same request can be paid again', async 
   const email = `e2e-cancel-${stamp}@example.com`;
 
   await register(page, email);
-  await page.getByLabel('Баталгаажуулах код').fill(await emailedCode(email));
+  await page.getByLabel('1-р орон').fill(await emailedCode(email));
   await page.getByRole('button', { name: 'Баталгаажуулах' }).click();
   await page.getByLabel('Нууц үг').fill(PASSWORD);
   await page.getByRole('button', { name: 'Нэвтрэх', exact: true }).click();
@@ -153,7 +153,7 @@ test('the third device is refused with a list to remove one (SPEC B)', async ({ 
   const first = await browser.newContext({ baseURL: 'http://localhost:5173' });
   const page = await first.newPage();
   await register(page, email);
-  await page.getByLabel('Баталгаажуулах код').fill(await emailedCode(email));
+  await page.getByLabel('1-р орон').fill(await emailedCode(email));
   await page.getByRole('button', { name: 'Баталгаажуулах' }).click();
 
   const login = async (p: Page) => {
@@ -184,7 +184,7 @@ test('the third device is refused with a list to remove one (SPEC B)', async ({ 
 /** Register, verify the email and sign in; ends on Миний бүртгэл. */
 async function signUp(page: Page, email: string) {
   await register(page, email);
-  await page.getByLabel('Баталгаажуулах код').fill(await emailedCode(email));
+  await page.getByLabel('1-р орон').fill(await emailedCode(email));
   await page.getByRole('button', { name: 'Баталгаажуулах' }).click();
   await page.getByLabel('Нууц үг').fill(PASSWORD);
   await page.getByRole('button', { name: 'Нэвтрэх', exact: true }).click();

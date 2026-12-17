@@ -34,6 +34,11 @@ export const mn = {
     terms: 'Үйлчилгээний нөхцөл',
     deleteAccount: 'Бүртгэл устгах',
     support: 'Тусламж',
+    /** Footer column headings and the line under the name (ADR-0117). */
+    siteTitle: 'Сайт',
+    helpTitle: 'Тусламж',
+    tagline: 'Гишүүдэд зориулсан аудио, видео сан.',
+    payNote: 'QPay-ээр төлнө',
   },
 
   // ADR-0113: the page Wire opens after a payment that was started in the mobile app.
@@ -103,8 +108,12 @@ export const mn = {
     plansUnavailable: 'Эрхийн багцыг ачаалж чадсангүй.',
     /** Payments off (before launch, ADR-0072): plans are shown, not sold. */
     paymentsClosed: 'Төлбөр удахгүй нээгдэнэ. Одоогоор багц худалдан авах боломжгүй.',
-    appsTitle: 'Утсан дээрээ сонсоорой',
     faqTitle: 'Түгээмэл асуулт',
+    /** The box under the questions (ADR-0117). */
+    helpTitle: 'Асуулт үлдсэн үү?',
+    helpText: 'Тусламжийн хуудсаар бидэнд бичээрэй.',
+    /** The last call to action, above the footer (ADR-0117). */
+    ctaTitle: 'Эрхээ авч, утсан дээрээ сонсоорой',
     faq: [
       {
         q: 'Яаж төлөх вэ?',
@@ -277,6 +286,8 @@ export const mn = {
     textNoEmail: 'Имэйл хаягаа оруулж, ирсэн 6 оронтой кодыг бичнэ үү.',
     email: 'Имэйл',
     code: 'Баталгаажуулах код',
+    /** Screen-reader name of each of the 6 code boxes. */
+    codeDigit: (n: number) => `${n}-р орон`,
     submit: 'Баталгаажуулах',
     resend: 'Код дахин илгээх',
     errors: { code: 'Кодыг 6 оронтой тоогоор оруулна уу.' },
@@ -310,6 +321,8 @@ export const mn = {
     title: 'Төлбөр хийх',
     lead: (plan: string) => `Таны сонгосон багц: ${plan}`,
     amount: 'Төлөх дүн',
+    /** Order summary rows (ADR-0117). */
+    summaryLength: 'Хугацаа',
     qpayNote: 'QPay-ээр төлнө. Банкныхаа апп-аар QR кодыг уншуулна уу.',
     payWithQpay: 'QPay-ээр төлөх',
     canceled: 'Төлбөр хийгдсэнгүй. Дахин оролдож болно.',

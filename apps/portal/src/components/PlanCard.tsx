@@ -4,7 +4,10 @@ import { mn } from '../i18n/mn';
 import { formatMnt } from '../lib/format';
 import { perMonth, savingOf } from '../lib/planPrice';
 
-/** A plan: name, price and the call to action. One that saves money is filled in. */
+/**
+ * A plan: name, price, what it includes and the call to action. One that saves money is raised,
+ * with a badge and a moving border (ADR-0117).
+ */
 export function PlanCard({
   plan,
   plans,
@@ -26,11 +29,10 @@ export function PlanCard({
       className={saving ? 'portal-plan portal-plan--best' : 'portal-plan'}
       aria-label={plan.name}
     >
+      {saving ? <span className="portal-plan__shine" aria-hidden="true" /> : null}
       <div className="portal-plan__inner">
-        <div className="portal-plan__head">
-          <Heading className="portal-plan__name">{plan.name}</Heading>
-          {saving ? <span className="portal-plan__badge">{mn.plans.bestBadge}</span> : null}
-        </div>
+        {saving ? <span className="portal-plan__badge">{mn.plans.bestBadge}</span> : null}
+        <Heading className="portal-plan__name">{plan.name}</Heading>
         <p className="portal-plan__price">{formatMnt(plan.priceMnt)}</p>
         <div className="portal-plan__notes">
           {plan.name === mn.plans.duration(plan.durationDays) ? null : (
@@ -43,14 +45,15 @@ export function PlanCard({
             </p>
           ) : null}
         </div>
+        <PlanIncludes />
         {children}
       </div>
     </article>
   );
 }
 
-/** What every plan includes: the same for all, so it is said once. */
-export function PlanIncludes() {
+/** What every plan includes (the same for all), shown in each card. */
+function PlanIncludes() {
   return (
     <ul className="portal-includes">
       {mn.plans.includes.map((text) => (
