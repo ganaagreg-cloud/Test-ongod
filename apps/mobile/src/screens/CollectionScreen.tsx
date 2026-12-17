@@ -7,6 +7,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { PlaylistPage, SeriesPage } from '@ongod/shared';
 import { aspect, nativeTextStyle, radius, spacing, themes } from '@ongod/tokens';
 import { mn } from '../i18n/mn';
+import { browsingSurface, modeStatusBar } from '../theme/boot';
 import { Artwork, Button, coverFamilyFor, EmptyState, Skeleton, SurfaceProvider } from '../ui';
 import { BackHeader } from './BackHeader';
 import { EpisodeList } from './EpisodeList';
@@ -14,7 +15,7 @@ import { useBottomSpace } from './layout';
 import { openPlayer } from './navigation';
 
 /**
- * A series or a playlist page (cream, like Сан): back title row, cover, description and the
+ * A series or a playlist page (white by day, dark by night, like Сан): back title row, cover, description and the
  * published episodes as 4:3 rows. A series row shows its "N-р хэсэг" in the meta line.
  */
 export function CollectionScreen({
@@ -34,8 +35,7 @@ export function CollectionScreen({
 
   useFocusEffect(
     useCallback(() => {
-      setStatusBarStyle('dark');
-      return () => setStatusBarStyle('light');
+      setStatusBarStyle(modeStatusBar);
     }, []),
   );
 
@@ -83,7 +83,7 @@ export function CollectionScreen({
   );
 
   return (
-    <SurfaceProvider surface="cream">
+    <SurfaceProvider surface={browsingSurface}>
       <View style={[styles.root, { paddingTop: insets.top }]}>
         <EpisodeList
           items={page?.items ?? []}
@@ -103,14 +103,14 @@ export function CollectionScreen({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: themes.cream.bg },
+  root: { flex: 1, backgroundColor: themes[browsingSurface].bg },
   header: { gap: spacing.md, paddingTop: spacing.xl, paddingBottom: spacing.md },
   cover: {
     width: '100%',
     aspectRatio: aspect.artwork,
     borderRadius: radius.hero,
     overflow: 'hidden',
-    backgroundColor: themes.cream.brand,
+    backgroundColor: themes[browsingSurface].brand,
   },
-  description: { color: themes.cream.textSecondary, ...nativeTextStyle('body') },
+  description: { color: themes[browsingSurface].textSecondary, ...nativeTextStyle('body') },
 });

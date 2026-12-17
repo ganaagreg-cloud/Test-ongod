@@ -437,6 +437,18 @@ describe('ADR-0055: PUT /v1/me/push-token', () => {
     expect(await tokenOf(a.userId, a.deviceId)).toBeNull();
   });
 
+  it('turning push off is safe to repeat: a device with no token also answers 204', async () => {
+    const app = await authApp();
+    const a = await signedIn(app);
+    // Fresh device: no token was ever stored (push never registered, or another account took it).
+    expect(await tokenOf(a.userId, a.deviceId)).toBeNull();
+    for (let i = 0; i < 2; i++) {
+      const off = await send(app, 'PUT', '/v1/me/push-token', a.accessToken, { token: null });
+      expect(off.statusCode).toBe(204);
+    }
+    expect(await tokenOf(a.userId, a.deviceId)).toBeNull();
+  });
+
   it('has its own limit: a phone that repeats the call is stopped without blocking other routes', async () => {
     const app = await authApp();
     const a = await signedIn(app);

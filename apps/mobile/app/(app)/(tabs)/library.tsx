@@ -7,6 +7,7 @@ import type { EpisodeSort } from '@ongod/shared';
 import { layout, nativeTextStyle, spacing, themes } from '@ongod/tokens';
 import { useCategories, useLibrary, useTags } from '../../../src/data/queries';
 import { mn } from '../../../src/i18n/mn';
+import { browsingSurface, modeStatusBar } from '../../../src/theme/boot';
 import { EpisodeList } from '../../../src/screens/EpisodeList';
 import { useDebounced, useHold } from '../../../src/screens/hooks';
 import { useBottomSpace } from '../../../src/screens/layout';
@@ -32,7 +33,7 @@ const SORTS: Array<{ id: EpisodeSort; label: string }> = [
   { id: 'longest', label: mn.library.sortLongest },
 ];
 
-/** Сан (CREAM): search, category chips, sort, 4:3 rows, more on scroll (Library.dc.html). */
+/** Сан (white by day, dark by night): search, category chips, sort, 4:3 rows, more on scroll (Library.dc.html). */
 export default function Library() {
   const params = useLocalSearchParams<{ category?: string }>();
   const router = useRouter();
@@ -55,11 +56,10 @@ export default function Library() {
     if (params.category) setCategory(params.category);
   }
 
-  // Cream screen: dark status bar text while this tab is shown.
+  // White by day, dark forest by night: the status bar follows the mode.
   useFocusEffect(
     useCallback(() => {
-      setStatusBarStyle('dark');
-      return () => setStatusBarStyle('light');
+      setStatusBarStyle(modeStatusBar);
     }, []),
   );
 
@@ -149,7 +149,7 @@ export default function Library() {
   );
 
   return (
-    <SurfaceProvider surface="cream">
+    <SurfaceProvider surface={browsingSurface}>
       <View style={[styles.root, { paddingTop: insets.top }]}>
         <EpisodeList
           items={items}
@@ -171,8 +171,8 @@ export default function Library() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: themes.cream.bg },
+  root: { flex: 1, backgroundColor: themes[browsingSurface].bg },
   header: { gap: spacing.md, paddingTop: spacing.xl, paddingBottom: spacing.md },
-  title: { color: themes.cream.textPrimary, ...nativeTextStyle('display') },
+  title: { color: themes[browsingSurface].textPrimary, ...nativeTextStyle('display') },
   bleed: { marginHorizontal: -layout.screenPadding },
 });
