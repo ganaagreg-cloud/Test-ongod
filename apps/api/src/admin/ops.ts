@@ -79,6 +79,21 @@ export function addMonths(d: Date, months: number): Date {
 }
 
 /**
+ * ADR-0122: the next date of a row that is charged by itself. While the stored date's whole day
+ * (Ulaanbaatar) has passed, step on by whole periods from the stored date, so the day of the
+ * month stays put (the 15th stays the 15th; the 31st is the month's last day). One-time rows and
+ * dates still ahead are returned as they are.
+ */
+export function nextAutoDue(dueAt: Date, periodMonths: number | null, now: Date): Date {
+  if (!periodMonths) return dueAt;
+  let next = dueAt;
+  for (let k = 1; next.getTime() + DAY_MS <= now.getTime() && k <= 1200; k += 1) {
+    next = addMonths(dueAt, k * periodMonths);
+  }
+  return next;
+}
+
+/**
  * ADR-0120: the owner's running costs on the dashboard. Bunny balance and the server are read
  * automatically; renewals (VPS, domain) are typed in by hand, because neither has an API we use.
  */
@@ -100,15 +115,18 @@ export function createOpsService(deps: {
   let cached: { at: number; value: OpsDto['bunny'] } | undefined;
 
   const renewalDto = (r: Renewal, now: Date): RenewalDto => {
-    const daysLeft = Math.ceil((r.dueAt.getTime() - now.getTime()) / DAY_MS);
-    const state = r.dueAt <= now ? 'overdue' : daysLeft <= r.remindDaysBefore ? 'soon' : 'ok';
+    const due = r.autoPay ? nextAutoDue(r.dueAt, r.periodMonths, now) : r.dueAt;
+    const daysLeft = Math.ceil((due.getTime() - now.getTime()) / DAY_MS);
+    const state =
+      due <= now && !r.autoPay ? 'overdue' : daysLeft <= r.remindDaysBefore ? 'soon' : 'ok';
     return {
       id: r.id,
       name: r.name,
       kind: r.kind,
       costMnt: r.costMnt,
       periodMonths: r.periodMonths,
-      dueAt: r.dueAt.toISOString(),
+      dueAt: due.toISOString(),
+      autoPay: r.autoPay,
       remindDaysBefore: r.remindDaysBefore,
       note: r.note,
       daysLeft,
@@ -119,7 +137,10 @@ export function createOpsService(deps: {
   const listRenewals = async () => {
     const now = clock();
     const rows = await db.renewal.findMany({ orderBy: [{ dueAt: 'asc' }, { id: 'asc' }] });
-    return rows.map((r) => renewalDto(r, now));
+    // Sorted again: an automatic row's next date can be later than its stored one.
+    return rows
+      .map((r) => renewalDto(r, now))
+      .sort((a, b) => a.dueAt.localeCompare(b.dueAt) || a.id.localeCompare(b.id));
   };
 
   const load = async (id: string) => {
@@ -247,6 +268,7 @@ export function createOpsService(deps: {
             costMnt: body.costMnt,
             periodMonths: body.periodMonths,
             dueAt: toDue(body.dueAt),
+            autoPay: body.autoPay,
             remindDaysBefore: body.remindDaysBefore,
             note: body.note,
           },
@@ -280,6 +302,8 @@ export function createOpsService(deps: {
         const row = await tx.renewal.findUnique({ where: { id } });
         if (!row) throw new AppError(404, 'NOT_FOUND');
         if (!row.periodMonths) throw new AppError(409, 'RENEWAL_ONE_TIME');
+        // An automatic charge moves on by itself; a click here would skip a whole period.
+        if (row.autoPay) throw new AppError(409, 'RENEWAL_AUTO_PAY');
         if (row.dueAt.toISOString() !== new Date(expectDueAt).toISOString()) {
           throw new AppError(409, 'RENEWAL_CHANGED');
         }
