@@ -18,4 +18,4 @@ tags: [research, area/media, cost]
 - What happens to playback when the balance reaches 0 (ASSUMPTION: Bunny suspends the zones after a warning). The dashboard warns well before that.
 - The exact scoped-key screen in the Bunny dashboard (named "API keys" in the docs; TO-VERIFY when the key is made).
 
-Used by [[ADR-0112-watch-time-and-running-costs]].
+Used by [[ADR-0120-watch-time-and-running-costs]].

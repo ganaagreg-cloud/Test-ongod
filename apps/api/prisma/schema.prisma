@@ -514,7 +514,7 @@ model PlaybackProgress {
   @@index([episodeId])
 }
 
-/// Seconds of playback per member and Ulaanbaatar calendar day (ADR-0112). The app adds the
+/// Seconds of playback per member and Ulaanbaatar calendar day (ADR-0120). The app adds the
 /// seconds it played since its last progress save; this is the source of "average watch time".
 model ListenDay {
   userId  String
@@ -599,7 +599,7 @@ enum RenewalKind {
   OTHER
 }
 
-/// Something the owner pays again on a date (VPS, domain, ...), typed in by hand (ADR-0112).
+/// Something the owner pays again on a date (VPS, domain, ...), typed in by hand (ADR-0120).
 /// The admin dashboard warns `remindDaysBefore` days before `dueAt`.
 model Renewal {
   id               String      @id @default(cuid())

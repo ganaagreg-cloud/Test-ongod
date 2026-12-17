@@ -34,6 +34,20 @@ export const mn = {
     terms: 'Үйлчилгээний нөхцөл',
     deleteAccount: 'Бүртгэл устгах',
     support: 'Тусламж',
+    /** Footer column headings and the line under the name (ADR-0117). */
+    siteTitle: 'Сайт',
+    helpTitle: 'Тусламж',
+    tagline: 'Гишүүдэд зориулсан аудио, видео сан.',
+    payNote: 'QPay-ээр төлнө',
+  },
+
+  // ADR-0113: the page Wire opens after a payment that was started in the mobile app.
+  appReturn: {
+    title: 'Төлбөр хийгдлээ',
+    text: 'Апп руугаа буцна уу. Төлбөр баталгаажмагц апп дээр автоматаар харагдана.',
+    canceledTitle: 'Төлбөр хийгдээгүй',
+    canceledText: 'Апп руугаа буцаад дахин оролдоно уу.',
+    open: 'Апп руу буцах',
   },
 
   support: {
@@ -61,52 +75,20 @@ export const mn = {
     metaTitle: 'Зөв үү? Тав уу? — гишүүдэд зориулсан аудио сан',
     metaDescription:
       'Зөв үү? Тав уу? — гишүүдэд зориулсан аудио сан. Нэг удаа эрх авч, шинэ ангиудыг утсан дээрээ хүссэн үедээ сонсоорой.',
-    kicker: 'Гишүүдэд зориулсан сан',
-    title: 'Зөв үү? Тав уу?',
+    titleLines: ['Зөв үү?', 'Тав уу?'],
+    portraitAlt: 'Өвгөн дайчны уран зургийн хөрөг',
+    /** Small line over the hero title (ADR-0116). */
+    eyebrow: 'Гишүүдэд зориулсан аудио, видео сан',
+    seePlans: 'Үнэ харах',
+    featuresTitle: 'Юу авах вэ',
+    features: [
+      { icon: 'audio', title: 'Аудио ба видео', text: 'Сангийн бүх анги нэг дор.' },
+      { icon: 'bell', title: 'Шинэ анги', text: 'Шинэ анги тогтмол нэмэгдэнэ.' },
+      { icon: 'device', title: '2 төхөөрөмж', text: 'Нэг бүртгэлээр 2 төхөөрөмжөөс.' },
+      { icon: 'play', title: 'Хүссэн үедээ', text: 'Хаана ч, утсан дээрээ сонсоно.' },
+    ],
     lead: 'Аудио ба видео ангиуд нэг дор. Шинэ анги тогтмол нэмэгдэнэ. Эрхээ авч, утсан дээрээ хүссэн үедээ сонсоорой.',
-    browse: 'Сан үзэх',
     priceLine: (plan: string, price: string) => `${plan} ${price} · QPay-ээр төлнө`,
-    // TODO(owner): the first two facts describe the owner's own release rhythm; confirm or change.
-    factsLabel: 'Товч танилцуулга',
-    facts: [
-      { value: 'Долоо хоног бүр', text: 'шинэ анги нэмэгдэнэ' },
-      { value: '40+ мин', text: 'нэг ангийн дундаж урт' },
-      { value: 'Аудио · Видео', text: 'нэг аппад' },
-      { value: '2', text: 'төхөөрөмжөөс нэвтэрнэ' },
-    ],
-    samplesKicker: 'Сангаас',
-    samplesTitle: 'Шинээр нэмэгдсэн',
-    // TODO(owner): replace the sample episodes with real ones, then drop this note.
-    samplesNote: 'Зөвхөн жишээ. Бүх ангийг аппаас сонсоно.',
-    samples: [
-      { title: 'Малчин өвөөгийн яриа', meta: 'Ярилцлага · Аудио', minutes: 41 },
-      { title: 'Цагаан сарын уламжлал', meta: 'Ёс заншил · Видео', minutes: 24 },
-      { title: 'Их Монгол улсын зам', meta: 'Түүх · Аудио', minutes: 38 },
-      { title: 'Хүннү гүрний үүсэл', meta: 'Түүх · Аудио', minutes: 32 },
-    ],
-    // Decorative covers behind the hero (hidden from screen readers). TODO(owner): sample titles.
-    heroCovers: [
-      'Хөх тэнгэрийн домог',
-      'Говийн шөнийн дуу',
-      'Алтайн цээжин дэх зүрх',
-      'Хүннү гүрний үүсэл',
-      'Малчин өвөөгийн яриа',
-      'Цагаан сарын уламжлал',
-      'Их Монгол улсын зам',
-      'Гэрийн ёс',
-      'Нүүдлийн ухаан',
-      'Морин хуурын түүх',
-      'Өвөг дээдсийн үг',
-      'Хангайн ус',
-      'Тэнгэрийн шүтлэг',
-      'Эх орны дуу',
-      'Хаврын нүүдэл',
-      'Үлгэрийн цаг',
-      'Шинэ жилийн ёс',
-      'Талын салхи',
-    ],
-    episodeNumber: (n: number) => `№ ${String(n).padStart(3, '0')}`,
-    howKicker: 'Хэрхэн ажилладаг вэ',
     howTitle: 'Гурван алхам',
     how: [
       { title: 'Бүртгүүлэх', text: 'Энд бүртгүүлж, имэйлээ 6 оронтой кодоор баталгаажуулна.' },
@@ -119,7 +101,6 @@ export const mn = {
         text: 'Аппаар нэвтэрч, бүх ангийг утсан дээрээ сонсож, үзнэ.',
       },
     ],
-    planKicker: 'Эрхийн багц',
     planTitle: 'Эрх авах',
     planCta: 'Бүртгүүлж эрх авах',
     haveAccount: 'Бүртгэлтэй юу? Нэвтрэх',
@@ -127,10 +108,12 @@ export const mn = {
     plansUnavailable: 'Эрхийн багцыг ачаалж чадсангүй.',
     /** Payments off (before launch, ADR-0072): plans are shown, not sold. */
     paymentsClosed: 'Төлбөр удахгүй нээгдэнэ. Одоогоор багц худалдан авах боломжгүй.',
-    appsKicker: 'Апп',
-    appsTitle: 'Утсан дээрээ сонсоорой',
-    faqKicker: 'Асуулт',
     faqTitle: 'Түгээмэл асуулт',
+    /** The box under the questions (ADR-0117). */
+    helpTitle: 'Асуулт үлдсэн үү?',
+    helpText: 'Тусламжийн хуудсаар бидэнд бичээрэй.',
+    /** The last call to action, above the footer (ADR-0117). */
+    ctaTitle: 'Эрхээ авч, утсан дээрээ сонсоорой',
     faq: [
       {
         q: 'Яаж төлөх вэ?',
@@ -181,6 +164,10 @@ export const mn = {
           : `${count} хоног`;
     },
     perMonth: (price: string) => `Сард ойролцоогоор ${price}`,
+    saving: (months: number, amount: string) =>
+      `${months} сарыг тус бүрд нь авснаас ${amount} хэмнэнэ`,
+    /** Badge on the plan that saves money (ADR-0116). */
+    bestBadge: 'Хэмнэлттэй',
     // TODO(owner): approve what a plan includes.
     includes: [
       'Сангийн бүх анги, аудио ба видео',
@@ -299,6 +286,8 @@ export const mn = {
     textNoEmail: 'Имэйл хаягаа оруулж, ирсэн 6 оронтой кодыг бичнэ үү.',
     email: 'Имэйл',
     code: 'Баталгаажуулах код',
+    /** Screen-reader name of each of the 6 code boxes. */
+    codeDigit: (n: number) => `${n}-р орон`,
     submit: 'Баталгаажуулах',
     resend: 'Код дахин илгээх',
     errors: { code: 'Кодыг 6 оронтой тоогоор оруулна уу.' },
@@ -332,11 +321,21 @@ export const mn = {
     title: 'Төлбөр хийх',
     lead: (plan: string) => `Таны сонгосон багц: ${plan}`,
     amount: 'Төлөх дүн',
+    /** Order summary rows (ADR-0117). */
+    summaryLength: 'Хугацаа',
     qpayNote: 'QPay-ээр төлнө. Банкныхаа апп-аар QR кодыг уншуулна уу.',
     payWithQpay: 'QPay-ээр төлөх',
     canceled: 'Төлбөр хийгдсэнгүй. Дахин оролдож болно.',
     waiting: 'Төлбөрийг хүлээж байна. Төлсний дараа эрх өөрөө идэвхжинэ.',
     stopped: 'Төлбөр хараахан харагдахгүй байна. Төлсөн бол хуудсаа шинэчилнэ үү.',
+    /** Payment time limit (ADR-0119). */
+    timeLeftLabel: (clock: string) => `Төлөх хугацаа үлдсэн: ${clock}`,
+    timeNote: (minutes: number) => `Энэ төлбөрийг ${minutes} минутын дотор хийнэ үү.`,
+    expiredTitle: 'Төлбөрийн хугацаа дууслаа',
+    expiredBody: (minutes: number) =>
+      `${minutes} минутын дотор төлбөр хийгдээгүй тул энэ захиалга хаагдлаа. Багцаа дахин сонгоод шинээр төлнө үү.`,
+    expiredPaidNote: 'Хэрэв та аль хэдийн төлсөн бол эрх тань хэдэн минутын дотор өөрөө нээгдэнэ.',
+    startOver: 'Дахин эхлэх',
   },
 
   mock: {

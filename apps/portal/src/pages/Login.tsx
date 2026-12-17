@@ -74,6 +74,7 @@ export default function Login() {
       <form className="portal-form" onSubmit={onSubmit} noValidate>
         <Input
           label={mn.login.identifier}
+          icon="mail"
           name="identifier"
           autoComplete="username"
           autoCapitalize="none"

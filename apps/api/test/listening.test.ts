@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { authed, catalogApp, makeCategory, makeEpisode, memberOn } from './catalog-helpers';
 import { testDb } from './helpers';
 
-// ADR-0112: progress saves carry the seconds played; /v1/me/stats shows the average per day.
+// ADR-0120: progress saves carry the seconds played; /v1/me/stats shows the average per day.
 
 let app: FastifyInstance;
 afterEach(async () => {
@@ -14,7 +14,7 @@ afterEach(async () => {
 const PUBLISHED = new Date('2026-12-01T00:00:00Z');
 const NOON_UB = new Date('2026-12-15T04:00:00Z');
 
-describe('listening log (ADR-0112)', () => {
+describe('listening log (ADR-0120)', () => {
   it('adds listenedSec to the Ulaanbaatar day, and old builds without it add nothing', async () => {
     ({ app } = await catalogApp({ now: NOON_UB }));
     const user = await memberOn(app);

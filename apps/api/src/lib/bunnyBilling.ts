@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Bunny account billing, read-only (ADR-0112). Facts: docs/research/R-bunny-billing-api.md.
+ * Bunny account billing, read-only (ADR-0120). Facts: docs/research/R-bunny-billing-api.md.
  *
  *   GET https://api.bunny.net/billing   header AccessKey = an account API key (Billing.Read)
  *

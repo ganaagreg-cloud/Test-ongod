@@ -18,7 +18,7 @@ export const SAVE_EVERY_SEC = 15;
 export interface ProgressBody {
   positionSec: number;
   completed: boolean;
-  /** Seconds played since the last accepted save (ADR-0112); left out when 0. */
+  /** Seconds played since the last accepted save (ADR-0120); left out when 0. */
   listenedSec?: number;
 }
 

@@ -2018,7 +2018,7 @@
   white-space: pre-wrap;
 }
 
-/* ---- ADR-0112: costs, server and renewals on the dashboard ---- */
+/* ---- ADR-0120: costs, server and renewals on the dashboard ---- */
 .admin-ops-alerts {
   display: flex;
   flex-direction: column;

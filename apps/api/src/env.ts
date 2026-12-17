@@ -128,7 +128,7 @@ export const envSchema = z
     /** Token Authentication key of the library's pull zone (signed HLS URLs). */
     BUNNY_STREAM_TOKEN_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     /**
-     * ADR-0112: a Bunny account API key used only to read the balance on the admin dashboard
+     * ADR-0120: a Bunny account API key used only to read the balance on the admin dashboard
      * (GET https://api.bunny.net/billing). Prefer a scoped key with Billing.Read only. Empty =
      * the card says "not set up".
      */

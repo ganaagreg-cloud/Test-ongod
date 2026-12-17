@@ -11,7 +11,7 @@ import { DAY_MS, ubDate } from '../lib/dates';
 import { generateGiftCode } from '../gifts/code';
 import { enqueuePush } from '../push';
 import { latestActiveEnd, refreshAccessUntil } from '../subscriptions/access';
-import { toSubscriptionDto } from '../subscriptions/dto';
+import { pendingDeadline, toSubscriptionDto } from '../subscriptions/dto';
 import { computePeriod } from '../subscriptions/period';
 import {
   isDead,
@@ -238,6 +238,29 @@ export function createPaymentService(deps: {
     throw new AppError(503, 'SERVICE_UNAVAILABLE');
   }
 
+  /**
+   * Where Wire sends the payer afterwards. A checkout started in the mobile app ends on a page that
+   * leads back to the app: the portal's own pages would ask for a login in the phone's browser
+   * (ADR-0113).
+   */
+  async function returnUrls(
+    userId: string,
+    deviceId: string,
+    web: { success: string; cancel: string },
+    appQuery = '',
+  ): Promise<{ successUrl: string; cancelUrl: string }> {
+    const base = env.PUBLIC_BASE_URL.replace(/\/$/, '');
+    const device = await db.device.findUnique({
+      where: { userId_deviceId: { userId, deviceId } },
+      select: { platform: true },
+    });
+    if (device?.platform === 'ios' || device?.platform === 'android') {
+      const page = `${base}/app/return?theme=day${appQuery}`;
+      return { successUrl: page, cancelUrl: `${page}&canceled=1` };
+    }
+    return { successUrl: base + web.success, cancelUrl: base + web.cancel };
+  }
+
   return {
     /** Whether paying works at all: Wire is set up, or this is development (mock). ADR-0072. */
     isOpen: () => gateway !== null || mockAllowed(),
@@ -245,7 +268,7 @@ export function createPaymentService(deps: {
     mode,
 
     /** Gives a PENDING_PAYMENT request its checkout. Repeating it returns the same checkout. */
-    async startCheckout(sub: SubscriptionRow): Promise<SubscriptionRow> {
+    async startCheckout(sub: SubscriptionRow, deviceId: string): Promise<SubscriptionRow> {
       if (sub.checkoutUrl) return sub;
       if (mode() === 'MOCK' || !gateway) {
         return db.subscription.update({
@@ -254,14 +277,16 @@ export function createPaymentService(deps: {
           include: { plan: true },
         });
       }
-      const base = env.PUBLIC_BASE_URL.replace(/\/$/, '');
       try {
         const checkout = await gateway.createCheckout({
           subscriptionId: sub.id,
           amountMnt: sub.amountMnt,
           description: `Зөв үү? Тав уу? · ${sub.plan.name}`,
-          successUrl: `${base}/status`,
-          cancelUrl: `${base}/pay?canceled=1`,
+          expiresAt: pendingDeadline(sub.createdAt),
+          ...(await returnUrls(sub.userId, deviceId, {
+            success: '/status',
+            cancel: '/pay?canceled=1',
+          })),
         });
         return await db.subscription.update({
           where: { id: sub.id },
@@ -305,7 +330,7 @@ export function createPaymentService(deps: {
     },
 
     /** Gives an unpaid gift its checkout (ADR-0060). Repeating it returns the same checkout. */
-    async startGiftCheckout(gift: GiftRow): Promise<GiftRow> {
+    async startGiftCheckout(gift: GiftRow, deviceId: string): Promise<GiftRow> {
       if (gift.checkoutUrl) return gift;
       if (mode() === 'MOCK' || !gateway) {
         return db.gift.update({
@@ -314,14 +339,17 @@ export function createPaymentService(deps: {
           include: { plan: true },
         });
       }
-      const base = env.PUBLIC_BASE_URL.replace(/\/$/, '');
       try {
         const checkout = await gateway.createCheckout({
           subscriptionId: `gift_${gift.id}`,
           amountMnt: gift.amountMnt,
           description: `Зөв үү? Тав уу? бэлэг · ${gift.plan.name}`,
-          successUrl: `${base}/gifts`,
-          cancelUrl: `${base}/gift?canceled=1`,
+          ...(await returnUrls(
+            gift.buyerId,
+            deviceId,
+            { success: '/gifts', cancel: '/gift?canceled=1' },
+            '&to=gift',
+          )),
         });
         return await db.gift.update({
           where: { id: gift.id },

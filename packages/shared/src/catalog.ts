@@ -172,7 +172,7 @@ export const meStatsResponseSchema = z.object({
   completedEpisodes: z.number().int().nonnegative(),
   /** Listening time: the duration of finished episodes plus the saved position of the others. */
   listenedSec: z.number().int().nonnegative(),
-  /** Real playback time from the listening log (ADR-0112). */
+  /** Real playback time from the listening log (ADR-0120). */
   listening: z.object({
     /** Average seconds per day over `countedDays` (the last 30 Ulaanbaatar days, or fewer when
      *  the member's first logged day is more recent). */
@@ -196,7 +196,7 @@ export const saveProgressRequestSchema = z.object({
   positionSec: z.number().int().min(0).max(MAX_POSITION_SEC),
   completed: z.boolean().default(false),
   /**
-   * Seconds actually played since the last save that the server accepted (ADR-0112). Older app
+   * Seconds actually played since the last save that the server accepted (ADR-0120). Older app
    * builds leave it out; the server adds it to the member's day for "average watch time".
    */
   listenedSec: z.number().int().min(0).max(MAX_LISTENED_SEC).optional(),

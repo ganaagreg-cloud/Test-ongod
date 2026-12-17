@@ -62,7 +62,7 @@ export default function GiftBuy() {
           </div>
         ) : null}
         {plans.data?.plans.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} heading="h2">
+          <PlanCard key={plan.id} plan={plan} plans={plans.data?.plans ?? []} heading="h2">
             {paymentsOpen ? (
               <Button
                 fullWidth

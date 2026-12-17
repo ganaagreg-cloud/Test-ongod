@@ -152,7 +152,7 @@ export const mn = {
     commentsCount: (n: number) => `${n} сэтгэгдэл`,
   },
 
-  // ADR-0112: running costs, the server and renewals on the dashboard.
+  // ADR-0120: running costs, the server and renewals on the dashboard.
   ops: {
     title: 'Зардал ба сервер',
     bunny: 'Bunny үлдэгдэл',

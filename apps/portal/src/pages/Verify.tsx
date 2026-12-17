@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Button, Input, Notice, useToast } from '@ongod/ui-web';
 import { resendCode, verifyEmail } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
+import { CodeBoxes } from '../components/CodeBoxes';
 import { ErrorNotice } from '../components/ErrorNotice';
 import { mn } from '../i18n/mn';
 import { usePage } from '../lib/usePage';
@@ -100,14 +101,11 @@ export default function Verify() {
             onChange={(e) => setEmailInput(e.target.value)}
           />
         ) : null}
-        <Input
+        <CodeBoxes
           label={mn.verify.code}
-          name="code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
+          digitLabel={mn.verify.codeDigit}
           value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+          onChange={setCode}
           error={codeError}
         />
         <ErrorNotice error={error} />

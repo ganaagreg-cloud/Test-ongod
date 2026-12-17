@@ -585,7 +585,7 @@ export const ROUTE_DOCS: Record<string, RouteDoc> = {
     responses: { 204: noContent },
   }),
   'GET /v1/admin/ops': admin(
-    'Costs and server for the dashboard: Bunny balance, CPU/RAM/disk, renewals, watch time, warnings (ADR-0112)',
+    'Costs and server for the dashboard: Bunny balance, CPU/RAM/disk, renewals, watch time, warnings (ADR-0120)',
     {
       responses: { 200: opsResponseSchema },
     },

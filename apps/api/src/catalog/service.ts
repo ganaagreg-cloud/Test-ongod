@@ -192,7 +192,7 @@ export function createCatalogService(deps: CatalogDeps) {
   /** Create-if-missing races (two parallel PUTs) surface as P2002; the row exists then. */
   const isDuplicate = (err: unknown) => (err as { code?: string } | null)?.code === 'P2002';
 
-  /** ADR-0112: add played seconds to the member's Ulaanbaatar day (atomic increment). */
+  /** ADR-0120: add played seconds to the member's Ulaanbaatar day (atomic increment). */
   const addListened = async (userId: string, seconds: number) => {
     const day = ubDate(clock());
     const where = { userId_day: { userId, day } };

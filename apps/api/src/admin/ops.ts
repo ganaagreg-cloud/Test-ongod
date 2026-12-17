@@ -79,7 +79,7 @@ export function addMonths(d: Date, months: number): Date {
 }
 
 /**
- * ADR-0112: the owner's running costs on the dashboard. Bunny balance and the server are read
+ * ADR-0120: the owner's running costs on the dashboard. Bunny balance and the server are read
  * automatically; renewals (VPS, domain) are typed in by hand, because neither has an API we use.
  */
 export function createOpsService(deps: {

@@ -682,7 +682,7 @@ export function usePlaylistActions(playlistId: string | undefined) {
   return { create, update, remove, addItems, removeItem, reorder, reorderHome, uploadCover };
 }
 
-// ---- ADR-0112: costs, server and renewals ----
+// ---- ADR-0120: costs, server and renewals ----
 
 export const opsQuery = () =>
   queryOptions({

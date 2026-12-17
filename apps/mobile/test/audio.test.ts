@@ -199,7 +199,7 @@ test('progress: saves every 15 s while playing, not while paused, whole seconds 
   assert.deepEqual(sent[2], ['ep1', { positionSec: 300, completed: false }]);
 });
 
-test('progress: sends the seconds really played, not seeks or paused time (ADR-0112)', async () => {
+test('progress: sends the seconds really played, not seeks or paused time (ADR-0120)', async () => {
   const sent: ProgressBody[] = [];
   const saver = createProgressSaver(async (_id, body) => void sent.push(body));
   saver.track('ep1', 6000, 100);

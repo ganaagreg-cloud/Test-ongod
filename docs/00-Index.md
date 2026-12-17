@@ -133,7 +133,12 @@ tags: [index]
 | ADR-0109 | [[ADR-0109-store-build-without-payment-code]]                        | accepted                                                                                 |
 | ADR-0110 | [[ADR-0110-admin-trash-spam-delete-password]]                        | accepted                                                                                 |
 | ADR-0111 | [[ADR-0111-password-show-hide-toggle]]                               | accepted                                                                                 |
-| ADR-0112 | [[ADR-0112-watch-time-and-running-costs]]                            | accepted                                                                                 |
+| ADR-0112 | [[ADR-0112-block-read-media-images]]                                 | accepted                                                                                 |
+| ADR-0113 | [[ADR-0113-iphone-qpay-in-app-reviewed-update]]                      | accepted                                                                                 |
+| ADR-0114 | [[ADR-0114-simple-website-payment-link]]                             | accepted                                                                                 |
+| ADR-0115 | [[ADR-0115-portal-painting-hero]]                                    | accepted                                                                                 |
+| ADR-0116 | [[ADR-0116-portal-painting-background]]                              | accepted                                                                                 |
+| ADR-0120 | [[ADR-0120-watch-time-and-running-costs]]                            | accepted                                                                                 |
 
 ## Research
 
@@ -170,10 +175,11 @@ tags: [index]
 | [[R-google-id-token-verification]]    | TO-VERIFY  | 2026-12-07    |
 | [[R-github-actions-billing]]          | TO-VERIFY  | 2027-01-15    |
 | [[R-google-signin-v16]]               | VERIFIED   | 2026-12-08    |
-| [[R-google-play-closed-test]]         | TO-VERIFY  | 2027-02-14    |
+| [[R-google-play-closed-test]]         | VERIFIED   | 2027-03-15    |
 | [[R-google-play-payments]]            | TO-VERIFY  | 2027-02-14    |
 | [[R-google-play-target-api]]          | VERIFIED   | 2027-02-14    |
 | [[R-google-play-listing-assets]]      | TO-VERIFY  | 2027-02-14    |
+| [[R-google-play-photo-permissions]]   | TO-VERIFY  | 2027-02-26    |
 | [[R-mongolia-store-payment-rules]]    | TO-VERIFY  | 2026-11-30    |
 | [[R-hosting-limits]]                  | SUPERSEDED | —             |
 | [[R-node-cve-2026-111497]]            | TO-VERIFY  | 2026-11-16    |
@@ -190,6 +196,9 @@ tags: [index]
 
 ## Latest logs
 
+- [[2026-12-16]]
+- [[2026-12-15]]
+- [[2026-11-28]]
 - [[2026-11-14]]
 - [[2026-11-13]]
 - [[2026-11-12]]

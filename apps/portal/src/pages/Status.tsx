@@ -37,7 +37,7 @@ export default function Status() {
       <div className="portal-page portal-narrow">
         <h1>{mn.status.title}</h1>
         <p>{mn.status.nothing}</p>
-        <Link to="/plans" className="portal-linkbutton">
+        <Link to="/buy" className="portal-linkbutton">
           {mn.status.choosePlan}
         </Link>
       </div>
@@ -54,16 +54,26 @@ export default function Status() {
 
       {subscription.status === 'ACTIVE' ? (
         <>
+          {/* A check that draws itself (ADR-0117); decorative, the notice below says it. */}
+          <svg className="portal-done" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+            <circle cx="28" cy="28" r="26" />
+            <path d="M17 29l7 7 15-16" />
+          </svg>
           <Timeline steps={activeSteps(subscription.endsAt)} stateLabels={mn.status.stateLabels} />
           <Notice tone="success" title={mn.status.activeTitle}>
             {mn.status.activeNote}
           </Notice>
+          {/iPhone|Android/.test(navigator.userAgent) ? (
+            <a className="portal-linkbutton portal-linkbutton--full" href="zuvuutavuu://home">
+              {mn.appReturn.open}
+            </a>
+          ) : null}
         </>
       ) : (
         // Expired, cancelled or revoked, each in its own words (audit F10): start again with a plan.
         <>
           <Notice tone="warning">{endedText(subscription)}</Notice>
-          <Link to="/plans" className="portal-linkbutton">
+          <Link to="/buy" className="portal-linkbutton">
             {mn.status.choosePlan}
           </Link>
         </>

@@ -24,6 +24,7 @@ const Status = lazy(() => import('./pages/Status'));
 const Account = lazy(() => import('./pages/Account'));
 const DeleteAccount = lazy(() => import('./pages/DeleteAccount'));
 const Support = lazy(() => import('./pages/Support'));
+const AppReturn = lazy(() => import('./pages/AppReturn'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })));
 const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })));
@@ -57,6 +58,7 @@ export function App() {
         <Route path="app" element={<AppLayout />}>
           <Route path="terms" element={<AppTerms />} />
           <Route path="privacy" element={<AppPrivacy />} />
+          <Route path="return" element={<AppReturn />} />
         </Route>
         <Route element={<Layout />}>
           <Route index element={<Landing />} />
@@ -67,6 +69,7 @@ export function App() {
           <Route path="forgot" element={<Forgot />} />
           <Route path="reset" element={<Reset />} />
           <Route element={<RequireAuth />}>
+            <Route path="buy" element={<Plans simple />} />
             <Route path="pay" element={<Pay />} />
             <Route path="pay/mock/:id" element={<MockCheckout />} />
             <Route path="pay/mock/gift/:id" element={<MockGiftCheckout />} />

@@ -14,7 +14,7 @@ import { authOf } from '../auth/guard';
 
 const renewedRequestSchema = z.object({ expectDueAt: z.iso.datetime() });
 
-/** /v1/admin/ops and /v1/admin/renewals (ADR-0112): costs and renewals on the dashboard. */
+/** /v1/admin/ops and /v1/admin/renewals (ADR-0120): costs and renewals on the dashboard. */
 export async function adminOpsRoutes(
   app: FastifyInstance,
   opts: { guards: AdminGuards; ops: OpsService },

@@ -1,8 +1,8 @@
 ---
 topic: Wire (wire.mn) payment gateway with QPay as an operator: API shape, webhooks, amount units, fees
 status: TO-VERIFY
-checked: '2026-10-19'
-recheck_after: '2026-11-19'
+checked: '2026-12-17'
+recheck_after: '2027-03-16'
 source: 'https://wire.mn (landing page, fetched 2026-10-19); https://docs.wire.mn (landing page only, no endpoint detail); the owner''s working code in ganaagreg-cloud/dear-love-app (src/lib/wire.ts, src/lib/orders.ts, src/app/api/webhooks/wire/route.ts, read 2026-10-19)'
 tags: [research, area/payments]
 ---
@@ -22,6 +22,27 @@ All TO-VERIFY: not read from Wire's API reference (docs.wire.mn gave only a land
 ## Checked in code (2026-10-19)
 
 The installed SDK `@buildry-wire/wire` 1.0.0 (MIT, Node 18 or newer, published 2026-06) matches the shape above: `paymentIntents.create/retrieve`, `Wire.request`, `Webhooks.verify`, `SIGNATURE_HEADER = "WirePayment-Signature"`, `PaymentIntent { id, amount, status, livemode, ... }`, default base URL `https://api.wire.mn`. The webhook signature is `t=<unix>,v1=<hex HMAC-SHA256 of "t." + raw body>` with a 300 s tolerance (read from the SDK source). This confirms the types and the signing scheme, not Wire's server behaviour, fees or the amount-unit bug.
+
+## Read in Wire's own docs (2026-12-16, https://docs.wire.mn/llms-full.txt)
+
+VERIFIED (documentation, not yet seen with our live account):
+
+- **Amounts are whole tögrög**, no minor unit. This matches what our code sends, and replaces the x100 statement above. One small live payment is still the launch check.
+- **Webhook set-up:** creating the endpoint shows the secret (`whsec_...`) **once**; the endpoint stays `pending` until it answers a **signed** `endpoint.verification` ping with 2xx. So the secret must be on our server before pressing verify. Until then our API answers 503 and Wire reports that the URL did not answer.
+- One endpoint per project. Deliveries come only from `65.109.117.186`.
+- The webhook is optional for correctness: the payment status can also be read from the API.
+- Leaving out `allowed_operators` uses every operator switched on for the project.
+
+The fee is still TO-VERIFY.
+
+## Payment intent expiry (read 2026-12-17, https://docs.wire.mn/llms-full.txt)
+
+VERIFIED (documentation, not yet seen with our live account):
+
+- An intent has `expires_at` (unix seconds, UTC). Left out, it is **1 hour** after creation. Sent, it must be **5 minutes to 24 hours** ahead, else `400 expires_at_invalid`.
+- An unpaid intent that expires is **cancelled automatically**; its checkout session then reads `expired`. Checkout sessions have no lifetime of their own.
+- `POST /v1/payment_intents/{id}/cancel` exists; Wire voids the operator invoice where the operator supports it.
+- The operator invoice closes by the intent's deadline, but an operator that cannot shorten its invoice keeps its own lifetime (QPay not named). TO-VERIFY with one unpaid live request. Used by [[ADR-0119-payment-page-time-limit]].
 
 ## Implication
 

@@ -34,6 +34,7 @@ export default function Forgot() {
       <form className="portal-form" onSubmit={(e) => void onSubmit(e)} noValidate>
         <Input
           label={mn.forgot.email}
+          icon="mail"
           type="email"
           autoComplete="email"
           autoCapitalize="none"

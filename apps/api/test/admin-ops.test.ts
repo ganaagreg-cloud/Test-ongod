@@ -11,7 +11,7 @@ import { authApp } from './auth-helpers';
 import { call, makeAdmin, makeMember } from './admin-helpers';
 import { testDb } from './helpers';
 
-// ADR-0112: Bunny balance, server numbers, renewals and the warnings on the dashboard.
+// ADR-0120: Bunny balance, server numbers, renewals and the warnings on the dashboard.
 
 let app: FastifyInstance;
 afterEach(async () => {

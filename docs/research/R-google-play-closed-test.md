@@ -1,9 +1,9 @@
 ---
 topic: New Google Play personal accounts need a closed test before production
-status: TO-VERIFY
-checked: '2026-11-16'
-recheck_after: '2027-02-14'
-source: 'Secondary sources only (third-party guides found by web search 2026-11-16); support.google.com is not reachable from the session network. Earlier note: Google Play Console Help, read during planning, URL not recorded'
+status: VERIFIED
+checked: '2026-12-15'
+recheck_after: '2027-03-15'
+source: 'https://support.google.com/googleplay/android-developer/answer/14151465 (read 2026-12-15); organization exemption, 20-to-12 history and review times: third-party guides, 2026-11-16'
 tags: [research, store/google]
 ---
 
@@ -13,7 +13,9 @@ Personal developer accounts created after 2023-11-13 must run a closed test with
 
 ## How it was checked
 
-Web search 2026-11-16: the sources agree with each other but none is Google's own page. Status lowered from VERIFIED to TO-VERIFY for that reason. Read the Play Console Help page once `support.google.com` is allowed in the session network, or look at the Play Console of the account itself: it shows the requirement for the real account.
+Google's page, 2026-12-15: personal accounts created after 2023-11-13 need at least 12 testers opted in continuously for the preceding 14 days when applying. A tester who leaves and rejoins starts again. The form asks what changed based on the closed test.
+
+TO-VERIFY: the page does not say whether a new build on the same track affects the 14 days; "no reset" is our reading. The organization exemption, the 20-to-12 history and the 3-week estimate come only from third-party guides.
 
 ## Used by
 

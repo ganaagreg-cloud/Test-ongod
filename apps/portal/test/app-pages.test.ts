@@ -11,7 +11,7 @@ test('the app-only layout has no navigation, links or plans', () => {
   assert.doesNotMatch(layout, /NavLink|<Link|<a |href=|to=|plans|mn\.nav|mn\.footer/);
 });
 
-test('the /app routes sit outside the normal Layout and hold only the legal pages', () => {
+test('the /app routes sit outside the normal Layout and hold only the legal and return pages', () => {
   const app = read('../src/App.tsx');
   const start = app.indexOf('path="app"');
   assert.ok(start > 0, 'no /app route');
@@ -19,6 +19,12 @@ test('the /app routes sit outside the normal Layout and hold only the legal page
   assert.match(block, /AppTerms/);
   assert.match(block, /AppPrivacy/);
   assert.doesNotMatch(block, /Plans|Pay|Account|Login|Register|Status/);
+});
+
+test('the page after an in-app payment only leads back to the app (ADR-0113)', () => {
+  const page = read('../src/pages/AppReturn.tsx');
+  assert.deepEqual(page.match(/zuvuutavuu:\/\/\w+/g), ['zuvuutavuu://gift', 'zuvuutavuu://pay']);
+  assert.doesNotMatch(page, /<Link|navigate|href="/);
 });
 
 test('the app copy leaves out every section flagged as payment, and the terms flag theirs', () => {

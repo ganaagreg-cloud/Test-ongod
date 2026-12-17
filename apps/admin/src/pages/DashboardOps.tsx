@@ -16,7 +16,7 @@ const percent = (used: number, total: number) => Math.round((used / total) * 100
 const hours = (sec: number) =>
   t.hoursMinutes(Math.floor(sec / 3600), Math.round((sec % 3600) / 60));
 
-/** The warnings, above everything else on the dashboard (ADR-0112). */
+/** The warnings, above everything else on the dashboard (ADR-0120). */
 export function OpsAlerts() {
   const { data } = useQuery(opsQuery());
   if (!data || data.alerts.length === 0) return null;
@@ -45,7 +45,7 @@ export function OpsAlerts() {
   );
 }
 
-/** Bunny balance, the server, renewals and members' watch time (ADR-0112). */
+/** Bunny balance, the server, renewals and members' watch time (ADR-0120). */
 export function OpsSection() {
   const { data, error, refetch } = useQuery(opsQuery());
   return (

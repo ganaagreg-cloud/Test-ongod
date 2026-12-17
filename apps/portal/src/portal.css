@@ -9,25 +9,29 @@
 
 /* ---------- Header and footer ---------- */
 .portal-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   border-bottom: var(--layout-border-width) solid var(--color-hairline);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  backdrop-filter: blur(var(--space-xl)) saturate(1.4);
+  transition:
+    background var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
 }
 
-/* Landing (design A, ADR-0058): the header lies over the hero and fades into it. */
-.portal-shell--hero {
-  position: relative;
+/* Landing (ADR-0116): the glass header floats over the painting, and stays on top while the page
+   scrolls; once scrolled it turns solid white with a hairline (ADR-0117). */
+.portal-header--over {
+  position: fixed;
+  inset-inline: 0;
+  border-bottom-color: transparent;
+  background: color-mix(in srgb, var(--color-bg) 45%, transparent);
 }
 
-.portal-shell--hero .portal-header {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  border-bottom: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-bg) 92%, transparent),
-    color-mix(in srgb, var(--color-bg) 60%, transparent) 70%,
-    transparent
-  );
+.portal-header.is-scrolled {
+  border-bottom-color: var(--color-hairline);
+  background: color-mix(in srgb, var(--color-bg) 90%, transparent);
 }
 
 .portal-header__inner,
@@ -59,6 +63,7 @@
 }
 
 .portal-brand__name {
+  white-space: nowrap;
   font: var(--text-display-weight) var(--text-h2-size) / var(--text-h2-line)
     var(--text-display-font);
 }
@@ -87,6 +92,18 @@
   cursor: pointer;
 }
 
+.portal-nav a,
+.portal-nav__button {
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill);
+  transition: background var(--motion-duration) var(--motion-easing);
+}
+
+.portal-nav a:hover,
+.portal-nav__button:hover {
+  background: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
+}
+
 .portal-nav a:hover,
 .portal-nav a.active,
 .portal-nav__button:hover,
@@ -99,6 +116,11 @@
   text-underline-offset: var(--space-xxs);
 }
 
+.portal-nav a.portal-nav__cta:hover {
+  background: var(--color-brand);
+  color: var(--color-on-primary);
+}
+
 .portal-nav a.portal-nav__cta {
   padding: 0 var(--space-md);
   border-radius: var(--radius-pill);
@@ -106,6 +128,27 @@
   color: var(--color-on-primary);
   font-weight: 600;
   text-decoration: none;
+}
+
+/* Portrait phones: one header row. The plans link is in the page and the footer (ADR-0117). */
+@media (max-aspect-ratio: 2/3) {
+  .portal-header__inner {
+    flex-wrap: nowrap;
+  }
+
+  .portal-brand__motif,
+  .portal-nav a.portal-nav__plans {
+    display: none;
+  }
+
+  .portal-brand__name {
+    font-size: var(--text-body-size);
+  }
+
+  .portal-nav {
+    flex-wrap: nowrap;
+    gap: var(--space-xxs);
+  }
 }
 
 .portal-footer {
@@ -116,12 +159,80 @@
     var(--text-small-font);
 }
 
+/* Bigger footer (ADR-0117): the name, the line under it and the apps, then two link columns. */
+.portal-footer__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-card-width)), 1fr));
+  gap: var(--space-xxl);
+  width: 100%;
+  max-width: calc(var(--layout-overlay-max-width) * 2.4);
+  margin-inline: auto;
+  padding: var(--space-huge) var(--layout-screen-padding) var(--space-xxl);
+}
+
+.portal-footer__about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.portal-footer__grid nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.portal-footer__grid h2 {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text-tertiary);
+  font: var(--text-caption-weight) var(--text-small-size) / var(--text-small-line)
+    var(--text-caption-font);
+  font-weight: 600;
+}
+
+.portal-footer__grid nav a {
+  min-height: calc(var(--layout-touch-target) * 0.8);
+  padding: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-body-size);
+}
+
+.portal-footer__grid nav a:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: var(--space-xxs);
+}
+
+.portal-footer__grid + .portal-footer__inner {
+  border-top: var(--layout-border-width) solid var(--color-hairline);
+  padding-block: var(--space-md);
+}
+
 .portal-main {
   flex: 1;
 }
 
 .portal-main:focus {
   outline: none;
+}
+
+/* Green panels on the white pages: the same token names, with light values (ADR-0114). */
+.portal-access,
+.portal-giftcode,
+.portal-band--plans,
+.portal-apps {
+  --color-text-primary: var(--color-on-heritage);
+  --color-text-secondary: color-mix(in srgb, var(--color-on-heritage) 80%, transparent);
+  --color-accent-text: var(--color-on-brand-accent);
+  --color-hairline: color-mix(in srgb, var(--color-on-heritage) 25%, transparent);
+  --color-hairline-strong: color-mix(in srgb, var(--color-on-heritage) 35%, transparent);
+  --color-primary: var(--color-on-heritage);
+  --color-on-primary: var(--color-brand);
+  --color-success: var(--color-on-brand-accent);
+  --color-focus-ring: var(--color-on-brand-accent);
+  color: var(--color-text-primary);
 }
 
 /* ---------- Page containers ---------- */
@@ -192,10 +303,68 @@
   text-decoration: none;
 }
 
+.portal-linkbutton {
+  transition:
+    transform var(--motion-duration) var(--motion-easing),
+    opacity var(--motion-duration) var(--motion-easing);
+}
+
+.portal-linkbutton:hover {
+  opacity: 0.94;
+}
+
+/* The main buttons show an arrow on hover (ADR-0117). The space for it is kept on both sides, so
+   the text stays centred and only opacity and transform change. */
+.portal-linkbutton:not(.portal-linkbutton--secondary, .portal-linkbutton--ghost),
+.portal-main .ui-button--primary:not(.is-loading) {
+  padding-inline: calc(var(--space-xl) + var(--space-xs) + var(--layout-icon-size-small))
+    var(--space-xl);
+}
+
+.portal-linkbutton:not(.portal-linkbutton--secondary, .portal-linkbutton--ghost)::after,
+.portal-main .ui-button--primary:not(.is-loading)::after {
+  content: '';
+  flex: none;
+  width: var(--layout-icon-size-small);
+  height: var(--layout-icon-size-small);
+  margin-inline-start: var(--space-xs);
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0;
+  transform: translateX(calc(var(--space-xs) * -1));
+  transition:
+    opacity var(--motion-duration) var(--motion-easing),
+    transform var(--motion-duration) var(--motion-easing);
+}
+
+.portal-linkbutton:hover::after,
+.portal-linkbutton:focus-visible::after,
+.portal-main .ui-button--primary:not(:disabled):hover::after,
+.portal-main .ui-button--primary:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+
+.portal-linkbutton:active {
+  transform: scale(0.96);
+}
+
+.portal-linkbutton:focus-visible {
+  outline: var(--layout-focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--layout-focus-ring-width);
+}
+
+.portal-linkbutton--secondary:hover {
+  border-color: var(--color-text-primary);
+  opacity: 1;
+}
+
 .portal-linkbutton--secondary {
-  border-color: var(--color-hairline);
-  background: transparent;
+  border-color: var(--color-hairline-strong);
+  background: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
   color: var(--color-text-primary);
+  backdrop-filter: blur(var(--space-md));
 }
 
 .portal-linkbutton--ghost {
@@ -225,12 +394,6 @@
   text-transform: uppercase;
 }
 
-.portal-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xxs);
-}
-
 .portal-head__title {
   margin: 0;
   font: var(--text-display-weight) var(--text-display-size) / var(--text-display-line)
@@ -248,247 +411,521 @@
   gap: var(--space-xl);
 }
 
-.portal-band--sunken {
-  border-block: var(--layout-border-width) solid var(--color-hairline);
-  background: var(--color-surface);
+/* The plans: brand green with a soft glow behind the cards. */
+.portal-band--plans {
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 50% 100%,
+      color-mix(in srgb, var(--color-glow) 22%, transparent),
+      transparent
+    ),
+    var(--color-brand);
 }
 
-.portal-band--tight {
+.portal-band--plans a:not(.portal-linkbutton) {
+  color: var(--color-accent-text);
+}
+
+.portal-band--last {
   padding-top: 0;
 }
 
-/* ---------- Landing hero ---------- */
+.portal-band--sunken {
+  background: var(--color-surface-sunken);
+}
+
+/* Heading beside its content on wide screens, above it on phones. */
+.portal-split,
+.portal-band > .portal-split {
+  display: grid;
+  align-items: start;
+  gap: var(--space-xl);
+}
+
+/* ---------- The painting ---------- */
+/* Landing (ADR-0116): the painting is the background of the first screen and fades into white
+   behind the title. Phones: the painting on top, fading into the page behind the text. */
 .portal-hero {
   position: relative;
   display: flex;
-  align-items: flex-end;
-  min-height: calc(var(--layout-card-width) * 3.4);
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 92dvh;
   overflow: hidden;
-  padding: calc(var(--layout-header-height) * 2) 0 var(--space-huge);
-  background:
-    radial-gradient(
-      60% 50% at 20% 10%,
-      color-mix(in srgb, var(--color-glow) 30%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 40% at 85% 25%,
-      color-mix(in srgb, var(--color-heritage) 90%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(180deg, var(--color-brand), var(--color-bg) 78%);
+  isolation: isolate;
 }
 
-/* Tilted wall of typographic covers behind the text; it fades into the page at the bottom. */
-.portal-hero__covers {
+.portal-hero__media {
   position: absolute;
-  top: var(--layout-header-height);
-  left: 50%;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--space-lg);
-  width: calc(var(--layout-card-width) * 7);
-  opacity: 0.45;
-  transform: translateX(-50%) rotate(-8deg);
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
 }
 
-.portal-hero::after {
+.portal-hero__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      transparent 32%,
+      color-mix(in srgb, var(--color-bg) 85%, transparent) 46%,
+      var(--color-bg) 54%
+    ),
+    radial-gradient(
+      ellipse 80% 50% at 20% 100%,
+      color-mix(in srgb, var(--color-glow) 22%, transparent),
+      transparent
+    );
+}
+
+.portal-hero__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  animation: portal-settle 1.6s var(--motion-easing) both;
+}
+
+.portal-hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: calc(var(--layout-overlay-max-width) * 2.4);
+  margin-inline: auto;
+  /* Phones: the face stays clear above the text. */
+  padding: 46dvh var(--layout-screen-padding) var(--space-xxxl);
+}
+
+.portal-hero__text > * {
+  animation: portal-rise 0.6s var(--motion-easing) both;
+}
+
+.portal-hero__text > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.portal-hero__text > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.portal-hero__text > :nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.portal-hero__text > :nth-child(5) {
+  animation-delay: 240ms;
+}
+
+.portal-hero__eyebrow {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xxs) var(--space-sm);
+  border: var(--layout-border-width) solid var(--color-hairline-strong);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-bg) 50%, transparent);
+  color: var(--color-text-primary);
+  font: var(--text-caption-weight) var(--text-caption-size) / var(--text-caption-line)
+    var(--text-caption-font);
+  backdrop-filter: blur(var(--space-md));
+}
+
+/* A soft gold light passes over the line every few seconds (ADR-0117). */
+.portal-hero__eyebrow::after {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    180deg,
-    transparent 15%,
-    color-mix(in srgb, var(--color-bg) 88%, transparent) 58%,
-    var(--color-bg)
+    110deg,
+    transparent 35%,
+    color-mix(in srgb, var(--color-accent) 45%, transparent) 50%,
+    transparent 65%
   );
+  transform: translateX(-100%);
+  animation: portal-sheen 4.8s var(--motion-easing) 1.2s infinite;
+  pointer-events: none;
 }
 
-.portal-hero__inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  width: 100%;
-  max-width: calc(var(--layout-overlay-max-width) * 1.3);
-  margin-inline: auto;
-  padding-inline: var(--layout-screen-padding);
-  text-align: center;
-}
-
-.portal-hero__motif {
-  width: calc(var(--layout-motif-width) * 1.4);
-  height: calc(var(--layout-motif-height) * 1.4);
-  color: var(--color-accent);
+.portal-hero__eyebrow::before {
+  content: '';
+  width: var(--layout-dot-size);
+  height: var(--layout-dot-size);
+  border-radius: var(--radius-pill);
+  background: var(--color-glow);
+  box-shadow: 0 0 var(--space-xs) var(--color-glow);
 }
 
 .portal-hero__title {
-  font: var(--text-hero-weight) var(--text-hero-size) / var(--text-hero-line) var(--text-hero-font);
+  font: var(--text-hero-weight) calc(var(--text-hero-size) * 1.2) / 1 var(--text-hero-font);
+  letter-spacing: calc(var(--layout-hero-tracking) * -1);
+}
+
+.portal-hero__title span {
+  display: block;
+  animation: portal-rise 0.7s var(--motion-easing) both;
+}
+
+/* The two title lines rise one after the other (ADR-0117). */
+.portal-hero__title span:nth-child(2) {
+  animation-delay: 200ms;
 }
 
 .portal-hero__lead {
-  color: var(--color-text-secondary);
+  max-width: var(--layout-overlay-max-width);
+  color: var(--color-text-primary);
+  opacity: 0.86;
   text-wrap: pretty;
 }
 
 .portal-hero__actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--space-sm);
-  margin-top: var(--space-md);
+  padding-top: var(--space-xs);
 }
 
-.portal-hero__actions .portal-linkbutton {
-  align-self: auto;
+/* Sign-in and plan pages: the painting beside the form, fading into the page. */
+.portal-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
+  object-position: 50% 27%;
+  mask-image: linear-gradient(black 55%, transparent);
 }
 
-.portal-hero__price {
-  color: var(--color-text-secondary);
-  font: var(--text-small-weight) var(--text-small-size) / var(--text-small-line)
-    var(--text-small-font);
-}
-
-/* ---------- Typographic covers ---------- */
-.portal-typecover {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  aspect-ratio: var(--aspect-artwork);
-  padding: var(--space-sm);
-  border-radius: var(--radius-thumb);
-  color: var(--color-text-primary);
-}
-
-.portal-typecover__number {
-  color: var(--color-text-secondary);
-  font: var(--text-caption-weight) var(--text-caption-size) / var(--text-caption-line)
-    var(--text-caption-font);
-}
-
-.portal-typecover__title {
-  font: var(--text-display-weight) var(--text-body-size) / var(--text-body-line)
+.portal-main--art h1 {
+  font: var(--text-display-weight) var(--text-display-size) / var(--text-display-line)
     var(--text-display-font);
 }
 
-/* ---------- Facts strip ---------- */
-.portal-facts-strip {
+/* ---------- What members get ---------- */
+/* Cards with the icon on top that lift on hover (ADR-0117). */
+.portal-features__list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--layout-card-width) * 0.7), 1fr));
-  gap: var(--layout-border-width);
-  margin: 0;
-  overflow: hidden;
-  border: var(--layout-border-width) solid var(--color-hairline);
-  border-radius: var(--radius-card);
-  background: var(--color-hairline);
-}
-
-.portal-facts-strip > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-xxs);
-  padding: var(--space-lg) var(--space-sm);
-  background: var(--color-bg);
-  text-align: center;
-}
-
-.portal-facts-strip dt {
-  font: var(--text-display-weight) var(--text-h1-size) / var(--text-h1-line)
-    var(--text-display-font);
-}
-
-.portal-facts-strip dd {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--text-small-weight) var(--text-small-size) / var(--text-small-line)
-    var(--text-small-font);
-}
-
-/* ---------- Library sample ---------- */
-.portal-episodes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--layout-card-width) * 0.75), 1fr));
-  gap: var(--space-lg) var(--space-md);
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(var(--layout-card-width) * 0.95)), 1fr)
+  );
+  gap: var(--space-md);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.portal-episode {
+.portal-feature {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xxs);
+  gap: var(--space-md);
+  padding: var(--space-xl);
+  border: var(--layout-border-width) solid var(--color-hairline);
+  border-radius: var(--radius-cardLarge);
+  background: var(--color-surface-raised);
+  transition:
+    transform var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
 }
 
-.portal-episode .portal-typecover {
-  margin-bottom: var(--space-xs);
+.portal-feature:hover {
+  transform: translateY(calc(var(--space-xxs) * -1));
+  border-color: var(--color-hairline-strong);
 }
 
-.portal-episode__duration {
-  position: absolute;
-  right: var(--space-xs);
-  bottom: var(--space-xs);
-  min-height: var(--layout-duration-badge-height);
-  padding: 0 var(--space-xs);
-  border-radius: var(--radius-small);
-  background: var(--color-overlay);
-  font: var(--text-caption-weight) var(--text-caption-size) / var(--layout-duration-badge-height)
-    var(--text-caption-font);
+.portal-feature__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--layout-icon-tile) * 0.8);
+  height: calc(var(--layout-icon-tile) * 0.8);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-glow) 14%, transparent);
+  color: var(--color-brand);
 }
 
-.portal-episode__title {
-  margin: 0;
-  font: var(--text-display-weight) var(--text-body-size) / var(--text-body-line)
-    var(--text-display-font);
+.portal-feature b,
+.portal-feature small {
+  display: block;
+}
+
+.portal-feature b {
+  font: var(--text-h2-weight) var(--text-body-size) / var(--text-body-line) var(--text-h2-font);
+  font-size: calc(var(--text-body-size) * 1.06);
+}
+
+.portal-feature small {
+  margin-top: var(--space-xxs);
+  color: var(--color-text-secondary);
+  font: var(--text-small-weight) var(--text-small-size) / var(--text-small-line)
+    var(--text-small-font);
+}
+
+/* ---------- The apps ---------- */
+.portal-apps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xl);
+  padding: var(--space-xxl) var(--space-xl);
+  overflow: hidden;
+  border: var(--layout-border-width) solid var(--color-hairline);
+  border-radius: var(--radius-sheet);
+  background:
+    radial-gradient(
+      ellipse 60% 90% at 100% 0%,
+      color-mix(in srgb, var(--color-glow) 20%, transparent),
+      transparent
+    ),
+    linear-gradient(160deg, var(--color-heritage), var(--color-brand));
+}
+
+.portal-apps__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.portal-apps .portal-linkbutton {
+  background: var(--color-on-heritage);
+  color: var(--color-brand);
+}
+
+.portal-apps__motif {
+  width: var(--layout-motif-width);
+  height: var(--layout-motif-height);
+  color: var(--color-accent);
+}
+
+@keyframes portal-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes portal-sheen {
+  0%,
+  55% {
+    transform: translateX(-100%);
+  }
+
+  85%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes portal-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes portal-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes portal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-md));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-hero__art,
+  .portal-hero__text > *,
+  .portal-hero__title span {
+    animation: portal-fade 150ms linear both;
+  }
+
+  .portal-hero__eyebrow::after,
+  .portal-plan__shine::before {
+    animation: none;
+    display: none;
+  }
+
+  .portal-done circle,
+  .portal-done path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes portal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Wider than tall: the painting on the right, the title over the dark left side. */
+@media (min-aspect-ratio: 1/1) {
+  .portal-hero {
+    justify-content: center;
+    min-height: min(100dvh, calc(var(--layout-overlay-max-width) * 2));
+  }
+
+  .portal-hero__art {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 70%;
+    object-position: 50% 18%;
+  }
+
+  .portal-hero__media::after {
+    background:
+      linear-gradient(
+        90deg,
+        var(--color-bg) 30%,
+        color-mix(in srgb, var(--color-bg) 60%, transparent) 45%,
+        transparent 70%
+      ),
+      linear-gradient(transparent 75%, var(--color-bg));
+  }
+
+  .portal-hero__text {
+    padding-block: calc(var(--space-huge) * 2) calc(var(--space-huge) * 1.5);
+  }
+
+  .portal-hero__title {
+    font-size: calc(var(--text-hero-size) * 1.9);
+  }
+
+  .portal-main--art {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .portal-art {
+    position: sticky;
+    top: 0;
+    grid-area: 1 / 2;
+    width: auto;
+    max-width: calc(var(--layout-overlay-max-width) * 1.2);
+    height: 100dvh;
+    aspect-ratio: auto;
+    object-position: 50% 0;
+    mask-image: linear-gradient(90deg, transparent, black 35%);
+  }
+
+  .portal-main--art > .portal-page {
+    width: auto;
+    margin-inline: max(0dvw, (100dvw - var(--layout-overlay-max-width) * 2.4) / 2) 0;
+  }
+
+  .portal-split,
+  .portal-band > .portal-split {
+    grid-template-columns: 2fr 3fr;
+    gap: var(--space-huge);
+  }
+
+  .portal-band {
+    padding-block: calc(var(--space-huge) * 1.75);
+  }
+
+  .portal-band--last {
+    padding-top: 0;
+  }
+
+  .portal-apps {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-huge);
+  }
 }
 
 /* ---------- Steps ---------- */
+/* Numbered circles joined by a line: across on wide screens, down on phones (ADR-0117). */
 .portal-steps {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--layout-card-width) * 1.1), 1fr));
-  gap: var(--space-md);
+  gap: var(--space-xl);
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: portal-step;
 }
 
+.portal-steps::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--layout-touch-target) / 2);
+  inset-inline-start: calc(var(--layout-touch-target) / 2 - var(--layout-border-width));
+  width: calc(var(--layout-border-width) * 2);
+  background: linear-gradient(var(--color-brand), var(--color-glow));
+  opacity: 0.35;
+}
+
 .portal-steps li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-xl);
-  border: var(--layout-border-width) solid var(--color-hairline);
-  border-radius: var(--radius-thumb);
-  background: var(--color-bg);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--layout-touch-target) minmax(0, 1fr);
+  column-gap: var(--space-md);
+  row-gap: var(--space-xxs);
 }
 
 .portal-steps li::before {
   content: counter(portal-step);
   counter-increment: portal-step;
   display: grid;
+  grid-row: span 2;
   place-items: center;
   width: var(--layout-touch-target);
   height: var(--layout-touch-target);
-  margin-bottom: var(--space-sm);
   border-radius: var(--radius-pill);
-  background: var(--color-heritage);
-  color: var(--color-on-heritage);
-  font: var(--text-display-weight) var(--text-h2-size) / var(--text-h2-line)
-    var(--text-display-font);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: 0 0 0 var(--space-xs) var(--color-surface-sunken);
+  font: var(--text-hero-weight) var(--text-h2-size) / 1 var(--text-hero-font);
 }
 
 .portal-steps h3 {
   margin: 0;
+  align-self: end;
   font: var(--text-h2-weight) var(--text-h2-size) / var(--text-h2-line) var(--text-h2-font);
 }
 
 .portal-steps p {
+  margin: 0;
   color: var(--color-text-secondary);
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .portal-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .portal-steps::before {
+    inset-block: calc(var(--layout-touch-target) / 2 - var(--layout-border-width)) auto;
+    inset-inline: 16.6%;
+    width: auto;
+    height: calc(var(--layout-border-width) * 2);
+    background: linear-gradient(90deg, var(--color-brand), var(--color-glow));
+  }
+
+  .portal-steps li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .portal-steps li::before {
+    grid-row: auto;
+    margin-bottom: var(--space-sm);
+  }
 }
 
 /* ---------- App store badges ---------- */
@@ -503,13 +940,24 @@
 
 .portal-store {
   display: flex;
+  transition: transform var(--motion-duration) var(--motion-easing);
   align-items: center;
   gap: var(--space-sm);
   min-height: var(--layout-icon-tile);
   padding: 0 var(--space-lg);
   border: var(--layout-border-width) solid var(--color-hairline-strong);
   border-radius: var(--radius-thumb);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-bg) 60%, transparent);
+  color: inherit;
+  text-decoration: none;
+}
+
+.portal-apps .portal-store {
+  background: transparent;
+}
+
+a.portal-store:hover {
+  transform: translateY(calc(var(--space-xxs) * -1));
 }
 
 .portal-store small {
@@ -533,10 +981,6 @@
 }
 
 /* ---------- Questions ---------- */
-.portal-faq {
-  max-width: calc(var(--layout-overlay-max-width) * 1.6);
-}
-
 .portal-faq details {
   padding-block: var(--space-lg);
   border-bottom: var(--layout-border-width) solid var(--color-hairline);
@@ -555,85 +999,253 @@
   display: none;
 }
 
+.portal-faq summary {
+  align-items: center;
+  font-size: calc(var(--text-body-size) * 1.06);
+}
+
+/* A round plus that turns into a cross when open (ADR-0117). */
 .portal-faq summary::after {
   content: '+';
-  color: var(--color-accent-text);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--layout-touch-target) * 0.7);
+  height: calc(var(--layout-touch-target) * 0.7);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-primary);
+  font-size: var(--text-h2-size);
+  font-weight: 400;
+  transition:
+    transform var(--motion-duration) var(--motion-easing),
+    background var(--motion-duration) var(--motion-easing);
 }
 
 .portal-faq details[open] summary::after {
-  content: '−';
+  transform: rotate(45deg);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .portal-faq details p {
-  margin-top: var(--space-xs);
+  margin-top: var(--space-sm);
   color: var(--color-text-secondary);
+  animation: portal-rise var(--motion-duration) var(--motion-easing) both;
+}
+
+/* The box under the questions, pointing to the support page. */
+.portal-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+  padding: var(--space-lg) var(--space-xl);
+  border-radius: var(--radius-cardLarge);
+  background: var(--color-surface-sunken);
+}
+
+.portal-help p {
+  margin: 0;
+}
+
+.portal-help b,
+.portal-help span {
+  display: block;
+}
+
+.portal-help span {
+  color: var(--color-text-secondary);
+  font: var(--text-small-weight) var(--text-small-size) / var(--text-small-line)
+    var(--text-small-font);
 }
 
 /* ---------- Plans ---------- */
 .portal-plans {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(var(--layout-card-width) * 1.3)), 1fr)
+  );
   gap: var(--space-md);
 }
 
-/* A forest panel with the price beside what the plan includes; stacked on narrow screens. */
 .portal-plan {
-  display: flex;
-  flex-wrap: wrap;
-  overflow: hidden;
-  border: var(--layout-border-width) solid var(--color-hairline);
-  border-radius: var(--radius-sheet);
-  background: var(--color-surface);
+  position: relative;
+  border: var(--layout-border-width) solid var(--color-hairline-strong);
+  border-radius: var(--radius-hero);
+  background: transparent;
+  transition: transform var(--motion-duration) var(--motion-easing);
 }
 
-.portal-plan__head,
-.portal-plan__body {
+.portal-plan:hover {
+  transform: translateY(calc(var(--space-xxs) * -1));
+}
+
+.portal-plan__inner {
   display: flex;
   flex-direction: column;
-  flex: 1 1 calc(var(--layout-card-width) * 1.4);
   gap: var(--space-xs);
-  padding: var(--space-xxl);
+  height: 100%;
+  padding: var(--space-xl);
 }
 
 .portal-plan__head {
-  background: linear-gradient(160deg, var(--color-heritage), var(--color-brand));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
 }
 
-.portal-plan__body {
-  gap: var(--space-xl);
+/* The plan that saves money is filled: green on the white pages, white on the green band, with a
+   badge (ADR-0115). */
+.portal-plan {
+  --plan-fill: var(--color-brand);
+  --plan-ink: var(--color-on-heritage);
+}
+
+.portal-band--plans .portal-plan {
+  --plan-fill: var(--color-on-heritage);
+  --plan-ink: var(--color-brand);
+}
+
+.portal-plan--best {
+  border-color: transparent;
+  background: var(--plan-fill);
+}
+
+/* The plan that saves money is raised, with a thin light running round its edge (ADR-0117). The
+   light is a turning gradient behind the card, seen only along the edge. */
+.portal-plan__shine {
+  position: absolute;
+  inset: calc(var(--layout-border-width) * -2);
+  z-index: -1;
+  overflow: hidden;
+  border-radius: calc(var(--radius-hero) + var(--layout-border-width) * 2);
+}
+
+.portal-plan__shine::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(
+    transparent 0 68%,
+    var(--color-accent) 80%,
+    var(--color-glow) 88%,
+    transparent 96%
+  );
+  animation: portal-spin 5s linear infinite;
+}
+
+.portal-plan--best {
+  isolation: isolate;
+  background: transparent;
+}
+
+.portal-plan--best > .portal-plan__inner {
+  position: relative;
+  border-radius: var(--radius-hero);
+  background: var(--plan-fill);
+}
+
+.portal-plan .portal-plan__notes {
+  flex: none;
+}
+
+.portal-plan .portal-includes {
+  flex: 1;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .portal-plans:has(.portal-plan:nth-child(2)) .portal-plan--best {
+    transform: scale(1.04);
+  }
+
+  .portal-plans:has(.portal-plan:nth-child(2)) .portal-plan--best:hover {
+    transform: scale(1.04) translateY(calc(var(--space-xxs) * -1));
+  }
+}
+
+.portal-plan--best > .portal-plan__inner {
+  --color-text-primary: var(--plan-ink);
+  --color-text-secondary: color-mix(in srgb, var(--plan-ink) 80%, transparent);
+  --color-primary: var(--plan-ink);
+  --color-on-primary: var(--plan-fill);
+  --color-accent-soft: color-mix(in srgb, var(--plan-ink) 12%, transparent);
+  --color-accent-text: var(--plan-ink);
+  --color-focus-ring: var(--plan-ink);
+  color: var(--color-text-primary);
+}
+
+.portal-plan__badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  white-space: nowrap;
+  font: var(--text-caption-weight) var(--text-caption-size) / var(--layout-badge-height)
+    var(--text-caption-font);
+  font-weight: 600;
+}
+
+/* With a plan that saves money, the other plans get the quiet button. */
+.portal-plans:has(.portal-plan--best) .portal-plan:not(.portal-plan--best) .portal-linkbutton {
+  border-color: var(--color-hairline-strong);
+  background: transparent;
+  color: var(--color-text-primary);
 }
 
 .portal-plan__name {
   margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--text-small-weight) var(--text-small-size) / var(--text-small-line)
-    var(--text-small-font);
-  font-weight: 600;
+  font: var(--text-h2-weight) var(--text-h2-size) / var(--text-h2-line) var(--text-h2-font);
 }
 
 .portal-plan__price {
-  font: var(--text-hero-weight) var(--text-hero-size) / var(--text-hero-line) var(--text-hero-font);
+  font: 700 calc(var(--text-hero-size) * 0.78) / 1.1 var(--font-ui);
+  letter-spacing: calc(var(--layout-hero-tracking) * -1);
 }
 
-.portal-plan__duration {
+.portal-plan__notes {
+  flex: 1;
+  padding-bottom: var(--space-xl);
   color: var(--color-text-secondary);
 }
 
-.portal-plan__includes {
+.portal-plan__saving {
+  margin-top: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-mini);
+  background: color-mix(in srgb, var(--color-glow) 16%, transparent);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.portal-plan .portal-includes {
+  padding-bottom: var(--space-xl);
+}
+
+.portal-includes {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.portal-plan__includes li {
+.portal-includes li {
   display: flex;
   gap: var(--space-sm);
 }
 
-.portal-plan__includes li::before {
+.portal-includes li::before {
   content: '✓';
   color: var(--color-success);
   font-weight: 600;
@@ -736,7 +1348,7 @@
   align-items: center;
   gap: var(--space-xl);
   padding: var(--space-xl);
-  background: linear-gradient(150deg, var(--color-brand), var(--color-surface));
+  background: linear-gradient(160deg, var(--color-heritage), var(--color-brand));
 }
 
 .portal-access__text {
@@ -894,4 +1506,159 @@
   gap: var(--space-xs);
   margin: 0;
   padding-inline-start: var(--space-xl);
+}
+
+/* ---------- Account pages: the form in a card beside the painting (ADR-0117) ---------- */
+.portal-main--auth > .portal-page {
+  align-self: center;
+  width: auto;
+  margin: var(--space-md);
+  padding: var(--space-xxl) var(--space-xl);
+  border: var(--layout-border-width) solid var(--color-hairline);
+  border-radius: var(--radius-sheet);
+  background: var(--color-surface-raised);
+  box-shadow: 0 var(--space-xxl) var(--space-huge) calc(var(--space-xxl) * -1)
+    color-mix(in srgb, var(--color-brand) 35%, transparent);
+}
+
+.portal-main--auth h1 {
+  color: var(--color-brand);
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .portal-main--auth > .portal-page {
+    width: min(100%, var(--layout-overlay-max-width));
+    margin: var(--space-huge) var(--space-xl) var(--space-huge)
+      max(var(--space-xl), (100dvw - var(--layout-overlay-max-width) * 2.4) / 2);
+  }
+}
+
+/* ---------- The 6 code boxes (ADR-0117) ---------- */
+.portal-codeboxes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.portal-codeboxes__row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.portal-codebox {
+  width: 100%;
+  height: var(--layout-code-box-height);
+  padding: 0;
+  border: var(--ui-border);
+  border-color: var(--color-hairline-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font: 600 var(--text-h1-size) / 1 var(--font-ui);
+  text-align: center;
+  transition:
+    transform var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
+}
+
+.portal-codebox:focus {
+  border-color: var(--color-brand);
+  outline: var(--layout-focus-ring-width) solid
+    color-mix(in srgb, var(--color-glow) 40%, transparent);
+  outline-offset: 0;
+  transform: translateY(calc(var(--space-xxs) * -0.5));
+}
+
+.portal-codebox.is-filled {
+  border-color: color-mix(in srgb, var(--color-brand) 45%, transparent);
+  background: color-mix(in srgb, var(--color-glow) 7%, var(--color-surface));
+}
+
+.portal-codeboxes.has-error .portal-codebox {
+  border-color: var(--color-danger);
+}
+
+/* ---------- Order summary before QPay (ADR-0117) ---------- */
+.portal-summary {
+  margin: 0;
+}
+
+.portal-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: var(--space-sm);
+  border-bottom: var(--layout-border-width) dashed var(--color-hairline-strong);
+}
+
+.portal-summary dt {
+  color: var(--color-text-secondary);
+}
+
+.portal-summary dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: end;
+}
+
+.portal-summary > .portal-summary__total {
+  padding-top: var(--space-md);
+  border-bottom: 0;
+  color: var(--color-brand);
+  font: 700 var(--text-h2-size) / var(--text-h2-line) var(--font-ui);
+}
+
+.portal-summary__total dt {
+  color: inherit;
+}
+
+/* ---------- Paid: a check that draws itself (ADR-0117) ---------- */
+.portal-done {
+  width: calc(var(--layout-access-ring) * 1.3);
+  height: calc(var(--layout-access-ring) * 1.3);
+  fill: none;
+  stroke: var(--color-success);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.portal-done circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  animation: portal-draw 0.7s var(--motion-easing) forwards;
+}
+
+.portal-done path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: portal-draw 0.4s var(--motion-easing) 0.6s forwards;
+}
+
+/* ---------- Payment time limit (ADR-0119) ---------- */
+.portal-pay__timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-block: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-glow) 10%, var(--color-surface));
+  color: var(--color-text-secondary);
+}
+
+.portal-pay__timer strong {
+  color: var(--color-brand);
+  font: 700 var(--text-h2-size) / var(--text-h2-line) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-pay__expired {
+  display: grid;
+  gap: var(--space-sm);
 }

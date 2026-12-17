@@ -1,9 +1,8 @@
-import { PENDING_PAYMENT_TTL_DAYS, type PlanDto, type SubscriptionDto } from '@ongod/shared';
+import { PENDING_PAYMENT_TTL_MINUTES, type PlanDto, type SubscriptionDto } from '@ongod/shared';
 import { isUniqueViolation, lockUser } from '../auth/service';
 import type { Db } from '../db';
 import { AppError } from '../errors';
 import type { User } from '../generated/prisma/client';
-import { DAY_MS } from '../lib/dates';
 import type { PaymentService } from '../payments/service';
 import { toSubscriptionDto } from './dto';
 import { generateReferenceCode } from './period';
@@ -20,7 +19,14 @@ export function createSubscriptionService(deps: {
 }) {
   const { db, payments } = deps;
   const now = deps.now ?? (() => new Date());
-  const pendingCutoff = (at: Date) => new Date(at.getTime() - PENDING_PAYMENT_TTL_DAYS * DAY_MS);
+  /** Requests created before this are past their payment time limit (ADR-0119). */
+  const pendingCutoff = (at: Date) => new Date(at.getTime() - PENDING_PAYMENT_TTL_MINUTES * 60_000);
+  /** Closes this user's unpaid requests that ran out of time; a payment that still arrives is granted (ADR-0047). */
+  const expireStale = (tx: Pick<Db, 'subscription'>, userId: string, at: Date) =>
+    tx.subscription.updateMany({
+      where: { userId, status: 'PENDING_PAYMENT', createdAt: { lt: pendingCutoff(at) } },
+      data: { status: 'EXPIRED' },
+    });
 
   return {
     async listPlans(): Promise<PlanDto[]> {
@@ -40,7 +46,11 @@ export function createSubscriptionService(deps: {
      * SPEC D: verified email only, one open request per user. Gives the request its QPay checkout
      * (ADR-0041); asking again for the same plan returns the same request and checkout.
      */
-    async create(user: User, planId: string): Promise<{ subscription: SubscriptionDto }> {
+    async create(
+      user: User,
+      planId: string,
+      deviceId: string,
+    ): Promise<{ subscription: SubscriptionDto }> {
       if (!user.emailVerifiedAt) throw new AppError(403, 'EMAIL_NOT_VERIFIED');
       payments.mode(); // 503 now, before a request row exists, if no payment method is configured
       const plan = await db.plan.findFirst({ where: { id: planId, active: true } });
@@ -53,14 +63,7 @@ export function createSubscriptionService(deps: {
             await lockUser(tx, user.id);
             const at = now();
             // A stale PENDING_PAYMENT is as good as expired even if the cron has not run yet.
-            await tx.subscription.updateMany({
-              where: {
-                userId: user.id,
-                status: 'PENDING_PAYMENT',
-                createdAt: { lt: pendingCutoff(at) },
-              },
-              data: { status: 'EXPIRED' },
-            });
+            await expireStale(tx, user.id, at);
             const open = await tx.subscription.findFirst({
               where: { userId: user.id, status: { in: [...OPEN_STATUSES] } },
               include: { plan: true },
@@ -92,7 +95,7 @@ export function createSubscriptionService(deps: {
             });
           });
           // The Wire call is outside the transaction: it is slow and the member is waiting for it.
-          const ready = await payments.startCheckout(subscription);
+          const ready = await payments.startCheckout(subscription, deviceId);
           return { subscription: toSubscriptionDto(ready) };
         } catch (err) {
           // Two users drew the same code: draw again.
@@ -122,13 +125,18 @@ export function createSubscriptionService(deps: {
         // Ask Wire, so a paid request turns ACTIVE even before the webhook arrives.
         await payments.sync(sub);
         sub = await find();
-        if (sub?.status === 'ACTIVE') {
-          const fresh = await db.user.findUnique({
-            where: { id: user.id },
-            select: { accessUntil: true },
-          });
-          accessUntil = fresh?.accessUntil ?? null;
-        }
+      }
+      if (sub?.status === 'PENDING_PAYMENT' && sub.createdAt < pendingCutoff(now())) {
+        // Out of time and not paid: the payment page shows "expired" at once, not at the next cron.
+        await expireStale(db, user.id, now());
+        sub = await find();
+      }
+      if (sub?.status === 'ACTIVE') {
+        const fresh = await db.user.findUnique({
+          where: { id: user.id },
+          select: { accessUntil: true },
+        });
+        accessUntil = fresh?.accessUntil ?? null;
       }
       return {
         subscription: sub ? toSubscriptionDto(sub) : null,

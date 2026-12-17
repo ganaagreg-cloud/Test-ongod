@@ -21,7 +21,7 @@ export function RenewalStateBadge({ renewal }: { renewal: RenewalDto }) {
 }
 
 /**
- * ADR-0112: what the owner pays again on a date (VPS, domain, ...). Typed in by hand; the
+ * ADR-0120: what the owner pays again on a date (VPS, domain, ...). Typed in by hand; the
  * dashboard warns inside each row's reminder window. "Paid" moves the date one period on.
  */
 export function RenewalsPage() {

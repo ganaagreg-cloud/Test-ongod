@@ -85,7 +85,7 @@ export interface AppDeps {
   mediaRuntime?: MediaRuntime;
   /** Wire payment gateway (QPay); built from WIRE_API_KEY by default, null = mock checkout. Tests pass a fake. */
   wire?: WireGateway | null;
-  /** Bunny account billing for the dashboard (ADR-0112); from BUNNY_ACCOUNT_API_KEY by default, null = not set up. */
+  /** Bunny account billing for the dashboard (ADR-0120); from BUNNY_ACCOUNT_API_KEY by default, null = not set up. */
   bunnyBilling?: BunnyBillingClient | null;
   /** Server numbers for the dashboard; tests pass fixed ones. */
   serverStats?: Parameters<typeof createOpsService>[0]['serverStats'];

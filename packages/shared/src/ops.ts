@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// ADR-0112: watch time for members, and the owner's running costs on the admin dashboard.
+// ADR-0120: watch time for members, and the owner's running costs on the admin dashboard.
 
 // ---- Renewals (VPS, domain, ...) typed in by hand ----
 
@@ -113,7 +113,7 @@ export const opsResponseSchema = z.object({
   usdToMnt: z.number(),
   server: serverStatsSchema,
   renewals: z.array(renewalSchema),
-  /** Members' playback in the last 30 days (ADR-0112). */
+  /** Members' playback in the last 30 days (ADR-0120). */
   listening: z.object({
     listeners30Days: z.number().int(),
     totalSec30Days: z.number().int(),

@@ -115,7 +115,13 @@ describe('buying a gift (SPEC J)', () => {
     });
     expect(gift.checkoutUrl).toMatch(/^https:\/\/checkout\.wire\.test\//);
     expect(wire!.gateway.createCheckout).toHaveBeenCalledWith(
-      expect.objectContaining({ amountMnt: 120_000, subscriptionId: `gift_${gift.id}` }),
+      expect.objectContaining({
+        amountMnt: 120_000,
+        subscriptionId: `gift_${gift.id}`,
+        // The buyer signed in on a phone: back to the app's gift screen (ADR-0113).
+        successUrl: 'http://localhost:3000/app/return?theme=day&to=gift',
+        cancelUrl: 'http://localhost:3000/app/return?theme=day&to=gift&canceled=1',
+      }),
     );
     // A buyer with an open subscription request can still buy a gift (it is a separate thing).
     const sub = await call(app, 'POST', '/v1/subscriptions', buyer.accessToken, {

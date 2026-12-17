@@ -1,5 +1,5 @@
 ---
-id: ADR-0112
+id: ADR-0120
 title: 'Real watch time (listening log) on the Profile, and running costs on the admin dashboard'
 status: accepted
 date: '2026-12-15'

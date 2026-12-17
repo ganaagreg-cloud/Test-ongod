@@ -34,6 +34,18 @@ The app is in Mongolian and aimed at Mongolia. It works the same in every region
 Not a regulated industry. All audio, video and pictures are the creator's own work, published with the creator's permission. Contact: zuwuutawuu@gmail.com
 ```
 
+## Changes for the build with in-app QPay (`ios-payments`, 0.3.0, ADR-0113)
+
+Use the text above with these replacements. The server switch `inAppPayment` is on during this review. The reviewer needs a second demo account **without** access, because the payment button shows only to a member without access.
+
+- In 3, instead of "The app contains no payment feature ... activate their package.":
+
+```
+NEW IN THIS VERSION: the app offers payment. A member without access who opens a paid episode sees "Эрх авах" (get access). It lists the plans with prices and opens a QPay checkout page in Safari, where the member pays with a Mongolian bank app. This is not Apple in-app purchase. After payment, access is activated on the member's account. The Профайл tab also has "Эрх бэлэглэх" (buy access as a gift, same QPay checkout) and "Бэлгийн код оруулах" (enter a gift code). To see these screens, sign in with the second demo account, which has no access: [SECOND DEMO ACCOUNT IN THE SIGN-IN NOTES]
+```
+
+- In 4, the QPay line: `QPay (through the Wire gateway): payments for access, started in the app or on our website.`
+
 ## Recording checklist (on a real iPhone, latest iOS)
 
 1. Control Center > Screen Recording > start (microphone off). Then open the app from the home screen.
