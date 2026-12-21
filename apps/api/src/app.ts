@@ -194,7 +194,7 @@ export async function buildApp(deps: AppDeps) {
       const payments = createPaymentService({
         db,
         env,
-        gateway: deps.wire === undefined ? createWireGateway(env) : deps.wire,
+        gateway: deps.wire === undefined ? createWireGateway(env, app.log) : deps.wire,
         log: app.log,
         now: deps.now,
       });
