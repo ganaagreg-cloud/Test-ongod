@@ -286,12 +286,33 @@ export const mn = {
       method: 'Арга',
       status: 'Төлөв',
     },
+    // ADR-0126: NONE is split into a free grant (0 ₮) and a redeemed bought gift.
     methods: {
       WIRE: 'QPay',
       MOCK: 'QPay (туршилт)',
-      NONE: 'Гараар олгосон',
+      FREE: 'Үнэгүй (админ)',
+      GIFT: 'Бэлгийн код',
     },
-    listHint: 'QPay төлбөр баталгаажмагц эрх өөрөө нээгдэнэ. Шинэ хүсэлт эхэнд харагдана.',
+    // ADR-0126: what each row means for the member; EXPIRED is split by whether access was granted.
+    states: {
+      PENDING_PAYMENT: 'Төлбөр хүлээж буй',
+      ACCESS_ACTIVE: 'Эрх идэвхтэй',
+      ACCESS_ENDED: 'Эрх дууссан',
+      UNPAID_EXPIRED: 'Төлөгдөөгүй',
+      REVOKED: 'Эрх хассан',
+      CANCELLED: 'Цуцалсан',
+      PAYMENT_SUBMITTED: 'Шалгаж байна',
+      REJECTED: 'Татгалзсан',
+    },
+    filters: {
+      ACTIVE: 'Эрх идэвхтэй',
+      REVOKED: 'Эрх хассан',
+      PENDING_PAYMENT: 'Төлбөр хүлээж буй',
+      EXPIRED: 'Төлөгдөөгүй ба эрх дууссан',
+      CANCELLED: 'Цуцалсан',
+    },
+    listHint:
+      'Мөр бүр нэг хүсэлт. Мөнгө орсон нь "Эрх идэвхтэй" эсвэл "Эрх дууссан". "Төлөгдөөгүй" нь 15 минутад төлөгдөөгүй хүсэлт, мөнгө ороогүй. Бэлэг худалдан авалт "Бэлэг" хуудсанд.',
     panel: {
       title: 'Төлбөрийн дэлгэрэнгүй',
       user: 'Хэрэглэгч',
@@ -315,16 +336,6 @@ export const mn = {
       done: 'CSV файл татагдлаа.',
       hint: 'Хоосон бол бүх огноо. Улаанбаатарын цагаар.',
     },
-  },
-
-  subscriptionStatus: {
-    PENDING_PAYMENT: 'Төлбөр хүлээж буй',
-    PAYMENT_SUBMITTED: 'Шалгаж байна',
-    ACTIVE: 'Идэвхтэй',
-    EXPIRED: 'Дууссан',
-    REJECTED: 'Татгалзсан',
-    CANCELLED: 'Цуцалсан',
-    REVOKED: 'Хассан',
   },
 
   users: {
