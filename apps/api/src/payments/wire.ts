@@ -57,25 +57,46 @@ export const wireExpiresAt = (deadline: Date, now = Date.now()) =>
 /** The real gateway, or null when no API key is set (development: the mock checkout is used). */
 export function createWireGateway(
   env: Pick<Env, 'WIRE_API_KEY' | 'WIRE_ALLOWED_OPERATORS'>,
+  log?: { warn: (obj: object, msg: string) => void },
 ): WireGateway | null {
   if (!env.WIRE_API_KEY) return null;
   const wire = new Wire(env.WIRE_API_KEY, { timeoutMs: 15_000, maxRetries: 2 });
   return {
     async createCheckout(input) {
-      const intent = await wire.paymentIntents.create({
-        amount: toMinor(input.amountMnt),
-        currency: 'MNT',
-        ...(env.WIRE_ALLOWED_OPERATORS.length > 0
-          ? { allowed_operators: env.WIRE_ALLOWED_OPERATORS }
-          : {}),
-        metadata: {
-          subscription_id: input.subscriptionId,
-          description: input.description.slice(0, 200),
-        },
-        // Not in the SDK's types yet; the SDK sends every field of the body as given.
-        ...(input.expiresAt ? { expires_at: wireExpiresAt(input.expiresAt) } : {}),
-        idempotencyKey: `pi-${input.subscriptionId}`,
-      } as Parameters<typeof wire.paymentIntents.create>[0]);
+      // `tag` keeps the idempotency keys of the fallback apart from the first try: the same key
+      // with a different body would be refused by Wire.
+      const createIntent = (expiresAt: Date | undefined, tag: string) =>
+        wire.paymentIntents.create({
+          amount: toMinor(input.amountMnt),
+          currency: 'MNT',
+          ...(env.WIRE_ALLOWED_OPERATORS.length > 0
+            ? { allowed_operators: env.WIRE_ALLOWED_OPERATORS }
+            : {}),
+          metadata: {
+            subscription_id: input.subscriptionId,
+            description: input.description.slice(0, 200),
+          },
+          // Not in the SDK's types yet; the SDK sends every field of the body as given.
+          ...(expiresAt ? { expires_at: wireExpiresAt(expiresAt) } : {}),
+          idempotencyKey: `pi-${input.subscriptionId}${tag}`,
+        } as Parameters<typeof wire.paymentIntents.create>[0]);
+
+      let intent: Awaited<ReturnType<typeof createIntent>>;
+      let tag = '';
+      try {
+        intent = await createIntent(input.expiresAt, '');
+      } catch (err) {
+        // ADR-0125: the 15-minute deadline must never stop a payment. If Wire refuses the intent
+        // with `expires_at` (seen on the live key, 2026-12-21), try once more without it; Wire's
+        // default lifetime (1 hour) applies and our own 15-minute limit still holds on our side.
+        if (!input.expiresAt) throw err;
+        log?.warn(
+          { err, subscriptionId: input.subscriptionId },
+          'wire refused expires_at; retrying without it',
+        );
+        tag = '-noexp';
+        intent = await createIntent(undefined, tag);
+      }
       const session = await wire.request<{ id: string; url: string }>(
         'POST',
         '/v1/checkout/sessions',
@@ -85,7 +106,7 @@ export function createWireGateway(
             success_url: input.successUrl,
             cancel_url: input.cancelUrl,
           },
-          idempotencyKey: `cs-${input.subscriptionId}`,
+          idempotencyKey: `cs-${input.subscriptionId}${tag}`,
         },
       );
       return { paymentIntentId: intent.id, checkoutUrl: session.url };

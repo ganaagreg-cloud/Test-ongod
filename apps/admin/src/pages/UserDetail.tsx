@@ -11,7 +11,7 @@ import {
   LoadError,
   PageHeader,
   SelectField,
-  SubscriptionBadge,
+  PaymentStateBadge,
   UserStatusBadge,
   useNow,
 } from '../components/bits';
@@ -419,7 +419,7 @@ function SubscriptionItem({
       <div className="admin-sub__head">
         <span className="admin-sub__title">
           <code className="admin-code">{s.referenceCode}</code>
-          <SubscriptionBadge status={s.status} />
+          <PaymentStateBadge subscription={s} />
           <strong>{s.plan.name}</strong>
         </span>
         {s.status === 'ACTIVE' ? (
