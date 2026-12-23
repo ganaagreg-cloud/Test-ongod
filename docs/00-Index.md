@@ -140,6 +140,7 @@ tags: [index]
 | ADR-0116 | [[ADR-0116-portal-painting-background]]                              | accepted                                                                                 |
 | ADR-0120 | [[ADR-0120-watch-time-and-running-costs]]                            | accepted                                                                                 |
 | ADR-0124 | [[ADR-0124-promo-code-wording-and-pay-row-on-profile]]               | accepted                                                                                 |
+| ADR-0125 | [[ADR-0125-wire-expiry-fallback]]                                    | accepted                                                                                 |
 
 ## Research
 
