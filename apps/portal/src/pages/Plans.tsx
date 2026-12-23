@@ -6,15 +6,19 @@ import { createSubscription, getPlans } from '../api/endpoints';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorNotice } from '../components/ErrorNotice';
 import { PlanCard } from '../components/PlanCard';
+import { StoreBadges } from '../components/StoreBadges';
 import { mn } from '../i18n/mn';
 import { openCheckout } from '../lib/checkout';
 import { useAsync } from '../lib/useAsync';
 import { usePage } from '../lib/usePage';
 
-/** `simple` = /buy, the link members get: login, then only the plans (ADR-0114). */
+/**
+ * /plans is a price list: paying happens in the app (ADR-0128). `simple` = /buy, the link the owner
+ * can send a member (ADR-0114), still sells; no page on the public site leads to it.
+ */
 export default function Plans({ simple = false }: { simple?: boolean }) {
   usePage({ title: mn.plans.metaTitle, description: mn.plans.metaDescription });
-  const { status, user } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const plans = useAsync(() => getPlans());
   // Off before launch (ADR-0072): the plans stay visible, without the buy buttons.
@@ -50,12 +54,13 @@ export default function Plans({ simple = false }: { simple?: boolean }) {
   return (
     <div className="portal-page">
       <h1>{mn.plans.title}</h1>
-      <p className="portal-lead">{mn.plans.lead}</p>
+      <p className="portal-lead">{simple ? mn.plans.lead : mn.plans.payInApp}</p>
+      {simple ? null : <StoreBadges />}
 
-      {status === 'authenticated' && !verified ? (
+      {simple && !verified ? (
         <Notice tone="warning">
           {mn.plans.verifyFirst}{' '}
-          <Link to="/verify" state={{ next: '/plans' }}>
+          <Link to="/verify" state={{ next: '/buy' }}>
             {mn.plans.verifyAction}
           </Link>
         </Notice>
@@ -63,7 +68,7 @@ export default function Plans({ simple = false }: { simple?: boolean }) {
       {needsVerify ? (
         <Notice tone="warning">
           {mn.plans.verifyFirst}{' '}
-          <Link to="/verify" state={{ next: '/plans' }}>
+          <Link to="/verify" state={{ next: '/buy' }}>
             {mn.plans.verifyAction}
           </Link>
         </Notice>
@@ -82,7 +87,7 @@ export default function Plans({ simple = false }: { simple?: boolean }) {
         ) : null}
         {plans.data?.plans.map((plan) => (
           <PlanCard key={plan.id} plan={plan} plans={plans.data?.plans ?? []} heading="h2">
-            {!paymentsOpen ? null : status === 'authenticated' ? (
+            {simple && paymentsOpen ? (
               <Button
                 fullWidth
                 loading={choosing === plan.id}
@@ -91,20 +96,11 @@ export default function Plans({ simple = false }: { simple?: boolean }) {
               >
                 {mn.plans.choose}
               </Button>
-            ) : (
-              <Link to="/register" className="portal-linkbutton portal-linkbutton--full">
-                {mn.plans.registerToChoose}
-              </Link>
-            )}
+            ) : null}
           </PlanCard>
         ))}
         {plans.data && plans.data.plans.length === 0 ? <p>{mn.plans.empty}</p> : null}
       </div>
-      {status === 'authenticated' && paymentsOpen && !simple ? (
-        <p>
-          <Link to="/gift">{mn.gift.giveLink}</Link>
-        </p>
-      ) : null}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import type { OpsDto } from '@ongod/shared';
 import { Notice, Skeleton } from '@ongod/ui-web';
 import { opsQuery } from '../api/queries';
 import { LoadError } from '../components/bits';
-import { formatBytes, formatDate, formatMnt } from '../lib/format';
+import { formatBytes, formatDate, formatMnt, formatRenewalCost } from '../lib/format';
 import { mn } from '../i18n/mn';
 import { RenewalStateBadge } from './Renewals';
 import { Card, Empty, Row } from '../components/DashCard';
@@ -141,6 +141,7 @@ function OpsCards({ data }: { data: OpsDto }) {
       >
         {renewals.slice(0, 5).map((r) => {
           const [, month, day] = formatDate(r.dueAt).split('.');
+          const cost = formatRenewalCost(r);
           return (
             <Row key={r.id} to="/renewals">
               <span className="admin-dash-date" aria-hidden="true">
@@ -151,7 +152,8 @@ function OpsCards({ data }: { data: OpsDto }) {
                 <strong>{r.name}</strong>
                 <small>
                   {formatDate(r.dueAt)}
-                  {r.costMnt !== null ? ` · ${formatMnt(r.costMnt)}` : ''}
+                  {cost ? ` · ${cost}` : ''}
+                  {r.costUsdCents !== null ? ` ≈ ${mnt(r.costUsdCents / 100)}` : ''}
                   {r.autoPay ? ` · ${mn.renewals.autoPayShort}` : ''}
                 </small>
               </span>

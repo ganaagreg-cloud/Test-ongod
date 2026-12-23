@@ -151,3 +151,10 @@ Dates are when the entries were logged; the requests came from earlier planning 
 - **Price:** **paid** (Ganaa, 2026-12-15: "they paid it all"). Amount not stated here; quoted range was watch time 400,000 ₮ + admin cost panel 600,000 ₮ (ASSUMPTION based on the brief's add-on range).
 - **Status:** **done in code on 2026-12-15**: [[ADR-0120-watch-time-and-running-costs|ADR-0120]]. Needs a server deploy (migration) and, for the Profile number, a new store build after the Play production review.
 - **Notes:** Bunny balance is automatic once `BUNNY_ACCOUNT_API_KEY` is set on the server ([[R-bunny-billing-api]]). The VPS cost and the domain date are typed in by hand on the new "Сунгалт, төлбөр" page. Watch time counts from the new app build on.
+
+### 2026-12-23: Users numbering, terms 6.3, dollar renewals, help text, website without buy buttons
+
+- **Client asked** (relayed by Ganaa, 2026-12-23): (1) a number column on the admin users list; (2) new terms 6.3 (10 working days); (3) dollar as a currency on "Сунгалт, төлбөр"; (4) the help text with the support address; (5) website: remove "Удахгүй" from Google Play; (6) website: prices visible, no "Сонгох", pay in the app.
+- **In scope:** (1), (2), (4), (5) small text and list changes: yes. (3) and (6) no, new behaviour.
+- **Price:** not quoted.
+- **Status:** **done in code on 2026-12-23**: [[ADR-0127-renewal-price-in-dollars|ADR-0127]], [[ADR-0128-website-shows-prices-app-takes-payment|ADR-0128]]. Needs a server deploy; the app's help text needs an app build.

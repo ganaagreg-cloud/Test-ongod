@@ -243,6 +243,34 @@ describe('renewals', () => {
     expect(await testDb.auditLog.count({ where: { action: 'renewal.create' } })).toBe(3);
   });
 
+  it('keeps a price in dollars, and a new price in ₮ replaces it (ADR-0127)', async () => {
+    await opsApp();
+    const admin = await makeAdmin(app);
+    const created = await call(app, 'POST', '/v1/admin/renewals', admin.accessToken, {
+      name: 'Bunny',
+      kind: 'SERVICE',
+      costUsdCents: 1250,
+      dueAt: '2027-01-01',
+    });
+    expect(created.statusCode).toBe(201);
+    const { id } = created.json().renewal;
+    expect(created.json().renewal).toMatchObject({ costUsdCents: 1250, costMnt: null });
+
+    const patch = (body: object) =>
+      call(app, 'PATCH', `/v1/admin/renewals/${id}`, admin.accessToken, body);
+    expect((await patch({ costMnt: 45_000 })).json().renewal).toMatchObject({
+      costMnt: 45_000,
+      costUsdCents: null,
+    });
+    expect((await patch({ costUsdCents: 999 })).json().renewal).toMatchObject({
+      costMnt: null,
+      costUsdCents: 999,
+    });
+    // Other edits leave the price alone.
+    expect((await patch({ note: 'x' })).json().renewal).toMatchObject({ costUsdCents: 999 });
+    expect((await patch({ costMnt: 1, costUsdCents: 1 })).statusCode).toBe(400);
+  });
+
   it('validates the body', async () => {
     await opsApp();
     const admin = await makeAdmin(app);
@@ -252,6 +280,8 @@ describe('renewals', () => {
       { name: 'x', dueAt: 'tomorrow' },
       { name: 'x', dueAt: '2027-01-01', costMnt: -5 },
       { name: 'x', dueAt: '2027-01-01', kind: 'CAR' },
+      { name: 'x', dueAt: '2027-01-01', costUsdCents: 12.5 },
+      { name: 'x', dueAt: '2027-01-01', costMnt: 1000, costUsdCents: 100 },
     ]) {
       const res = await call(app, 'POST', '/v1/admin/renewals', admin.accessToken, body);
       expect(res.statusCode, JSON.stringify(body)).toBe(400);

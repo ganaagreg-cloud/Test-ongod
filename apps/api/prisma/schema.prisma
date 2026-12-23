@@ -607,6 +607,8 @@ model Renewal {
   kind             RenewalKind @default(OTHER)
   /// Price of one renewal in ₮, null when unknown.
   costMnt          Int?
+  /// Price in US cents for a bill charged in dollars; then costMnt is null (ADR-0127).
+  costUsdCents     Int?
   /// How often it repeats, in months (12 = yearly). Null = one time.
   periodMonths     Int?
   dueAt            DateTime

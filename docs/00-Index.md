@@ -141,6 +141,8 @@ tags: [index]
 | ADR-0120 | [[ADR-0120-watch-time-and-running-costs]]                            | accepted                                                                                 |
 | ADR-0124 | [[ADR-0124-promo-code-wording-and-pay-row-on-profile]]               | accepted                                                                                 |
 | ADR-0125 | [[ADR-0125-wire-expiry-fallback]]                                    | accepted                                                                                 |
+| ADR-0127 | [[ADR-0127-renewal-price-in-dollars]]                                | accepted                                                                                 |
+| ADR-0128 | [[ADR-0128-website-shows-prices-app-takes-payment]]                  | accepted                                                                                 |
 
 ## Research
 

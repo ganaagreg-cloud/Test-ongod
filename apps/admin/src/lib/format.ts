@@ -27,6 +27,20 @@ export function formatMnt(amount: number): string {
   return `${new Intl.NumberFormat('en-US').format(amount)}₮`;
 }
 
+/** US cents as "$1,234.50". */
+export function formatUsd(cents: number): string {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
+}
+
+/** A renewal's price in its own currency; null when none was typed in (ADR-0127). */
+export function formatRenewalCost(r: {
+  costMnt: number | null;
+  costUsdCents: number | null;
+}): string | null {
+  if (r.costUsdCents !== null) return formatUsd(r.costUsdCents);
+  return r.costMnt !== null ? formatMnt(r.costMnt) : null;
+}
+
 /** "12.4 MB" */
 export function formatBytes(bytes: number): string {
   const units = ['B', 'KB', 'MB', 'GB'];

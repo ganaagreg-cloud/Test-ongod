@@ -4,7 +4,6 @@ import { getPlans } from '../api/endpoints';
 import portrait from '../assets/portrait.webp';
 import { PlanCard } from '../components/PlanCard';
 import { StoreBadges } from '../components/StoreBadges';
-import { useAuth } from '../auth/AuthContext';
 import { mn } from '../i18n/mn';
 import { formatMnt } from '../lib/format';
 import { useAsync } from '../lib/useAsync';
@@ -16,17 +15,14 @@ import { usePage } from '../lib/usePage';
 
 export default function Landing() {
   usePage({ title: mn.landing.metaTitle, description: mn.landing.metaDescription });
-  const { status } = useAuth();
   const plans = useAsync(() => getPlans());
-  // Off before launch (ADR-0072): the plans stay visible, without the buy links.
+  // Off before launch (ADR-0072): the plans stay visible, without the pay-in-the-app line.
   const paymentsOpen = plans.data?.paymentsOpen ?? true;
   const list = plans.data?.plans ?? [];
   const cheapest = list.reduce<(typeof list)[number] | undefined>(
     (min, p) => (!min || p.priceMnt < min.priceMnt ? p : min),
     undefined,
   );
-  const signedIn = status === 'authenticated';
-  const cta = signedIn ? '/plans' : '/register';
 
   return (
     <div className="portal-landing">
@@ -50,9 +46,9 @@ export default function Landing() {
           </h1>
           <p className="portal-hero__lead">{mn.landing.lead}</p>
           <div className="portal-hero__actions">
-            <Link to={cta} className="portal-linkbutton">
-              {signedIn ? mn.nav.plans : mn.landing.planCta}
-            </Link>
+            <a href="#apps" className="portal-linkbutton">
+              {mn.landing.getApp}
+            </a>
             <a href="#plans" className="portal-linkbutton portal-linkbutton--secondary">
               {mn.landing.seePlans}
             </a>
@@ -116,13 +112,7 @@ export default function Landing() {
           ) : list.length > 0 ? (
             <div className="portal-plans">
               {list.map((plan) => (
-                <PlanCard key={plan.id} plan={plan} plans={list}>
-                  {paymentsOpen ? (
-                    <Link to={cta} className="portal-linkbutton portal-linkbutton--full">
-                      {signedIn ? mn.nav.plans : mn.landing.planCta}
-                    </Link>
-                  ) : null}
-                </PlanCard>
+                <PlanCard key={plan.id} plan={plan} plans={list} />
               ))}
             </div>
           ) : (
@@ -135,10 +125,8 @@ export default function Landing() {
           )}
           {paymentsOpen ? (
             <>
-              <p className="portal-muted">{mn.landing.payNote}</p>
-              <p>
-                <Link to={signedIn ? '/gift' : '/register'}>{mn.gift.giveLink}</Link>
-              </p>
+              <p>{mn.plans.payInApp}</p>
+              <StoreBadges />
             </>
           ) : (
             <Notice tone="info">{mn.landing.paymentsClosed}</Notice>
@@ -171,7 +159,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="portal-band portal-band--last" aria-labelledby="apps-title">
+      <section id="apps" className="portal-band portal-band--last" aria-labelledby="apps-title">
         <div className="portal-wrap">
           <div className="portal-apps">
             <MountainLine className="portal-apps__motif" />
@@ -179,9 +167,6 @@ export default function Landing() {
               {mn.landing.ctaTitle}
             </h2>
             <div className="portal-apps__actions">
-              <Link to={cta} className="portal-linkbutton">
-                {signedIn ? mn.nav.plans : mn.landing.planCta}
-              </Link>
               <StoreBadges />
             </div>
           </div>

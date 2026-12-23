@@ -422,7 +422,7 @@
     var(--color-brand);
 }
 
-.portal-band--plans a:not(.portal-linkbutton) {
+.portal-band--plans a:not(.portal-linkbutton, .portal-store) {
   color: var(--color-accent-text);
 }
 
@@ -952,7 +952,8 @@
   text-decoration: none;
 }
 
-.portal-apps .portal-store {
+.portal-apps .portal-store,
+.portal-band--plans .portal-store {
   background: transparent;
 }
 
@@ -969,15 +970,6 @@ a.portal-store:hover {
 
 .portal-store b {
   font-weight: 600;
-}
-
-.portal-store__soon {
-  padding: 0 var(--space-xs);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  font: var(--text-caption-weight) var(--text-caption-size) / var(--layout-badge-height)
-    var(--text-caption-font);
 }
 
 /* ---------- Questions ---------- */

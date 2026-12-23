@@ -6,26 +6,20 @@ import { usePage } from '../lib/usePage';
 
 /**
  * The public support page: the "Support URL" the App Store and Google Play ask for. The contact
- * e-mail comes from the server setting SUPPORT_EMAIL, so it is changed in one place.
+ * e-mail comes from the server setting SUPPORT_EMAIL, with the published address as the fallback.
  */
 export default function Support() {
   usePage({ title: mn.support.metaTitle, description: mn.support.metaDescription });
   const config = useAsync((signal) => getAppConfig(signal));
-  const email = config.data?.supportEmail;
+  const email = config.data?.supportEmail ?? mn.support.email;
   return (
     <div className="portal-page portal-narrow portal-legal">
       <h1>{mn.support.title}</h1>
-      <p>{mn.support.intro}</p>
-      <section>
-        <h2>{mn.support.emailLabel}</h2>
-        {email ? (
-          <p>
-            <a href={`mailto:${email}`}>{email}</a>
-          </p>
-        ) : config.loading ? null : (
-          <p className="portal-muted">{mn.support.noEmail}</p>
-        )}
-      </section>
+      <p>
+        {mn.support.intro}
+        <a href={`mailto:${email}`}>{email}</a>
+        {mn.support.introAfter}
+      </p>
       <section>
         <h2>{mn.support.tipsTitle}</h2>
         <ul>

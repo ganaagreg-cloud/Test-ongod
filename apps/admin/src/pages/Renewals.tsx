@@ -5,11 +5,13 @@ import { useState, type FormEvent } from 'react';
 import { renewalsQuery, useRenewalActions } from '../api/queries';
 import { LoadError, PageHeader, SelectField } from '../components/bits';
 import { ConfirmDialog, errorText, Modal } from '../components/Modal';
-import { formatDate, formatMnt, todayUlaanbaatar, toUlaanbaatarIso } from '../lib/format';
+import { formatDate, formatRenewalCost, todayUlaanbaatar, toUlaanbaatarIso } from '../lib/format';
 import { mn } from '../i18n/mn';
 
 const t = mn.renewals;
 const KINDS: RenewalKind[] = ['SERVER', 'DOMAIN', 'SERVICE', 'OTHER'];
+const CURRENCIES = ['MNT', 'USD'] as const;
+type Currency = (typeof CURRENCIES)[number];
 const PERIODS = ['1', '3', '6', '12', '24', 'none'] as const;
 
 export function RenewalStateBadge({ renewal }: { renewal: RenewalDto }) {
@@ -84,7 +86,7 @@ export function RenewalsPage() {
                       {r.autoPay ? ` · ${t.autoPayShort}` : ''}
                     </small>
                   </td>
-                  <td>{r.costMnt !== null ? formatMnt(r.costMnt) : mn.common.none}</td>
+                  <td>{formatRenewalCost(r) ?? mn.common.none}</td>
                   <td>{formatDate(r.dueAt)}</td>
                   <td>
                     <RenewalStateBadge renewal={r} />
@@ -159,7 +161,14 @@ function RenewalFields({ editing, onClose }: { editing: RenewalDto | 'new'; onCl
   const existing = editing === 'new' ? undefined : editing;
   const [name, setName] = useState(existing?.name ?? '');
   const [kind, setKind] = useState<RenewalKind>(existing?.kind ?? 'SERVER');
-  const [cost, setCost] = useState(existing?.costMnt?.toString() ?? '');
+  const [currency, setCurrency] = useState<Currency>(
+    existing && existing.costUsdCents !== null ? 'USD' : 'MNT',
+  );
+  const [cost, setCost] = useState(
+    existing && existing.costUsdCents !== null
+      ? String(existing.costUsdCents / 100)
+      : (existing?.costMnt?.toString() ?? ''),
+  );
   const [period, setPeriod] = useState(
     existing ? (existing.periodMonths ? String(existing.periodMonths) : 'none') : '12',
   );
@@ -186,11 +195,13 @@ function RenewalFields({ editing, onClose }: { editing: RenewalDto | 'new'; onCl
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError(undefined);
-    const costMnt = cost.trim() === '' ? null : Number(cost.replaceAll(',', ''));
+    const typed = cost.trim() === '' ? null : Number(cost.replaceAll(',', ''));
+    const amount = typed !== null && Number.isFinite(typed) ? typed : null;
     const body = {
       name: name.trim(),
       kind,
-      costMnt: costMnt !== null && Number.isFinite(costMnt) ? Math.round(costMnt) : null,
+      costMnt: amount !== null && currency === 'MNT' ? Math.round(amount) : null,
+      costUsdCents: amount !== null && currency === 'USD' ? Math.round(amount * 100) : null,
       periodMonths: period === 'none' ? null : Number(period),
       dueAt: due,
       autoPay: period !== 'none' && autoPay,
@@ -225,9 +236,15 @@ function RenewalFields({ editing, onClose }: { editing: RenewalDto | 'new'; onCl
         onChange={(value) => setKind(value as RenewalKind)}
         options={KINDS.map((value) => ({ value, label: t.kinds[value] }))}
       />
+      <SelectField
+        label={t.currency}
+        value={currency}
+        onChange={(value) => setCurrency(value as Currency)}
+        options={CURRENCIES.map((value) => ({ value, label: t.currencies[value] }))}
+      />
       <Input
-        label={t.cost}
-        inputMode="numeric"
+        label={t.cost[currency]}
+        inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
         value={cost}
         onChange={(event) => setCost(event.target.value)}
       />
