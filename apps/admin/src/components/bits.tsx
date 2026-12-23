@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../api/client';
+import type { AdminSubscriptionDto } from '@ongod/shared';
 import type { AccessState } from '../lib/access';
+import { paymentState, type PaymentState } from '../lib/payment-state';
 import { mn } from '../i18n/mn';
 
 /** The way back from a detail page: a pill with a round arrow that slides left on hover. */
@@ -48,18 +50,25 @@ export function useNow(ms = 30_000): number {
   return now;
 }
 
-const SUBSCRIPTION_TONE: Record<keyof typeof mn.subscriptionStatus, BadgeTone> = {
-  PENDING_PAYMENT: 'neutral',
-  PAYMENT_SUBMITTED: 'warning',
-  ACTIVE: 'success',
-  EXPIRED: 'neutral',
-  REJECTED: 'danger',
-  CANCELLED: 'neutral',
+const PAYMENT_STATE_TONE: Record<PaymentState, BadgeTone> = {
+  PENDING_PAYMENT: 'info',
+  ACCESS_ACTIVE: 'success',
+  ACCESS_ENDED: 'neutral',
+  UNPAID_EXPIRED: 'warning',
   REVOKED: 'danger',
+  CANCELLED: 'neutral',
+  PAYMENT_SUBMITTED: 'warning',
+  REJECTED: 'danger',
 };
 
-export function SubscriptionBadge({ status }: { status: keyof typeof mn.subscriptionStatus }) {
-  return <Badge tone={SUBSCRIPTION_TONE[status]}>{mn.subscriptionStatus[status]}</Badge>;
+/** A payment request's badge: tells an unpaid, timed-out request from access that ended (ADR-0126). */
+export function PaymentStateBadge({
+  subscription,
+}: {
+  subscription: Pick<AdminSubscriptionDto, 'status' | 'startsAt'>;
+}) {
+  const state = paymentState(subscription);
+  return <Badge tone={PAYMENT_STATE_TONE[state]}>{mn.payments.states[state]}</Badge>;
 }
 
 export const EPISODE_TONE: Record<keyof typeof mn.episodes.status, BadgeTone> = {
