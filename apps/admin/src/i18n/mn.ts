@@ -237,7 +237,9 @@ export const mn = {
     namePlaceholder: 'Жишээ нь: zuwuutawuu.mn домэйн',
     kind: 'Төрөл',
     kinds: { SERVER: 'Сервер', DOMAIN: 'Домэйн', SERVICE: 'Үйлчилгээ', OTHER: 'Бусад' },
-    cost: 'Үнэ (₮)',
+    currency: 'Валют',
+    currencies: { MNT: 'Төгрөг (₮)', USD: 'Доллар ($)' },
+    cost: { MNT: 'Үнэ (₮)', USD: 'Үнэ ($)' },
     period: 'Давтамж',
     periods: {
       '1': 'Сар бүр',
@@ -343,6 +345,7 @@ export const mn = {
     searchLabel: 'Хайх',
     searchHint: 'Нэвтрэх нэр, имэйл, утас эсвэл нэр',
     columns: {
+      number: '№',
       name: 'Нэр',
       username: 'Нэвтрэх нэр',
       email: 'Имэйл',

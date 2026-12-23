@@ -124,6 +124,7 @@ export function createOpsService(deps: {
       name: r.name,
       kind: r.kind,
       costMnt: r.costMnt,
+      costUsdCents: r.costUsdCents,
       periodMonths: r.periodMonths,
       dueAt: due.toISOString(),
       autoPay: r.autoPay,
@@ -266,6 +267,7 @@ export function createOpsService(deps: {
             name: body.name,
             kind: body.kind,
             costMnt: body.costMnt,
+            costUsdCents: body.costUsdCents,
             periodMonths: body.periodMonths,
             dueAt: toDue(body.dueAt),
             autoPay: body.autoPay,
@@ -286,7 +288,13 @@ export function createOpsService(deps: {
         const { dueAt, ...rest } = body;
         await tx.renewal.update({
           where: { id },
-          data: { ...rest, ...(dueAt !== undefined ? { dueAt: toDue(dueAt) } : {}) },
+          data: {
+            ...rest,
+            // One price per row: a new one in either currency replaces the other (ADR-0127).
+            ...(rest.costMnt != null ? { costUsdCents: null } : {}),
+            ...(rest.costUsdCents != null ? { costMnt: null } : {}),
+            ...(dueAt !== undefined ? { dueAt: toDue(dueAt) } : {}),
+          },
         });
         await audit(tx, actor.id, 'renewal.update', 'Renewal', id, { fields: Object.keys(body) });
       });

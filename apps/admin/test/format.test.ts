@@ -5,6 +5,7 @@ import {
   formatBytes,
   formatDuration,
   formatMnt,
+  formatRenewalCost,
   suggestSlug,
   toUlaanbaatarInputValue,
   toUlaanbaatarIso,
@@ -74,6 +75,9 @@ test('category slugs are suggested from Mongolian names', () => {
 
 test('numbers read well', () => {
   assert.equal(formatMnt(100000), '100,000₮');
+  assert.equal(formatRenewalCost({ costMnt: 60000, costUsdCents: null }), '60,000₮');
+  assert.equal(formatRenewalCost({ costMnt: null, costUsdCents: 123450 }), '$1,234.50');
+  assert.equal(formatRenewalCost({ costMnt: null, costUsdCents: null }), null);
   assert.equal(formatBytes(512), '512 B');
   assert.equal(formatBytes(5 * 1024 * 1024), '5.0 MB');
   assert.equal(formatDuration(65), '1:05');

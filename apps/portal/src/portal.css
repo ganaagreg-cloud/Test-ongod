@@ -971,15 +971,6 @@ a.portal-store:hover {
   font-weight: 600;
 }
 
-.portal-store__soon {
-  padding: 0 var(--space-xs);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  font: var(--text-caption-weight) var(--text-caption-size) / var(--layout-badge-height)
-    var(--text-caption-font);
-}
-
 /* ---------- Questions ---------- */
 .portal-faq details {
   padding-block: var(--space-lg);

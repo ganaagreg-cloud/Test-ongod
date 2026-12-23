@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { z } from 'zod';
 import type { adminUserSchema } from '@ongod/shared';
 import { Input } from '@ongod/ui-web';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { usersQuery } from '../api/queries';
 import {
@@ -66,6 +66,14 @@ const columns = [
   }),
 ];
 
+/** № counts through the whole list, not per page: page 2 goes on where page 1 stopped. */
+const numberColumn = (firstNumber: number) =>
+  col.display({
+    id: 'number',
+    header: mn.users.columns.number,
+    cell: ({ row }) => firstNumber + row.index,
+  });
+
 export function UsersPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
@@ -73,6 +81,9 @@ export function UsersPage() {
   const [page, setPage] = usePage(q);
 
   const list = useQuery(usersQuery({ ...(q ? { q } : {}), page }));
+  // From the answer on screen: while the next page loads the old rows keep their numbers.
+  const firstNumber = list.data ? (list.data.page - 1) * list.data.limit + 1 : 1;
+  const numbered = useMemo(() => [numberColumn(firstNumber), ...columns], [firstNumber]);
 
   return (
     <>
@@ -89,7 +100,7 @@ export function UsersPage() {
       {list.error ? <LoadError error={list.error} onRetry={() => void list.refetch()} /> : null}
       <DataTable
         caption={mn.users.title}
-        columns={columns}
+        columns={numbered}
         data={list.data?.items ?? []}
         getRowId={(row) => row.id}
         loading={list.isPending}

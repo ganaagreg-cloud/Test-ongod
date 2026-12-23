@@ -1,8 +1,9 @@
 import { mn } from '../i18n/mn';
 
 const APP_STORE_URL = 'https://apps.apple.com/mn/app/id6833445206';
+const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=mn.zuvuutavuu.app';
 
-/** App Store link, and Google Play as "Удахгүй". TODO(owner): link it once the Android app is live. */
+/** The two store links. */
 export function StoreBadges() {
   const label = (s: { platform: string; store: string }) => (
     <span>
@@ -17,9 +18,10 @@ export function StoreBadges() {
           {label(mn.stores.ios)}
         </a>
       </li>
-      <li className="portal-store">
-        {label(mn.stores.android)}
-        <span className="portal-store__soon">{mn.stores.soon}</span>
+      <li>
+        <a className="portal-store" href={GOOGLE_PLAY_URL}>
+          {label(mn.stores.android)}
+        </a>
       </li>
     </ul>
   );

@@ -7,6 +7,7 @@ interface Document {
   metaTitle: string;
   metaDescription: string;
   title: string;
+  updated: string;
   sections: ReadonlyArray<{
     title: string;
     /** One paragraph (the privacy policy draft). */
@@ -27,7 +28,7 @@ function LegalPage({ doc, app = false }: { doc: Document; app?: boolean }) {
     <div className="portal-page portal-narrow portal-legal">
       {app ? null : <BackButton />}
       <h1>{doc.title}</h1>
-      <p className="portal-muted">{mn.legal.updated}</p>
+      <p className="portal-muted">{doc.updated}</p>
       {doc.sections
         .filter((section) => !(app && section.payment))
         .map((section) => (

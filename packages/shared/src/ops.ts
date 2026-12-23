@@ -12,6 +12,8 @@ export const renewalSchema = z.object({
   name: z.string(),
   kind: renewalKindSchema,
   costMnt: z.number().int().nullable(),
+  /** Set instead of `costMnt` when the bill is in US dollars, in cents (ADR-0127). */
+  costUsdCents: z.number().int().nullable(),
   periodMonths: z.number().int().nullable(),
   /**
    * The next date to pay. For an `autoPay` row whose stored date has passed, the server rolls it
@@ -38,24 +40,35 @@ const nullableText = (max: number) =>
     z.string().trim().max(max).nullable(),
   );
 
-export const createRenewalRequestSchema = z.object({
-  name: z.string().trim().min(1).max(120),
-  kind: renewalKindSchema.default('OTHER'),
-  costMnt: z.number().int().min(0).max(1_000_000_000).nullable().default(null),
-  periodMonths: z.number().int().min(1).max(120).nullable().default(12),
-  /** A date (YYYY-MM-DD, Ulaanbaatar) or a full ISO time. */
-  dueAt: z.union([z.iso.date(), z.iso.datetime()]),
-  autoPay: z.boolean().default(false),
-  remindDaysBefore: z.number().int().min(0).max(365).default(14),
-  note: nullableText(500).default(null),
-});
+/** A row has one price: in ₮ or in US cents, never both (ADR-0127). */
+const costMntField = z.number().int().min(0).max(1_000_000_000).nullable();
+const costUsdCentsField = z.number().int().min(0).max(100_000_000).nullable();
+const onePrice = (v: { costMnt?: number | null; costUsdCents?: number | null }) =>
+  v.costMnt == null || v.costUsdCents == null;
+const onePriceError = { message: 'costMnt or costUsdCents, not both' };
+
+export const createRenewalRequestSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    kind: renewalKindSchema.default('OTHER'),
+    costMnt: costMntField.default(null),
+    costUsdCents: costUsdCentsField.default(null),
+    periodMonths: z.number().int().min(1).max(120).nullable().default(12),
+    /** A date (YYYY-MM-DD, Ulaanbaatar) or a full ISO time. */
+    dueAt: z.union([z.iso.date(), z.iso.datetime()]),
+    autoPay: z.boolean().default(false),
+    remindDaysBefore: z.number().int().min(0).max(365).default(14),
+    note: nullableText(500).default(null),
+  })
+  .refine(onePrice, onePriceError);
 export type CreateRenewalRequest = z.input<typeof createRenewalRequestSchema>;
 
 export const updateRenewalRequestSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
     kind: renewalKindSchema,
-    costMnt: z.number().int().min(0).max(1_000_000_000).nullable(),
+    costMnt: costMntField,
+    costUsdCents: costUsdCentsField,
     periodMonths: z.number().int().min(1).max(120).nullable(),
     dueAt: z.union([z.iso.date(), z.iso.datetime()]),
     autoPay: z.boolean(),
@@ -63,7 +76,8 @@ export const updateRenewalRequestSchema = z
     note: nullableText(500),
   })
   .partial()
-  .refine((v) => Object.keys(v).length > 0, { message: 'nothing to change' });
+  .refine((v) => Object.keys(v).length > 0, { message: 'nothing to change' })
+  .refine(onePrice, onePriceError);
 export type UpdateRenewalRequest = z.input<typeof updateRenewalRequestSchema>;
 
 // ---- GET /v1/admin/ops: Bunny billing, the server, renewals and the warnings ----
