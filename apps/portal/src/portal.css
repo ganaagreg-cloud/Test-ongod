@@ -422,7 +422,7 @@
     var(--color-brand);
 }
 
-.portal-band--plans a:not(.portal-linkbutton) {
+.portal-band--plans a:not(.portal-linkbutton, .portal-store) {
   color: var(--color-accent-text);
 }
 
@@ -952,7 +952,8 @@
   text-decoration: none;
 }
 
-.portal-apps .portal-store {
+.portal-apps .portal-store,
+.portal-band--plans .portal-store {
   background: transparent;
 }
 
