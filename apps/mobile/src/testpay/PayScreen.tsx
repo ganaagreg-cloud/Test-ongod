@@ -214,7 +214,9 @@ const styles = StyleSheet.create({
     borderColor: colors.hairline,
     backgroundColor: colors.surface,
   },
-  planSelected: { borderColor: colors.accent, backgroundColor: colors.brand },
+  // Not colors.brand: by day brand and textPrimary are the same green, so the name and price
+  // vanished on the chosen plan. accentSoft is a light tint by day and a faint one at night.
+  planSelected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   planText: { flex: 1, gap: spacing.xxs },
   planName: {
     color: colors.textPrimary,
