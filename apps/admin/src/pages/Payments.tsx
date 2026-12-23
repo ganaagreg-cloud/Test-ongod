@@ -14,12 +14,13 @@ import {
   PageHeader,
   Pager,
   SelectField,
-  SubscriptionBadge,
+  PaymentStateBadge,
   useDebounced,
   usePage,
 } from '../components/bits';
 import { columnsFor, DataTable } from '../components/DataTable';
 import { isModalOpen, Modal } from '../components/Modal';
+import { paymentSource } from '../lib/payment-state';
 import { formatDateTime, formatMnt, todayUlaanbaatar } from '../lib/format';
 import { mn } from '../i18n/mn';
 
@@ -54,7 +55,7 @@ const columns = [
   col.display({
     id: 'method',
     header: mn.payments.columns.method,
-    cell: ({ row }) => mn.payments.methods[row.original.paymentProvider],
+    cell: ({ row }) => mn.payments.methods[paymentSource(row.original)],
   }),
   col.display({
     id: 'created',
@@ -64,7 +65,7 @@ const columns = [
   col.display({
     id: 'status',
     header: mn.payments.columns.status,
-    cell: ({ row }) => <SubscriptionBadge status={row.original.status} />,
+    cell: ({ row }) => <PaymentStateBadge subscription={row.original} />,
   }),
 ];
 
@@ -116,7 +117,7 @@ export function PaymentsPage() {
           label={mn.payments.statusLabel}
           value={status}
           onChange={(value) => setStatus(value as AdminStatusFilter)}
-          options={STATUS_OPTIONS.map((value) => ({ value, label: mn.subscriptionStatus[value] }))}
+          options={STATUS_OPTIONS.map((value) => ({ value, label: mn.payments.filters[value] }))}
         />
       </div>
       <p className="admin-hint">{mn.payments.listHint}</p>
@@ -163,7 +164,7 @@ function PaymentPanel({
     <aside className="admin-panel" aria-label={mn.payments.panel.title}>
       <div className="admin-panel__header">
         <h2 className="admin-panel__title">{mn.payments.panel.title}</h2>
-        <SubscriptionBadge status={s.status} />
+        <PaymentStateBadge subscription={s} />
         <Button variant="secondary" onClick={onClose}>
           {mn.common.close}
           <Icon name="chevronRight" size="small" />
@@ -177,7 +178,7 @@ function PaymentPanel({
         <Fact label={mn.payments.panel.amount}>
           <strong>{formatMnt(s.amountMnt)}</strong> · {s.plan.name}
         </Fact>
-        <Fact label={mn.payments.panel.method}>{mn.payments.methods[s.paymentProvider]}</Fact>
+        <Fact label={mn.payments.panel.method}>{mn.payments.methods[paymentSource(s)]}</Fact>
         <Fact label={mn.payments.panel.user}>
           <Link to={`/users/${s.user.id}`}>
             {fullName(s.user)} (@{s.user.username})

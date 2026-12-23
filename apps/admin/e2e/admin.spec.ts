@@ -167,7 +167,7 @@ test('users: search, grant, remove a device and revoke, each behind a confirmati
     page
       .getByRole('listitem')
       .filter({ hasText: paid.referenceCode })
-      .getByText(mn.subscriptionStatus.REVOKED),
+      .getByText(mn.payments.states.REVOKED),
   ).toBeVisible();
 });
 
