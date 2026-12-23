@@ -157,4 +157,4 @@ Dates are when the entries were logged; the requests came from earlier planning 
 - **Client asked** (relayed by Ganaa, 2026-12-23): (1) a number column on the admin users list; (2) new terms 6.3 (10 working days); (3) dollar as a currency on "Сунгалт, төлбөр"; (4) the help text with the support address; (5) website: remove "Удахгүй" from Google Play; (6) website: prices visible, no "Сонгох", pay in the app.
 - **In scope:** (1), (2), (4), (5) small text and list changes: yes. (3) and (6) no, new behaviour.
 - **Price:** not quoted.
-- **Status:** (1) to (5) **done in code on 2026-12-23**: [[ADR-0127-renewal-price-in-dollars|ADR-0127]]. (6) is a separate change. Needs a server deploy; the app's help text needs an app build.
+- **Status:** **done in code on 2026-12-23**: [[ADR-0127-renewal-price-in-dollars|ADR-0127]], [[ADR-0128-website-shows-prices-app-takes-payment|ADR-0128]]. Needs a server deploy; the app's help text needs an app build.

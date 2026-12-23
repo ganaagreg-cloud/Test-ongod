@@ -97,6 +97,9 @@ test('register -> verify -> pay -> review -> approved -> access', async ({ page,
   // ---- plan -> QPay checkout (the mock one without Wire keys) ----
   await page.getByRole('link', { name: 'Эрх авах' }).first().click();
   await expect(page.getByRole('heading', { name: 'Эрх авах' })).toBeVisible();
+  // The public price list sells nothing (ADR-0128); /buy still does.
+  await expect(page.getByRole('button', { name: 'Сонгох' })).toHaveCount(0);
+  await page.goto('/buy');
   await page.getByRole('button', { name: 'Сонгох' }).click();
   await expect(page.getByRole('heading', { name: 'Туршилтын төлбөр' })).toBeVisible();
   await expect(page.getByText('100,000₮')).toBeVisible();
@@ -134,7 +137,7 @@ test('a canceled payment says so and the same request can be paid again', async 
   await page.getByLabel('Нууц үг').fill(PASSWORD);
   await page.getByRole('button', { name: 'Нэвтрэх', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Миний бүртгэл' })).toBeVisible();
-  await page.goto('/plans');
+  await page.goto('/buy');
   await page.getByRole('button', { name: 'Сонгох' }).click();
   await expect(page.getByRole('heading', { name: 'Туршилтын төлбөр' })).toBeVisible();
 
