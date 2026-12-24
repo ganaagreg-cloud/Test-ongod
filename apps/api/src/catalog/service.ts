@@ -15,6 +15,7 @@ import type {
 import type { Db, Prisma } from '../db';
 import { AppError } from '../errors';
 import type { Session, User } from '../generated/prisma/client';
+import { loadScript } from '../lib/episodeScript';
 import { ubDate } from '../lib/dates';
 import { escapeLike } from '../lib/like';
 import { decodeCursor, pageAfter, type Direction, type Entry } from './cursor';
@@ -234,6 +235,35 @@ export function createCatalogService(deps: CatalogDeps) {
     };
   };
 
+  /**
+   * SPEC G: hearing or reading an episode needs a registered device and either active access or a
+   * published free item (ADR-0043). Without access, anything that is not a published free item is
+   * 403 NO_ACCESS, checked first, so unpublished items do not leak.
+   */
+  async function requireMemberAccess(
+    { user, session }: { user: User; session: Session },
+    episodeId: string,
+    now: Date,
+  ) {
+    const accessUntil =
+      user.accessUntil != null && user.accessUntil.getTime() > now.getTime()
+        ? user.accessUntil
+        : null;
+    if (!accessUntil) {
+      const free = await db.episode.findFirst({
+        where: { AND: [publishedWhere(now), { id: episodeId, isFree: true }] },
+        select: { id: true },
+      });
+      if (!free) throw new AppError(403, 'NO_ACCESS');
+    }
+    const device = await db.device.findUnique({
+      where: { userId_deviceId: { userId: user.id, deviceId: session.deviceId } },
+      select: { id: true },
+    });
+    if (!device) throw new AppError(403, 'DEVICE_NOT_REGISTERED');
+    return { accessUntil, device };
+  }
+
   return {
     categories: () => categories(clock()),
 
@@ -275,7 +305,7 @@ export function createCatalogService(deps: CatalogDeps) {
       const now = clock();
       const ep = await db.episode.findFirst({
         where: { AND: [publishedWhere(now), { id }] },
-        include: itemInclude,
+        include: { ...itemInclude, _count: { select: { scriptParts: true } } },
       });
       if (!ep) throw new AppError(404, 'NOT_FOUND');
 
@@ -309,7 +339,23 @@ export function createCatalogService(deps: CatalogDeps) {
         });
         if (following) nextInSeries = (await itemsFor(userId, [following.id], now))[0] ?? null;
       }
-      return { ...item!, description: ep.description, next, nextInSeries };
+      return {
+        ...item!,
+        description: ep.description,
+        hasScript: ep._count.scriptParts > 0,
+        next,
+        nextInSeries,
+      };
+    },
+
+    /** ADR-0131: the full text is paid content, so it needs what playing the episode needs. */
+    async episodeScript(auth: { user: User; session: Session }, id: string): Promise<string> {
+      const now = clock();
+      await requireMemberAccess(auth, id, now);
+      await requirePublished(id, now);
+      const script = await loadScript(db, id);
+      if (!script) throw new AppError(404, 'NOT_FOUND');
+      return script;
     },
 
     async home(userId: string): Promise<HomeResponse> {
@@ -490,24 +536,7 @@ export function createCatalogService(deps: CatalogDeps) {
      */
     async play(auth: { user: User; session: Session }, episodeId: string): Promise<PlayResponse> {
       const now = clock();
-      const { user, session } = auth;
-
-      const accessUntil =
-        user.accessUntil != null && user.accessUntil.getTime() > now.getTime()
-          ? user.accessUntil
-          : null;
-      if (!accessUntil) {
-        const free = await db.episode.findFirst({
-          where: { AND: [publishedWhere(now), { id: episodeId, isFree: true }] },
-          select: { id: true },
-        });
-        if (!free) throw new AppError(403, 'NO_ACCESS');
-      }
-      const device = await db.device.findUnique({
-        where: { userId_deviceId: { userId: user.id, deviceId: session.deviceId } },
-        select: { id: true },
-      });
-      if (!device) throw new AppError(403, 'DEVICE_NOT_REGISTERED');
+      const { accessUntil, device } = await requireMemberAccess(auth, episodeId, now);
       if (!media.enabled) throw new AppError(503, 'SERVICE_UNAVAILABLE');
 
       const ep = await db.episode.findFirst({

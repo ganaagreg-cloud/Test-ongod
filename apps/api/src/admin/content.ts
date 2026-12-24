@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type {
   AdminCategoryDto,
+  AdminEpisodeDetail,
   AdminEpisodeDto,
   CreateEpisodeRequest,
   ListAdminEpisodesQuery,
@@ -13,6 +14,7 @@ import type { Db, Prisma } from '../db';
 import { AppError } from '../errors';
 import type { User } from '../generated/prisma/client';
 import { isUniqueViolation, lockUser } from '../auth/service';
+import { loadScript, saveScript } from '../lib/episodeScript';
 import { escapeLike } from '../lib/like';
 import {
   enqueueCategoryCoverUpload,
@@ -377,8 +379,9 @@ export function createContentService(deps: {
       };
     },
 
-    async getEpisode(id: string) {
-      return toEpisodeDto(await loadEpisode(id));
+    async getEpisode(id: string): Promise<AdminEpisodeDetail> {
+      const [row, script] = await Promise.all([loadEpisode(id), loadScript(db, id)]);
+      return { ...toEpisodeDto(row), script };
     },
 
     async createEpisode(actor: User, input: CreateEpisodeRequest) {
@@ -406,6 +409,7 @@ export function createContentService(deps: {
             },
           });
           await setTags(tx, episode.id, input.tagIds ?? []);
+          if (input.script) await saveScript(tx, episode.id, input.script);
           await audit(tx, actor.id, 'episode.create', 'Episode', episode.id, {
             title: input.title,
             categoryId: input.categoryId,
@@ -450,7 +454,13 @@ export function createContentService(deps: {
             await setTags(tx, id, input.tagIds);
           }
           if (Object.keys(data).length > 0) await tx.episode.update({ where: { id }, data });
-          await audit(tx, actor.id, 'episode.update', 'Episode', id, input);
+          // The log says that the text changed and how long it is now, not the text itself.
+          const { script, ...logged } = input;
+          if (script !== undefined) await saveScript(tx, id, script);
+          await audit(tx, actor.id, 'episode.update', 'Episode', id, {
+            ...logged,
+            ...(script !== undefined ? { scriptChars: script.length } : {}),
+          });
         });
         return await this.getEpisode(id);
       });
@@ -547,7 +557,7 @@ export function createContentService(deps: {
 
     /**
      * A new DRAFT with the text, category, series (without a part), tags and notify settings of
-     * `id`. No cover and no media: those are per recording.
+     * `id`. No cover, no media and no Зохиол: those are per recording.
      */
     async duplicate(actor: User, id: string) {
       const copyId = await db.$transaction(async (tx) => {

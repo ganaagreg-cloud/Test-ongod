@@ -22,9 +22,14 @@ export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso)).replaceAll('-', '.');
 }
 
+/** 12,345 */
+export function formatCount(n: number): string {
+  return new Intl.NumberFormat('en-US').format(n);
+}
+
 /** "100,000₮" */
 export function formatMnt(amount: number): string {
-  return `${new Intl.NumberFormat('en-US').format(amount)}₮`;
+  return `${formatCount(amount)}₮`;
 }
 
 /** US cents as "$1,234.50". */

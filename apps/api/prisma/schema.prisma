@@ -418,12 +418,25 @@ model Episode {
   comments         Comment[]
   tags             EpisodeTag[]
   playlistItems    PlaylistItem[]
+  scriptParts      EpisodeScriptPart[]
 
   @@unique([seriesId, seriesPart])
   @@index([status, publishedAt])
   @@index([status, scheduledFor])
   @@index([categoryId])
   @@index([seriesId])
+}
+
+/// The full text of an episode ("Зохиол", ADR-0131), cut into parts that fit a portable TEXT column.
+/// Its own table, so the episode lists never load it.
+model EpisodeScriptPart {
+  episodeId String
+  position  Int
+  body      String @db.Text
+
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+
+  @@id([episodeId, position])
 }
 
 model Series {

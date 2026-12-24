@@ -232,7 +232,10 @@ export const adminEpisodeSchema = z.object({
   purgeAt: z.iso.datetime().nullable(),
 });
 export type AdminEpisodeDto = z.infer<typeof adminEpisodeSchema>;
-export const adminEpisodeResponseSchema = z.object({ episode: adminEpisodeSchema });
+/** One episode on its own page: also its full text ("Зохиол"), which the lists leave out. */
+export const adminEpisodeDetailSchema = adminEpisodeSchema.extend({ script: z.string() });
+export type AdminEpisodeDetail = z.infer<typeof adminEpisodeDetailSchema>;
+export const adminEpisodeResponseSchema = z.object({ episode: adminEpisodeDetailSchema });
 
 export const MAX_CALENDAR_SPAN_DAYS = 62;
 const queryDatetime = z.preprocess(emptyToUndefined, z.iso.datetime({ offset: true }).optional());
@@ -277,6 +280,9 @@ export const adminEpisodesPageSchema = z.object({
   limit: z.number().int(),
 });
 
+/** Longest "Зохиол" (ADR-0131): a 60-minute episode is about 9,000-10,000 words, 60,000-75,000 characters. */
+export const EPISODE_SCRIPT_MAX = 100_000;
+
 export const createEpisodeRequestSchema = z.object({
   title: z.string().trim().min(1).max(200),
   description: z.string().trim().max(5000).default(''),
@@ -287,10 +293,14 @@ export const createEpisodeRequestSchema = z.object({
   notifyOnPublish: z.boolean().optional(),
   isFree: z.boolean().optional(),
   pushText: z.string().trim().max(180).nullable().optional(),
+  /** The full text of the episode; '' removes it. Kept as typed (not trimmed). */
+  script: z.string().max(EPISODE_SCRIPT_MAX).optional(),
 });
 export type CreateEpisodeRequest = z.infer<typeof createEpisodeRequestSchema>;
 export const updateEpisodeRequestSchema = createEpisodeRequestSchema
   .partial()
+  // Without this the '' default of a new episode would blank the text on every partial edit.
+  .extend({ description: z.string().trim().max(5000).optional() })
   .refine((v) => Object.keys(v).length > 0);
 export type UpdateEpisodeRequest = z.infer<typeof updateEpisodeRequestSchema>;
 

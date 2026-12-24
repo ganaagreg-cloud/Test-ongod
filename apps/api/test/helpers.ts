@@ -68,6 +68,7 @@ export async function resetDb(db = testDb) {
     db.renewal.deleteMany(),
     db.mediaAsset.deleteMany(),
     db.episodeTag.deleteMany(),
+    db.episodeScriptPart.deleteMany(),
     db.playlistItem.deleteMany(),
     db.tag.deleteMany(),
     db.playlist.deleteMany(),

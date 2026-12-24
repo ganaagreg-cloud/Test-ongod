@@ -152,6 +152,14 @@ Dates are when the entries were logged; the requests came from earlier planning 
 - **Status:** **done in code on 2026-12-15**: [[ADR-0120-watch-time-and-running-costs|ADR-0120]]. Needs a server deploy (migration) and, for the Profile number, a new store build after the Play production review.
 - **Notes:** Bunny balance is automatic once `BUNNY_ACCOUNT_API_KEY` is set on the server ([[R-bunny-billing-api]]). The VPS cost and the domain date are typed in by hand on the new "Сунгалт, төлбөр" page. Watch time counts from the new app build on.
 
+### 2026-12-24: Зохиол, the full text of an episode under the player
+
+- **Client asked** (relayed by Ganaa, 2026-12-24): the whole text of the audio under the video, to read along; can be shown and hidden; named "Зохиол". Episodes are 60 minutes at most.
+- **In scope:** no, new (transcripts were left out of the content design).
+- **Price:** not quoted.
+- **Status:** **done in code on 2026-12-24**: [[ADR-0131-episode-full-text|ADR-0131]]. Needs a server deploy (migration) and an app build.
+- **Notes:** the client types or pastes the text herself; only members who may play the episode can read it.
+
 ### 2026-12-23: Users numbering, terms 6.3, dollar renewals, help text, website without buy buttons
 
 - **Client asked** (relayed by Ganaa, 2026-12-23): (1) a number column on the admin users list; (2) new terms 6.3 (10 working days); (3) dollar as a currency on "Сунгалт, төлбөр"; (4) the help text with the support address; (5) website: remove "Удахгүй" from Google Play; (6) website: prices visible, no "Сонгох", pay in the app.

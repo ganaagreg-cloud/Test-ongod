@@ -2,10 +2,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ALLOWED_AUDIO_EXTENSIONS,
   ALLOWED_VIDEO_EXTENSIONS,
+  EPISODE_SCRIPT_MAX,
   MAX_COVER_BYTES,
   maxBytesOf,
   mediaKindOfFile,
   TRASH_KEEP_HOURS,
+  type AdminEpisodeDetail,
   type AdminEpisodeDto,
   type CreateEpisodeRequest,
 } from '@ongod/shared';
@@ -30,6 +32,7 @@ import { SchedulePicker } from '../components/SchedulePicker';
 import { TagPicker } from '../components/TagPicker';
 import {
   formatBytes,
+  formatCount,
   formatDateTime,
   toUlaanbaatarInputValue,
   toUlaanbaatarIso,
@@ -98,6 +101,8 @@ export function EpisodeEditPage() {
 interface Values {
   title: string;
   description: string;
+  /** "Зохиол", the full text (ADR-0131). */
+  script: string;
   categoryId: string;
   seriesId: string;
   part: string;
@@ -108,9 +113,10 @@ interface Values {
   pushText: string;
 }
 
-const valuesOf = (e?: AdminEpisodeDto): Values => ({
+const valuesOf = (e?: AdminEpisodeDetail): Values => ({
   title: e?.title ?? '',
   description: e?.description ?? '',
+  script: e?.script ?? '',
   categoryId: e?.category.id ?? '',
   seriesId: e?.series?.id ?? '',
   part: e?.seriesPart != null ? String(e.seriesPart) : '',
@@ -120,17 +126,27 @@ const valuesOf = (e?: AdminEpisodeDto): Values => ({
   pushText: e?.pushText ?? '',
 });
 
-const validOf = (v: Values) => v.title.trim() !== '' && v.categoryId !== '';
+const scriptTooLong = (v: Values) => v.script.length > EPISODE_SCRIPT_MAX;
+
+const validOf = (v: Values) => v.title.trim() !== '' && v.categoryId !== '' && !scriptTooLong(v);
+
+/** Why the form cannot be saved. */
+const invalidText = (v: Values) =>
+  scriptTooLong(v)
+    ? t.form.scriptTooLong(formatCount(v.script.length - EPISODE_SCRIPT_MAX))
+    : w.needDetails;
 
 const sameValues = (a: Values, b: Values) => JSON.stringify(a) === JSON.stringify(b);
 
-function requestOf(values: Values, initial?: AdminEpisodeDto): CreateEpisodeRequest {
+function requestOf(values: Values, initial?: AdminEpisodeDetail): CreateEpisodeRequest {
   const partChanged =
     values.seriesId !== (initial?.series?.id ?? '') ||
     values.part !== String(initial?.seriesPart ?? '');
   return {
     title: values.title.trim(),
     description: values.description.trim(),
+    // Up to 200 KB: sent only when it changed.
+    ...(values.script !== (initial?.script ?? '') ? { script: values.script } : {}),
     categoryId: values.categoryId,
     seriesId: values.seriesId || null,
     // Empty part: the server takes the next free number. Unchanged part: leave it alone.
@@ -153,9 +169,9 @@ function Workspace({
   refetch,
   onCreated,
 }: {
-  episode: AdminEpisodeDto | undefined;
+  episode: AdminEpisodeDetail | undefined;
   refetch: () => void;
-  onCreated: (response: { episode: AdminEpisodeDto }) => void;
+  onCreated: (response: { episode: AdminEpisodeDetail }) => void;
 }) {
   const toast = useToast();
   const navigate = useNavigate();
@@ -248,7 +264,7 @@ function Workspace({
     event.preventDefault();
     if (create.isPending || update.isPending) return;
     if (!valid) {
-      setError(w.needDetails);
+      setError(invalidText(values));
       return;
     }
     if (!episode) {
@@ -263,7 +279,7 @@ function Workspace({
     if (!episode) return false;
     if (!dirty) return true;
     if (!valid) {
-      setError(w.needDetails);
+      setError(invalidText(values));
       return false;
     }
     setError(undefined);
@@ -334,6 +350,7 @@ function Workspace({
     ? dirty
     : values.title.trim() !== '' ||
       values.description.trim() !== '' ||
+      values.script.trim() !== '' ||
       stagedMedia !== undefined ||
       stagedCover !== undefined;
 
@@ -533,6 +550,20 @@ function Fields({
         rows={5}
         onChange={(event) => set({ description: event.target.value })}
       />
+      {/* No maxLength: the browser would cut a long paste without a word. */}
+      <div>
+        <Textarea
+          label={t.form.script}
+          value={values.script}
+          rows={14}
+          hint={t.form.scriptHint}
+          error={scriptTooLong(values) ? invalidText(values) : undefined}
+          onChange={(event) => set({ script: event.target.value })}
+        />
+        <p className={scriptTooLong(values) ? 'admin-hint admin-hint--error' : 'admin-hint'}>
+          {t.form.scriptCount(formatCount(values.script.length), formatCount(EPISODE_SCRIPT_MAX))}
+        </p>
+      </div>
       <div className="admin-series-row">
         {categories.data && list.length === 0 ? (
           <Notice tone="warning">

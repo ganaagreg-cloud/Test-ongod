@@ -244,6 +244,8 @@ export const typeScale = {
   cardTitle: { font: 'display', weight: 600, fontSize: 19, lineHeight: 24 },
   h1: { font: 'ui', weight: 600, fontSize: 24, lineHeight: 30 },
   h2: { font: 'ui', weight: 600, fontSize: 20, lineHeight: 26 },
+  /** Long text read on a phone (the player's "Зохиол", ADR-0131). */
+  reading: { font: 'ui', weight: 400, fontSize: 18, lineHeight: 30 },
   body: { font: 'ui', weight: 400, fontSize: 16, lineHeight: 24 },
   small: { font: 'ui', weight: 400, fontSize: 14, lineHeight: 20 },
   caption: { font: 'ui', weight: 500, fontSize: 12, lineHeight: 16 },

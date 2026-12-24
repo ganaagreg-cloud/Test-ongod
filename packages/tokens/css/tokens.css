@@ -56,6 +56,10 @@
   --text-h2-weight: 600;
   --text-h2-size: 20px;
   --text-h2-line: 26px;
+  --text-reading-font: var(--font-ui);
+  --text-reading-weight: 400;
+  --text-reading-size: 18px;
+  --text-reading-line: 30px;
   --text-body-font: var(--font-ui);
   --text-body-weight: 400;
   --text-body-size: 16px;
@@ -273,6 +277,13 @@
   font-weight: var(--text-h2-weight);
   font-size: var(--text-h2-size);
   line-height: var(--text-h2-line);
+}
+
+.text-reading {
+  font-family: var(--text-reading-font);
+  font-weight: var(--text-reading-weight);
+  font-size: var(--text-reading-size);
+  line-height: var(--text-reading-line);
 }
 
 .text-body {
