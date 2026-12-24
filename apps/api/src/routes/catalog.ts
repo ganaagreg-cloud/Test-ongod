@@ -4,6 +4,7 @@ import {
   episodeDetailResponseSchema,
   episodeIdParamsSchema,
   episodeParamsSchema,
+  episodeScriptResponseSchema,
   episodesPageSchema,
   homeResponseSchema,
   listEpisodesQuerySchema,
@@ -44,6 +45,15 @@ export async function catalogRoutes(
     const { id } = episodeParamsSchema.parse(req.params);
     return episodeDetailResponseSchema.parse({
       episode: await catalog.episodeDetail(authOf(req).user.id, id),
+    });
+  });
+
+  app.get('/episodes/:id/script', async (req, reply) => {
+    const { id } = episodeParamsSchema.parse(req.params);
+    // Paid content: not kept by a proxy or the client's HTTP cache.
+    reply.header('cache-control', 'no-store');
+    return episodeScriptResponseSchema.parse({
+      script: await catalog.episodeScript(authOf(req), id),
     });
   });
 

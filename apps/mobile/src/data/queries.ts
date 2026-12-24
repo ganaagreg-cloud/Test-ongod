@@ -39,6 +39,7 @@ export const keys = {
   libraryAll: ['library'] as const,
   episode: (id: string) => ['episode', id] as const,
   episodeAll: ['episode'] as const,
+  script: (id: string) => ['script', id] as const,
   saved: ['saved'] as const,
   stats: ['me', 'stats'] as const,
   notifications: ['me', 'notifications'] as const,
@@ -81,6 +82,15 @@ export const useEpisode = (id: string) =>
   useQuery({
     queryKey: keys.episode(id),
     queryFn: () => api.episode(id).then((r) => r.episode),
+  });
+
+/** "Зохиол" (ADR-0131), up to 200 KB: asked for only once the member opens it. */
+export const useEpisodeScript = (id: string, enabled: boolean) =>
+  useQuery({
+    queryKey: keys.script(id),
+    queryFn: () => api.episodeScript(id).then((r) => r.script),
+    staleTime: 10 * 60_000,
+    enabled,
   });
 
 export const useSavedList = () =>

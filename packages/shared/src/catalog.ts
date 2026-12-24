@@ -69,6 +69,8 @@ export type EpisodeItem = z.infer<typeof episodeItemSchema>;
 
 export const episodeDetailSchema = episodeItemSchema.extend({
   description: z.string(),
+  /** There is a "Зохиол" to read (GET /v1/episodes/:id/script). An older server does not say. */
+  hasScript: z.boolean().default(false),
   /** Up to 5 episodes of the same category published after this one ("Дараагийн"). */
   next: z.array(episodeItemSchema),
   /** The next published part of the same series; null at the end or outside a series. */
@@ -76,6 +78,11 @@ export const episodeDetailSchema = episodeItemSchema.extend({
 });
 export type EpisodeDetail = z.infer<typeof episodeDetailSchema>;
 export const episodeDetailResponseSchema = z.object({ episode: episodeDetailSchema });
+
+// ---- GET /v1/episodes/:id/script ----
+
+/** The full text of an episode ("Зохиол", ADR-0131); needs the same access as playing it. */
+export const episodeScriptResponseSchema = z.object({ script: z.string() });
 
 // ---- GET /v1/episodes, GET /v1/saved ----
 

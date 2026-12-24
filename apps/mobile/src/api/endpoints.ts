@@ -8,6 +8,7 @@ import {
   completeProfileResponseSchema,
   devicesResponseSchema,
   episodeDetailResponseSchema,
+  episodeScriptResponseSchema,
   episodesPageSchema,
   homeResponseSchema,
   loginResponseSchema,
@@ -138,6 +139,12 @@ export function createEndpoints(client: ApiClient) {
     episode: (episodeId: string) =>
       request(`/episodes/${encodeURIComponent(episodeId)}`, {
         schema: episodeDetailResponseSchema,
+      }),
+
+    /** "Зохиол": the full text of an episode; needs the access that playing needs (ADR-0131). */
+    episodeScript: (episodeId: string) =>
+      request(`/episodes/${encodeURIComponent(episodeId)}/script`, {
+        schema: episodeScriptResponseSchema,
       }),
 
     /** Хадгалсан: one page of saved episodes, newest saved first. */

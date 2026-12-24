@@ -83,6 +83,7 @@ import {
   dashboardResponseSchema,
   devicesResponseSchema,
   episodeDetailResponseSchema,
+  episodeScriptResponseSchema,
   episodesPageSchema,
   exportPaymentsQuerySchema,
   forgotPasswordRequestSchema,
@@ -350,6 +351,11 @@ export const ROUTE_DOCS: Record<string, RouteDoc> = {
   }),
   'GET /v1/episodes/:id': user('catalog', 'One episode with the next one', {
     responses: { 200: episodeDetailResponseSchema },
+  }),
+  'GET /v1/episodes/:id/script': user('catalog', 'The full text of an episode ("Зохиол")', {
+    description:
+      'ADR-0131. Needs the same access as playing: 403 NO_ACCESS for a paid episode without it. 404 when the episode has no text (`hasScript` on the episode says so).',
+    responses: { 200: episodeScriptResponseSchema },
   }),
   'GET /v1/series/:id': user('catalog', 'A series: its published parts in part order', {
     responses: { 200: seriesResponseSchema },

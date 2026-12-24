@@ -29,6 +29,7 @@ import { NextList } from '../../../src/screens/player/NextList';
 import { MiniBar } from '../../../src/screens/player/MiniBar';
 import { PlayerControls } from '../../../src/screens/player/PlayerControls';
 import { PlayerPicture } from '../../../src/screens/player/PlayerPicture';
+import { ScriptSection } from '../../../src/screens/player/ScriptSection';
 import { SleepSheet } from '../../../src/screens/player/SleepSheet';
 import {
   AuroraBackground,
@@ -75,6 +76,8 @@ export default function PlayerScreen() {
   const controlsGone = useRef(Infinity);
   const [compact, setCompact] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  /** Where the part under the controls starts, to scroll back to "Зохиол" when it is closed. */
+  const belowControls = useRef(0);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const past = e.nativeEvent.contentOffset.y >= controlsGone.current;
     setCompact((was) => (was === past ? was : past));
@@ -305,8 +308,28 @@ export default function PlayerScreen() {
               ) : null}
             </View>
 
-            <View style={styles.description}>
+            <View
+              style={styles.description}
+              onLayout={(e) => {
+                belowControls.current = e.nativeEvent.layout.y;
+              }}
+            >
               {item.description.trim() ? <DescriptionText text={item.description} /> : null}
+              {item.hasScript ? (
+                <ScriptSection
+                  key={item.id}
+                  episodeId={item.id}
+                  locked={lockedOf(item)}
+                  onLocked={() => setNoAccess(true)}
+                  onClosedAtEnd={(y) =>
+                    // Below the slim bar that is pinned over the page.
+                    scrollRef.current?.scrollTo({
+                      y: belowControls.current + y - layout.touchTarget - spacing.xl,
+                      animated: false,
+                    })
+                  }
+                />
+              ) : null}
               <CommentsSection episodeId={item.id} supportEmail={supportEmail} />
               {upNext ? (
                 <NextList
