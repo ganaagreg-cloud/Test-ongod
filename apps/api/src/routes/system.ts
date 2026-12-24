@@ -45,11 +45,12 @@ export async function appConfigRoutes(
   },
 ) {
   app.get('/app-config', async (_req, reply): Promise<AppConfigResponse> => {
-    const [rows, images] = await Promise.all([
+    const [rows, images, contactEmail] = await Promise.all([
       opts.db.appConfig.findMany({
         where: { key: { in: [appConfigKeys.minVersionIos, appConfigKeys.minVersionAndroid] } },
       }),
       opts.site.images(),
+      opts.site.contactEmail(),
     ]);
     const value = (key: string) => rows.find((r) => r.key === key)?.value ?? '0.0.0';
 
@@ -61,16 +62,16 @@ export async function appConfigRoutes(
         android: value(appConfigKeys.minVersionAndroid),
       },
       socialLogin: opts.socialLogin,
-      supportEmail: opts.supportEmail,
+      supportEmail: contactEmail ?? opts.supportEmail,
       inAppPayment: opts.inAppPayment,
       frontImageUrl: images.front,
       homeImageUrl: images.home,
     });
   });
 
-  // The admin's terms and help texts (ADR-0129); null = the built-in ones.
+  // What the admin set in "Апп тохиргоо" (ADR-0129, ADR-0130); a null text = the built-in one.
   app.get('/site-content', async (_req, reply) => {
     reply.header('cache-control', 'public, max-age=60');
-    return siteContentResponseSchema.parse(await opts.site.texts());
+    return siteContentResponseSchema.parse(await opts.site.published());
   });
 }

@@ -42,6 +42,7 @@ export const keys = {
   saved: ['saved'] as const,
   stats: ['me', 'stats'] as const,
   notifications: ['me', 'notifications'] as const,
+  siteContent: ['site-content'] as const,
   devices: ['me', 'devices'] as const,
   comments: (episodeId: string) => ['comments', episodeId] as const,
   commentsAll: ['comments'] as const,

@@ -186,6 +186,7 @@ export const mn = {
 
   home: {
     title: 'Нүүр',
+    closeAnnouncement: 'Мэдэгдлийг хаах',
     greetingMorning: 'Өглөөний мэнд,',
     greetingDay: 'Өдрийн мэнд,',
     greetingEvening: 'Оройн мэнд,',
@@ -317,6 +318,9 @@ export const mn = {
     /** Used while the server has no SUPPORT_EMAIL. */
     email: 'zuwuutawuu@gmail.com',
     writeEmail: 'Имэйл бичих',
+    phone: 'Утас',
+    facebook: 'Facebook',
+    instagram: 'Instagram',
   },
 
   profile: {

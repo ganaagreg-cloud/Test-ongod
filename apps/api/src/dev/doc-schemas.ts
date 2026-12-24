@@ -3,6 +3,8 @@
 // here changes how the API behaves; a test fails when a route has no entry.
 import {
   adminSiteContentResponseSchema,
+  saveAnnouncementRequestSchema,
+  saveContactsRequestSchema,
   saveSiteTextRequestSchema,
   siteContentResponseSchema,
   opsResponseSchema,
@@ -182,7 +184,7 @@ export const ROUTE_DOCS: Record<string, RouteDoc> = {
   },
   'GET /v1/site-content': {
     tag: 'system',
-    summary: 'Terms and help texts saved by the admin; null = the built-in text (ADR-0129)',
+    summary: 'Texts, announcement and contacts saved by the admin; a null text = the built-in one',
     auth: 'none',
     responses: { 200: siteContentResponseSchema },
   },
@@ -687,6 +689,18 @@ export const ROUTE_DOCS: Record<string, RouteDoc> = {
     responses: { 200: adminSiteContentResponseSchema },
   }),
   'DELETE /v1/admin/site-content/texts/:kind': admin('Back to the built-in text', {
+    responses: { 200: adminSiteContentResponseSchema },
+  }),
+  'PUT /v1/admin/site-content/announcement': admin('Save the announcement on Нүүр (ADR-0130)', {
+    description: 'With `push: true` a job also sends it once to everyone signed in to the app.',
+    body: saveAnnouncementRequestSchema,
+    responses: { 200: adminSiteContentResponseSchema },
+  }),
+  'DELETE /v1/admin/site-content/announcement': admin('Remove the announcement', {
+    responses: { 200: adminSiteContentResponseSchema },
+  }),
+  'PUT /v1/admin/site-content/contacts': admin('Save the contact details (ADR-0130)', {
+    body: saveContactsRequestSchema,
     responses: { 200: adminSiteContentResponseSchema },
   }),
   'POST /v1/admin/series/:id/cover': admin(

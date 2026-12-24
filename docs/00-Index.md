@@ -144,6 +144,7 @@ tags: [index]
 | ADR-0127 | [[ADR-0127-renewal-price-in-dollars]]                                | accepted                                                                                 |
 | ADR-0128 | [[ADR-0128-website-shows-prices-app-takes-payment]]                  | accepted                                                                                 |
 | ADR-0129 | [[ADR-0129-admin-app-settings]]                                      | accepted                                                                                 |
+| ADR-0130 | [[ADR-0130-admin-announcement-and-contacts]]                         | accepted                                                                                 |
 
 ## Research
 

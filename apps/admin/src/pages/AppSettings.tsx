@@ -11,26 +11,31 @@ import { LeaveGuard } from '../components/LeaveGuard';
 import { ConfirmDialog, errorText } from '../components/Modal';
 import { mn } from '../i18n/mn';
 import { formatDateTime } from '../lib/format';
+import { AnnouncementEditor } from './app-settings/AnnouncementEditor';
+import { ContactsEditor } from './app-settings/ContactsEditor';
 
 const t = mn.appSettings;
-const TABS = ['images', 'terms', 'help'] as const;
+const TABS = ['images', 'announcement', 'terms', 'help', 'contacts'] as const;
 type Tab = (typeof TABS)[number];
+type FormTab = Exclude<Tab, 'images'>;
 const DEFAULTS: Record<SiteTextKind, SiteSection[]> = { terms: defaultTerms, help: defaultHelp };
 
-/** ADR-0129: the pictures and texts of the app, changed without a release. */
+/** ADR-0129, ADR-0130: the pictures and texts of the app, changed without a release. */
 export function AppSettingsPage() {
   const content = useQuery(siteContentQuery());
   const [tab, setTab] = useState<Tab>('images');
-  const [unsaved, setUnsaved] = useState({ terms: false, help: false });
+  const [unsaved, setUnsaved] = useState<Partial<Record<FormTab, boolean>>>({});
   const onUnsaved = useCallback(
-    (kind: SiteTextKind, value: boolean) => setUnsaved((all) => ({ ...all, [kind]: value })),
+    (tab: FormTab, value: boolean) => setUnsaved((all) => ({ ...all, [tab]: value })),
     [],
   );
+  const onAnnouncement = useCallback((v: boolean) => onUnsaved('announcement', v), [onUnsaved]);
+  const onContacts = useCallback((v: boolean) => onUnsaved('contacts', v), [onUnsaved]);
   const data = content.data;
 
   return (
     <>
-      <LeaveGuard uploading={false} unsaved={unsaved.terms || unsaved.help} />
+      <LeaveGuard uploading={false} unsaved={Object.values(unsaved).includes(true)} />
       <PageHeader title={t.title} />
       <div role="tablist" aria-label={t.tabsLabel} className="admin-tabs">
         {TABS.map((value) => (
@@ -77,6 +82,10 @@ export function AppSettingsPage() {
                     ))}
                   </div>
                 </>
+              ) : value === 'announcement' ? (
+                <AnnouncementEditor saved={data.announcement} onUnsaved={onAnnouncement} />
+              ) : value === 'contacts' ? (
+                <ContactsEditor saved={data.contacts} onUnsaved={onContacts} />
               ) : (
                 <TextEditor kind={value} saved={data[value]} onUnsaved={onUnsaved} />
               )}

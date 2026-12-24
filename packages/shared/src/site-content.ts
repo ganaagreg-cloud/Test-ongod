@@ -38,16 +38,100 @@ export const siteTextSchema = z.object({
 });
 export type SiteText = z.infer<typeof siteTextSchema>;
 
-/** GET /v1/site-content. Public: read by the app's Тусламж and the website. */
+/** The card on the app's Нүүр (ADR-0130). A new `id` shows it again to those who closed it. */
+export const announcementSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  text: z.string(),
+  /** Null = until the admin removes it. */
+  endsAt: z.iso.datetime().nullable(),
+  updatedAt: z.iso.datetime(),
+});
+export type Announcement = z.infer<typeof announcementSchema>;
+
+/** PUT /v1/admin/site-content/announcement */
+export const saveAnnouncementRequestSchema = z.object({
+  title: z.string().trim().min(1).max(80),
+  text: z.string().trim().min(1).max(500),
+  endsAt: z.iso
+    .datetime({ offset: true })
+    .transform((value) => new Date(value).toISOString())
+    .nullable(),
+  /** Also send it once as a push to everyone signed in to the app. */
+  push: z.boolean().default(false),
+});
+export type SaveAnnouncementRequest = z.infer<typeof saveAnnouncementRequestSchema>;
+
+/** Whether an announcement is still to be shown at `now`. */
+export const announcementIsOn = (a: Pick<Announcement, 'endsAt'>, now: Date): boolean =>
+  a.endsAt === null || new Date(a.endsAt) > now;
+
+/** Contact details in Тусламж and on the website (ADR-0130); null = not shown. */
+export const siteContactsSchema = z.object({
+  /** Null = the server's SUPPORT_EMAIL. Published as `supportEmail` in /v1/app-config. */
+  email: z.string().nullable(),
+  phone: z.string().nullable(),
+  facebook: z.string().nullable(),
+  instagram: z.string().nullable(),
+});
+export type SiteContacts = z.infer<typeof siteContactsSchema>;
+export const noContacts: SiteContacts = {
+  email: null,
+  phone: null,
+  facebook: null,
+  instagram: null,
+};
+
+const emptyToNull = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? null : value;
+
+/** An https link on one of `hosts` (or a subdomain); "facebook.com/name" gets its https://. */
+const linkOn = (hosts: readonly string[]) =>
+  z.preprocess(
+    emptyToNull,
+    z
+      .string()
+      .trim()
+      .max(300)
+      .transform((value) => `https://${value.replace(/^https?:\/\//i, '')}`)
+      .refine((value) => {
+        if (!URL.canParse(value)) return false;
+        const { hostname, username } = new URL(value);
+        return username === '' && hosts.some((h) => hostname === h || hostname.endsWith(`.${h}`));
+      })
+      .nullable(),
+  );
+
+/** PUT /v1/admin/site-content/contacts. An empty field clears that contact. */
+export const saveContactsRequestSchema = z.object({
+  email: z.preprocess(emptyToNull, z.string().trim().max(200).pipe(z.email()).nullable()),
+  phone: z.preprocess(
+    emptyToNull,
+    z
+      .string()
+      .trim()
+      .regex(/^\+?\d(?:[ -]?\d){5,14}$/)
+      .nullable(),
+  ),
+  facebook: linkOn(['facebook.com', 'fb.com', 'fb.me', 'm.me']),
+  instagram: linkOn(['instagram.com']),
+});
+export type SaveContactsRequest = z.infer<typeof saveContactsRequestSchema>;
+
+/** GET /v1/site-content. Public: read by the app's Нүүр and Тусламж, and the website. */
 export const siteContentResponseSchema = z.object({
   terms: siteTextSchema.nullable(),
   help: siteTextSchema.nullable(),
+  // Defaults: an older server's answer must still parse.
+  announcement: announcementSchema.nullable().default(null),
+  contacts: siteContactsSchema.omit({ email: true }).default(noContacts),
 });
 export type SiteContentResponse = z.infer<typeof siteContentResponseSchema>;
 
 /** GET /v1/admin/site-content, and the answer of every change to it. */
 export const adminSiteContentResponseSchema = siteContentResponseSchema.extend({
   images: z.object({ front: z.string().nullable(), home: z.string().nullable() }),
+  contacts: siteContactsSchema,
 });
 export type AdminSiteContentResponse = z.infer<typeof adminSiteContentResponseSchema>;
 

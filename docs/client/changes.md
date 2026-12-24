@@ -166,3 +166,10 @@ Dates are when the entries were logged; the requests came from earlier planning 
 - **Price:** free (Ganaa's decision, 2026-12-24).
 - **Status:** **done in code on 2026-12-24**: [[ADR-0129-admin-app-settings|ADR-0129]]. Needs a server deploy (no migration); the pictures and the help text in the app need an app build.
 - **Notes:** "home screen picture" was read as a banner on Нүүр inside the app, not the app icon (an icon needs a build).
+
+### 2026-12-24: Announcement and contact links from the admin
+
+- **Asked** by Ganaa (2026-12-24), as an addition to "Апп тохиргоо": an announcement in the app, and phone, e-mail and social links the client can change.
+- **In scope:** no, new.
+- **Price:** not quoted (the page it belongs to is free, Ganaa's decision).
+- **Status:** **done in code on 2026-12-24**: [[ADR-0130-admin-announcement-and-contacts|ADR-0130]]. Needs a server deploy (no migration); the card and the phone/social links in the app need an app build.

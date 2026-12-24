@@ -30,6 +30,8 @@ import {
   reorderHomeRequestSchema,
   reorderPlaylistRequestSchema,
   reorderSeriesRequestSchema,
+  saveAnnouncementRequestSchema,
+  saveContactsRequestSchema,
   saveSiteTextRequestSchema,
   scheduleRequestSchema,
   siteImageParamsSchema,
@@ -142,7 +144,7 @@ export async function adminContentRoutes(
     return reply.code(202).send(adminCategoryResponseSchema.parse({ category }));
   });
 
-  // ---- Апп тохиргоо (ADR-0129) ----
+  // ---- Апп тохиргоо (ADR-0129, ADR-0130) ----
   app.get('/admin/site-content', async () =>
     adminSiteContentResponseSchema.parse(await site.all()),
   );
@@ -169,6 +171,23 @@ export async function adminContentRoutes(
   app.delete('/admin/site-content/texts/:kind', async (req) => {
     const { kind } = siteTextParamsSchema.parse(req.params);
     await site.resetText(authOf(req).user, kind);
+    return adminSiteContentResponseSchema.parse(await site.all());
+  });
+
+  app.put('/admin/site-content/announcement', async (req) => {
+    const body = saveAnnouncementRequestSchema.parse(req.body);
+    await site.saveAnnouncement(authOf(req).user, body);
+    return adminSiteContentResponseSchema.parse(await site.all());
+  });
+
+  app.delete('/admin/site-content/announcement', async (req) => {
+    await site.removeAnnouncement(authOf(req).user);
+    return adminSiteContentResponseSchema.parse(await site.all());
+  });
+
+  app.put('/admin/site-content/contacts', async (req) => {
+    const body = saveContactsRequestSchema.parse(req.body);
+    await site.saveContacts(authOf(req).user, body);
     return adminSiteContentResponseSchema.parse(await site.all());
   });
 

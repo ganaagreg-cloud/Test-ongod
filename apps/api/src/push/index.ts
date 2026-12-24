@@ -72,7 +72,7 @@ export function createExpoPushSender(
   };
 }
 
-const pushPayloadSchema = z.object({
+export const pushPayloadSchema = z.object({
   userId: z.string().min(1),
   title: z.string().min(1).max(200),
   body: z.string().min(1).max(1000),
@@ -82,7 +82,7 @@ const pushPayloadSchema = z.object({
   round: z.number().int().min(0).max(PUSH_RETRY_ROUNDS).default(0),
 });
 
-const pushJobSpec = { type: 'push.send', schema: pushPayloadSchema, maxAttempts: 5 };
+export const pushJobSpec = { type: 'push.send', schema: pushPayloadSchema, maxAttempts: 5 };
 
 /** The push job: sends to every device of the user that has a push token. Pushes never run in a request. */
 export function createPushJob(db: Db, sender: PushSender) {

@@ -1,6 +1,5 @@
-import { parseSiteText } from '@ongod/shared';
+import { noContacts, parseSiteText } from '@ongod/shared';
 import { defaultHelp } from '@ongod/shared/default-help';
-import { useQuery } from '@tanstack/react-query';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import {
   layout,
@@ -10,26 +9,24 @@ import {
   spacing,
   type ThemeColors,
 } from '@ongod/tokens';
-import { api } from '../../src/api';
 import { useAppConfig } from '../../src/config/useAppConfig';
+import { useSiteContent } from '../../src/data/siteContent';
 import { mn } from '../../src/i18n/mn';
 import { BackHeader } from '../../src/screens/BackHeader';
-import { Button, Screen, Skeleton, useThemedStyles } from '../../src/ui';
+import { Button, ListItem, Screen, Skeleton, useThemedStyles } from '../../src/ui';
 
 /**
  * Тусламж: the admin's help text ("Апп тохиргоо", ADR-0129) or the built-in one, without the
  * sections the admin keeps out of the app, and the support address (`SUPPORT_EMAIL`, which the
- * server publishes in /v1/app-config; the published address stands in while it is not set).
+ * server publishes in /v1/app-config; the published address stands in while it is not set). Below
+ * it, the phone and social pages the admin set (ADR-0130).
  */
 export default function Help() {
   const styles = useThemedStyles(makeStyles);
   const email = useAppConfig().supportEmail ?? mn.help.email;
-  const content = useQuery({
-    queryKey: ['site-content'],
-    queryFn: ({ signal }) => api.siteContent(signal),
-    staleTime: 5 * 60_000,
-    retry: false, // offline: straight to the built-in text
-  });
+  const content = useSiteContent();
+  const { phone, facebook, instagram } = content.data?.contacts ?? noContacts;
+  const open = (url: string) => () => void Linking.openURL(url).catch(() => undefined);
   const sections = (content.data?.help?.sections ?? defaultHelp).filter((s) => !s.hideInApp);
   return (
     <Screen>
@@ -63,9 +60,22 @@ export default function Help() {
           icon="mail"
           variant="secondary"
           fullWidth
-          onPress={() => void Linking.openURL(`mailto:${email}`).catch(() => undefined)}
+          onPress={open(`mailto:${email}`)}
         />
       </View>
+      {phone || facebook || instagram ? (
+        <View style={styles.group}>
+          {phone ? (
+            <ListItem
+              title={mn.help.phone}
+              value={phone}
+              onPress={open(`tel:${phone.replace(/[ -]/g, '')}`)}
+            />
+          ) : null}
+          {facebook ? <ListItem title={mn.help.facebook} onPress={open(facebook)} /> : null}
+          {instagram ? <ListItem title={mn.help.instagram} onPress={open(instagram)} /> : null}
+        </View>
+      ) : null}
     </Screen>
   );
 }

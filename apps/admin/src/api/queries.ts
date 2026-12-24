@@ -19,6 +19,8 @@ import {
   renewalResponseSchema,
   renewalsResponseSchema,
   type AdminSiteContentResponse,
+  type SaveAnnouncementRequest,
+  type SaveContactsRequest,
   type SiteImageSlot,
   type SiteSection,
   type SiteTextKind,
@@ -772,5 +774,27 @@ export function useSiteContentActions() {
       api(`${SITE_CONTENT}/texts/${kind}`, { method: 'DELETE', schema }),
     onSuccess,
   });
-  return { uploadImage, resetImage, saveText, resetText };
+  const saveAnnouncement = useMutation({
+    mutationFn: (body: SaveAnnouncementRequest) =>
+      api(`${SITE_CONTENT}/announcement`, { method: 'PUT', body, schema }),
+    onSuccess,
+  });
+  const removeAnnouncement = useMutation({
+    mutationFn: () => api(`${SITE_CONTENT}/announcement`, { method: 'DELETE', schema }),
+    onSuccess,
+  });
+  const saveContacts = useMutation({
+    mutationFn: (body: SaveContactsRequest) =>
+      api(`${SITE_CONTENT}/contacts`, { method: 'PUT', body, schema }),
+    onSuccess,
+  });
+  return {
+    uploadImage,
+    resetImage,
+    saveText,
+    resetText,
+    saveAnnouncement,
+    removeAnnouncement,
+    saveContacts,
+  };
 }

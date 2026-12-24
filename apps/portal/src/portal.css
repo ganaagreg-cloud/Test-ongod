@@ -1654,3 +1654,10 @@ a.portal-store:hover {
   display: grid;
   gap: var(--space-sm);
 }
+
+/* The phone and social links on the support page (ADR-0130). */
+.portal-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+}

@@ -63,6 +63,7 @@ export const mn = {
     COVER_INVALID: 'Зөвхөн JPEG, PNG эсвэл WebP зураг оруулна уу.',
     COVER_TOO_LARGE: 'Зураг 10 MB-аас том байна.',
     SITE_TEXT_TOO_LONG: 'Текст хэт урт байна. Зарим хэсгийг богиносгоно уу.',
+    ANNOUNCEMENT_ENDED: 'Дуусах хугацаа өнгөрсөн байна. Ирээдүйн өдөр сонгоно уу.',
     UPLOAD_REJECTED: 'Файлыг хүлээн авсангүй.',
   },
 

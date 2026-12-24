@@ -39,4 +39,7 @@ export const appConfigKeys = {
   siteImageHome: 'site_image_home',
   siteTerms: 'site_terms',
   siteHelp: 'site_help',
+  /** ADR-0130, as JSON. */
+  siteAnnouncement: 'site_announcement',
+  siteContacts: 'site_contacts',
 } as const;

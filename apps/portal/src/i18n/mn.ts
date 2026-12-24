@@ -41,6 +41,9 @@ export const mn = {
     payNote: 'QPay-ээр төлнө',
   },
 
+  // ADR-0130: set in the admin.
+  contacts: { title: 'Холбоо барих', facebook: 'Facebook', instagram: 'Instagram' },
+
   // ADR-0113: the page Wire opens after a payment that was started in the mobile app.
   appReturn: {
     title: 'Төлбөр хийгдлээ',

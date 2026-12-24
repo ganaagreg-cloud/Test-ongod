@@ -5,7 +5,10 @@ import { defaultTerms } from '@ongod/shared/default-terms';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { MediaRuntime } from '../src/media/storage';
-import { call, makeAdmin, makeMember, multipart } from './admin-helpers';
+import { JobRegistry } from '../src/jobs/registry';
+import { createBroadcastJob } from '../src/push/broadcast';
+import { call, jobsOf, makeAdmin, makeMember, multipart } from './admin-helpers';
+import { setAccess } from './catalog-helpers';
 import { listeningApp, pngImage, runMediaJobs, type App } from './content-helpers';
 import { testDb } from './helpers';
 
@@ -39,7 +42,7 @@ const upload = async (slot: string, token: string | undefined, image: Buffer) =>
 const stored = async (key: string) =>
   (await testDb.appConfig.findUnique({ where: { key } }))?.value ?? null;
 const config = async () => (await app.inject({ url: '/v1/app-config' })).json();
-const publicTexts = async () => (await app.inject({ url: '/v1/site-content' })).json();
+const publicContent = async () => (await app.inject({ url: '/v1/site-content' })).json();
 const sections = [{ title: '1. Шинэ', text: 'Нэг\n- хоёр', hideInApp: true }];
 
 describe('access', () => {
@@ -62,7 +65,12 @@ describe('access', () => {
   });
 
   it('anyone can read; empty settings are null, so the apps keep the built-in ones', async () => {
-    expect(await publicTexts()).toEqual({ terms: null, help: null });
+    expect(await publicContent()).toEqual({
+      terms: null,
+      help: null,
+      announcement: null,
+      contacts: { phone: null, facebook: null, instagram: null },
+    });
     expect(await config()).toMatchObject({ frontImageUrl: null, homeImageUrl: null });
   });
 });
@@ -118,14 +126,14 @@ describe('texts', () => {
   it('saves, publishes and resets a text; the other one is untouched; both are audited', async () => {
     const put = await call(app, 'PUT', `${BASE}/texts/terms`, adminToken, { sections });
     expect(put.statusCode).toBe(200);
-    expect(await publicTexts()).toEqual({
+    expect(await publicContent()).toMatchObject({
       terms: { sections, updatedAt: expect.any(String) },
       help: null,
     });
     await call(app, 'PUT', `${BASE}/texts/help`, adminToken, { sections });
     const reset = await call(app, 'DELETE', `${BASE}/texts/terms`, adminToken);
     expect(reset.json().terms).toBeNull();
-    expect((await publicTexts()).help.sections).toEqual(sections);
+    expect((await publicContent()).help.sections).toEqual(sections);
     const actions = await testDb.auditLog.findMany({ where: { targetType: 'SiteContent' } });
     expect(actions.map((a) => a.action).sort()).toEqual([
       'site.text',
@@ -144,11 +152,148 @@ describe('texts', () => {
     const res = await put('help', { sections: long });
     expect(res.statusCode).toBe(400);
     expect(res.json().error.code).toBe('SITE_TEXT_TOO_LONG');
-    expect((await publicTexts()).terms.sections).toHaveLength(12);
+    expect((await publicContent()).terms.sections).toHaveLength(12);
   });
 
   it('a stored text that no longer parses counts as none', async () => {
     await testDb.appConfig.create({ data: { key: appConfigKeys.siteHelp, value: '{broken' } });
-    expect((await publicTexts()).help).toBeNull();
+    expect((await publicContent()).help).toBeNull();
+  });
+});
+
+describe('announcement (ADR-0130)', () => {
+  const URL = `${BASE}/announcement`;
+  const body = { title: 'Амралт', text: 'Маргааш амарна.', endsAt: null, push: false };
+  const save = (extra: object = {}) => call(app, 'PUT', URL, adminToken, { ...body, ...extra });
+  const shown = async () => (await publicContent()).announcement;
+
+  it('anonymous 401, member 403; nothing is saved or sent', async () => {
+    const member = (await makeMember(app)).accessToken;
+    for (const [token, status] of [
+      [undefined, 401],
+      [member, 403],
+    ] as const) {
+      const put = await call(app, 'PUT', URL, token, { ...body, push: true });
+      expect(put.statusCode).toBe(status);
+      expect((await call(app, 'DELETE', URL, token)).statusCode).toBe(status);
+      expect((await call(app, 'PUT', `${BASE}/contacts`, token, {})).statusCode).toBe(status);
+    }
+    expect(await testDb.appConfig.count()).toBe(0);
+    expect(await testDb.job.count({ where: { type: 'push.broadcast' } })).toBe(0);
+  });
+
+  it('is public until it ends or is removed; without push nothing is sent', async () => {
+    const endsAt = new Date(Date.now() + 60_000).toISOString();
+    expect((await save({ endsAt })).statusCode).toBe(200);
+    expect(await shown()).toMatchObject({ title: body.title, text: body.text, endsAt });
+    expect(await testDb.job.count({ where: { type: 'push.broadcast' } })).toBe(0);
+
+    // The end passes: gone for the public, still there for the admin.
+    const row = JSON.parse((await stored(appConfigKeys.siteAnnouncement))!);
+    await testDb.appConfig.update({
+      where: { key: appConfigKeys.siteAnnouncement },
+      data: { value: JSON.stringify({ ...row, endsAt: new Date(Date.now() - 1).toISOString() }) },
+    });
+    expect(await shown()).toBeNull();
+    expect((await call(app, 'GET', BASE, adminToken)).json().announcement.title).toBe(body.title);
+
+    await save();
+    expect(await shown()).not.toBeNull();
+    expect((await call(app, 'DELETE', URL, adminToken)).json().announcement).toBeNull();
+    expect(await shown()).toBeNull();
+  });
+
+  it('keeps its id when only the end changes; new words get a new id', async () => {
+    await save();
+    const { id } = await shown();
+    await save({ endsAt: new Date(Date.now() + 60_000).toISOString() });
+    expect((await shown()).id).toBe(id);
+    await save({ text: 'Өөр текст' });
+    expect((await shown()).id).not.toBe(id);
+  });
+
+  it('refuses a past end and empty words', async () => {
+    const past = await save({ endsAt: new Date(Date.now() - 1000).toISOString() });
+    expect(past.statusCode).toBe(400);
+    expect(past.json().error.code).toBe('ANNOUNCEMENT_ENDED');
+    expect((await save({ title: ' ' })).statusCode).toBe(400);
+    expect((await save({ text: '' })).statusCode).toBe(400);
+    expect(await shown()).toBeNull();
+  });
+
+  it('with push: one push and one bell entry per signed-in member, access or not', async () => {
+    const paid = await makeMember(app, 'paid@example.com');
+    const free = await makeMember(app, 'free@example.com');
+    const out = await makeMember(app, 'out@example.com');
+    const banned = await makeMember(app, 'banned@example.com');
+    await setAccess(paid.userId, new Date(Date.now() + 86_400_000));
+    await testDb.session.updateMany({
+      where: { userId: out.userId },
+      data: { revokedAt: new Date() },
+    });
+    await testDb.user.update({ where: { id: banned.userId }, data: { status: 'DISABLED' } });
+
+    expect((await save({ push: true })).statusCode).toBe(200);
+    expect(await testDb.notification.count()).toBe(0); // a job does it, not the request
+    const registry = new JobRegistry().register(createBroadcastJob(testDb));
+    const job = await testDb.job.findFirstOrThrow({ where: { type: 'push.broadcast' } });
+    await registry.get(job.type)!.handle(JSON.parse(job.payload), {
+      db: testDb,
+      log: app.log,
+      jobId: job.id,
+      attempt: 1,
+    });
+
+    const admin = await testDb.user.findFirstOrThrow({ where: { role: { not: 'USER' } } });
+    const expected = [paid.userId, free.userId, admin.id].sort();
+    const pushes = await jobsOf('push.send');
+    expect(pushes.map((j) => j.payload.userId).sort()).toEqual(expected);
+    expect(pushes[0]!.payload).toMatchObject({ title: body.title, body: body.text });
+    const bells = await testDb.notification.findMany();
+    expect(bells.map((n) => n.userId).sort()).toEqual(expected);
+  });
+});
+
+describe('contacts (ADR-0130)', () => {
+  const save = (body: object) => call(app, 'PUT', `${BASE}/contacts`, adminToken, body);
+  const empty = { email: '', phone: '', facebook: '', instagram: '' };
+
+  it('publishes them; the e-mail goes to app-config, and an empty one falls back', async () => {
+    const before = (await config()).supportEmail;
+    const res = await save({
+      email: 'help@example.com',
+      phone: '+976 9911-2233',
+      facebook: 'facebook.com/example',
+      instagram: 'http://www.instagram.com/example',
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().contacts.email).toBe('help@example.com');
+    expect((await publicContent()).contacts).toEqual({
+      phone: '+976 9911-2233',
+      facebook: 'https://facebook.com/example',
+      instagram: 'https://www.instagram.com/example',
+    });
+    expect((await config()).supportEmail).toBe('help@example.com');
+
+    await save(empty);
+    expect((await publicContent()).contacts).toEqual({
+      phone: null,
+      facebook: null,
+      instagram: null,
+    });
+    expect((await config()).supportEmail).toBe(before);
+  });
+
+  it('refuses other sites, scripts and malformed values', async () => {
+    for (const bad of [
+      { facebook: 'https://facebook.com.evil.example/x' },
+      { facebook: 'https://facebook.com@evil.example/x' },
+      { instagram: 'javascript:alert(1)' },
+      { phone: 'call me' },
+      { email: 'nobody' },
+    ]) {
+      expect((await save({ ...empty, ...bad })).statusCode).toBe(400);
+    }
+    expect(await stored(appConfigKeys.siteContacts)).toBeNull();
   });
 });

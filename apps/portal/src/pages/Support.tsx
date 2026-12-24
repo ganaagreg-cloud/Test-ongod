@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { parseSiteText } from '@ongod/shared';
 import { Skeleton } from '@ongod/ui-web';
 import { getAppConfig, getSiteContent } from '../api/endpoints';
+import { ContactLinks, hasContacts } from '../components/ContactLinks';
 import { SiteParagraphs } from '../components/SiteParagraphs';
 import { mn } from '../i18n/mn';
 import { useAsync } from '../lib/useAsync';
@@ -17,6 +18,7 @@ export default function Support() {
   const config = useAsync((signal) => getAppConfig(signal));
   const content = useAsync((signal) => getSiteContent(signal));
   const help = content.data?.help;
+  const contacts = content.data?.contacts;
   const email = config.data?.supportEmail ?? mn.support.email;
   return (
     <div className="portal-page portal-narrow portal-legal">
@@ -52,6 +54,14 @@ export default function Support() {
           </section>
         </>
       )}
+      {contacts && hasContacts(contacts) ? (
+        <section>
+          <h2>{mn.contacts.title}</h2>
+          <p className="portal-contacts">
+            <ContactLinks contacts={contacts} />
+          </p>
+        </section>
+      ) : null}
       <p className="portal-muted">
         {mn.support.deleteBefore}
         <Link to="/delete-account">{mn.support.deleteLink}</Link>

@@ -24,6 +24,7 @@ import { useAuth } from '../../../src/auth/AuthContext';
 import { keys, useHome, useNotifications } from '../../../src/data/queries';
 import { mn } from '../../../src/i18n/mn';
 import { durationBadge, greeting, isLocked } from '../../../src/lib/episode';
+import { AnnouncementCard } from '../../../src/screens/home/AnnouncementCard';
 import { HomeBanner } from '../../../src/screens/home/HomeBanner';
 import { ContinueCard } from '../../../src/screens/home/ContinueCard';
 import { homeRows, type HomeRow } from '../../../src/screens/home/homeRows';
@@ -78,6 +79,10 @@ export default function Home() {
         { queryKey: keys.notifications, stale: true },
         { cancelRefetch: false },
       );
+      void queryClient.refetchQueries(
+        { queryKey: keys.siteContent, stale: true },
+        { cancelRefetch: false },
+      );
     }, [queryClient]),
   );
 
@@ -97,6 +102,7 @@ export default function Home() {
 
   const refresh = async () => {
     setRefreshing(true);
+    void queryClient.refetchQueries({ queryKey: keys.siteContent });
     await home.refetch().catch(() => undefined);
     setRefreshing(false);
   };
@@ -276,6 +282,7 @@ export default function Home() {
               {unreadCount > 0 ? <View style={styles.bellDot} /> : null}
             </PressableScale>
           </Enter>
+          <AnnouncementCard />
           <HomeBanner />
           {body}
         </Animated.ScrollView>
