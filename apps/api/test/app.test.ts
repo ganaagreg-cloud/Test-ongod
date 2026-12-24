@@ -58,6 +58,8 @@ describe('GET /v1/app-config', () => {
       socialLogin: false,
       supportEmail: null,
       inAppPayment: false,
+      frontImageUrl: null,
+      homeImageUrl: null,
     });
   });
 

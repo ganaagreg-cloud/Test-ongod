@@ -19,6 +19,7 @@ import {
   playlistResponseSchema,
   registerResponseSchema,
   seriesResponseSchema,
+  siteContentResponseSchema,
   tagsResponseSchema,
   type EpisodeSort,
   type LoginRequest,
@@ -63,6 +64,15 @@ export function createEndpoints(client: ApiClient) {
         // Start-up must not hang on a bad connection.
         timeoutMs: 8000,
         schema: appConfigResponseSchema,
+        ...(signal ? { signal } : {}),
+      }),
+
+    /** The admin's help text (ADR-0129); null = the built-in one. */
+    siteContent: (signal?: AbortSignal) =>
+      request('/site-content', {
+        auth: false,
+        timeoutMs: 8000,
+        schema: siteContentResponseSchema,
         ...(signal ? { signal } : {}),
       }),
 

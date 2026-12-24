@@ -6,11 +6,13 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./default-help": "./src/default-help.ts",
+    "./default-terms": "./src/default-terms.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/format.test.ts"
+    "test": "tsx --test src/format.test.ts src/site-content.test.ts"
   },
   "dependencies": {
     "zod": "^4.6.5"

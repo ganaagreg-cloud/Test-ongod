@@ -9,6 +9,7 @@ import {
   meResponseSchema,
   plansResponseSchema,
   registerResponseSchema,
+  siteContentResponseSchema,
   subscriptionSchema,
   type LoginRequest,
   type RegisterRequest,
@@ -21,6 +22,10 @@ import { api, deviceId } from './client';
 /** Public settings; the support page reads the contact e-mail from here (env SUPPORT_EMAIL). */
 export const getAppConfig = (signal?: AbortSignal) =>
   api('/app-config', { schema: appConfigResponseSchema, auth: false, signal });
+
+/** The admin's terms and help texts (ADR-0129); null = the built-in ones. */
+export const getSiteContent = (signal?: AbortSignal) =>
+  api('/site-content', { schema: siteContentResponseSchema, auth: false, signal });
 
 export const getPlans = () => api('/plans', { schema: plansResponseSchema, auth: false });
 

@@ -17,6 +17,7 @@ import { createGiftService } from './gifts/service';
 import { commentRoutes } from './routes/comments';
 import { createTagService } from './admin/tags';
 import { createOpsService } from './admin/ops';
+import { createSiteContentService } from './admin/site-content';
 import { adminOpsRoutes } from './routes/admin-ops';
 import { createBunnyBillingClient, type BunnyBillingClient } from './lib/bunnyBilling';
 import { createAdminQueries } from './admin/queries';
@@ -250,6 +251,12 @@ export async function buildApp(deps: AppDeps) {
         dirs: mediaRuntime.dirs,
         now: deps.now,
       });
+      const site = createSiteContentService({
+        db,
+        media: mediaUrls,
+        dirs: mediaRuntime.dirs,
+        now: deps.now,
+      });
       await v1.register(adminContentRoutes, {
         guards: createAdminGuards(requireAuth),
         content: contentService,
@@ -267,10 +274,12 @@ export async function buildApp(deps: AppDeps) {
           playlists: playlistService,
           now: deps.now,
         }),
+        site,
         tus,
       });
       await v1.register(appConfigRoutes, {
         db,
+        site,
         socialLogin: env.SOCIAL_LOGIN,
         supportEmail: env.SUPPORT_EMAIL ?? null,
         inAppPayment: env.IN_APP_PAYMENT,

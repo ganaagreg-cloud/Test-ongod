@@ -21,7 +21,8 @@ export function audit(
     | 'Renewal'
     | 'Plan'
     | 'Gift'
-    | 'Comment',
+    | 'Comment'
+    | 'SiteContent',
   targetId: string,
   data: Prisma.InputJsonObject,
 ) {

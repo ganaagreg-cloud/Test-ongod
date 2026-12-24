@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { withAlpha } from '@ongod/tokens';
+import { motion, withAlpha } from '@ongod/tokens';
 import portrait from '../../assets/login-portrait.jpg';
 import { useSurface } from './surface';
 
@@ -15,10 +16,16 @@ const MIN_SHARE = 0.33;
  * day, the dark forest by night) so the title and the buttons below sit on a plain page. It
  * only draws the picture; the screen decides what goes over it. The painting's signature, in
  * its bottom corner, falls inside the fade.
+ * `uri`: the picture the admin set instead (ADR-0129); the painting comes back if it cannot load.
  */
-export function PortraitBackground({ cover: coverHeight }: { cover?: number } = {}) {
+export function PortraitBackground({
+  cover: coverHeight,
+  uri,
+}: { cover?: number | undefined; uri?: string | null | undefined } = {}) {
   const { height } = useWindowDimensions();
   const { colors } = useSurface();
+  const [failedUri, setFailedUri] = useState<string>();
+  const custom = uri && uri !== failedUri ? uri : undefined;
   // `cover` lets a screen with a lot of content on a short phone shrink the painting so the
   // text starts below the face; never taller than the usual share, never under a third.
   const max = Math.round(height * COVER_SHARE);
@@ -29,12 +36,14 @@ export function PortraitBackground({ cover: coverHeight }: { cover?: number } = 
   return (
     <View pointerEvents="none" style={[styles.box, { height: cover }]}>
       <Image
-        source={portrait}
+        // The signature in the query changes daily; the file under the path never does.
+        source={custom ? { uri: custom, cacheKey: custom.split('?')[0]! } : portrait}
+        onError={() => setFailedUri(custom)}
         style={StyleSheet.absoluteFill}
         contentFit="cover"
         contentPosition="top"
         accessible={false}
-        transition={0}
+        transition={custom ? motion.durationMs : 0}
       />
       <LinearGradient
         colors={[withAlpha(colors.bg, 0), colors.bg]}

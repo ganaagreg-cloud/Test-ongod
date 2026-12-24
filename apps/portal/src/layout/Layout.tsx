@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { MountainLine } from '@ongod/ui-web';
+import { getSiteContent } from '../api/endpoints';
+import { ContactLinks, hasContacts } from '../components/ContactLinks';
 import { StoreBadges } from '../components/StoreBadges';
 import portrait from '../assets/portrait.webp';
 import { useAuth } from '../auth/AuthContext';
 import { mn } from '../i18n/mn';
+import { useAsync } from '../lib/useAsync';
 
 /**
  * Header (with the mountain-line motif), main landmark and footer around every page.
@@ -25,6 +28,7 @@ export function Layout() {
   const [scrolled, setScrolled] = useState(false);
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
+  const contacts = useAsync((signal) => getSiteContent(signal)).data?.contacts;
 
   // Screen-reader and keyboard users land at the top of the new page after a route change.
   useEffect(() => {
@@ -130,6 +134,12 @@ export function Layout() {
               <Link to="/terms">{mn.footer.terms}</Link>
               <Link to="/delete-account">{mn.footer.deleteAccount}</Link>
             </nav>
+            {contacts && hasContacts(contacts) ? (
+              <nav aria-label={mn.contacts.title}>
+                <h2>{mn.contacts.title}</h2>
+                <ContactLinks contacts={contacts} />
+              </nav>
+            ) : null}
           </div>
         )}
         <div className="portal-footer__inner">

@@ -9,6 +9,7 @@ import { DashboardPage } from './pages/Dashboard';
 import { BulkUploadPage } from './pages/BulkUpload';
 import { EpisodeEditPage } from './pages/EpisodeEdit';
 import { EpisodesPage } from './pages/Episodes';
+import { AppSettingsPage } from './pages/AppSettings';
 import { AuditPage } from './pages/Audit';
 import { RenewalsPage } from './pages/Renewals';
 import { PaymentsPage } from './pages/Payments';
@@ -76,6 +77,7 @@ export function App() {
             <Route path="tags" element={<TagsPage />} />
             <Route path="comments" element={<CommentsPage />} />
             <Route path="audit" element={<AuditPage />} />
+            <Route path="app-settings" element={<AppSettingsPage />} />
             <Route path="renewals" element={<RenewalsPage />} />
             <Route path="password" element={<ChangePasswordPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

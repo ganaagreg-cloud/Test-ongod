@@ -36,6 +36,7 @@ const GROUPS: ReadonlyArray<{ label?: string; items: NavItem[] }> = [
   {
     label: mn.nav.groupSystem,
     items: [
+      { to: '/app-settings', label: mn.nav.appSettings, icon: 'edit' },
       { to: '/renewals', label: mn.nav.renewals, icon: 'bell' },
       { to: '/audit', label: mn.nav.audit, icon: 'settings' },
     ],

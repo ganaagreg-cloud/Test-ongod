@@ -47,3 +47,35 @@ export async function processCover(
     throw new AppError(400, 'COVER_INVALID');
   }
 }
+
+/** ADR-0129: the picture on Welcome and Login has the painting's shape; the Нүүр banner is 16:9. */
+export const SITE_IMAGE = {
+  front: { width: 1080, height: 1528 },
+  home: COVER,
+} as const;
+
+export const siteImageFile = (dirs: UploadDirs, imageId: string) =>
+  join(dirs.covers, `${imageId}-site.webp`);
+
+/** One centre-cropped WebP of the slot's size; the same checks as a cover. */
+export async function processSiteImage(
+  input: Buffer,
+  dirs: UploadDirs,
+  imageId: string,
+  slot: keyof typeof SITE_IMAGE,
+): Promise<void> {
+  try {
+    const image = sharp(input, { limitInputPixels: MAX_INPUT_PIXELS });
+    const meta = await image.metadata();
+    if (!meta.format || !FORMATS.has(meta.format)) throw new Error('unsupported format');
+    await mkdir(dirs.covers, { recursive: true });
+    const { width, height } = SITE_IMAGE[slot];
+    await image
+      .rotate()
+      .resize(width, height, { fit: 'cover', position: 'centre' })
+      .webp({ quality: 82 })
+      .toFile(siteImageFile(dirs, imageId));
+  } catch {
+    throw new AppError(400, 'COVER_INVALID');
+  }
+}

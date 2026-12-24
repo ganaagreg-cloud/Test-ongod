@@ -19,6 +19,13 @@ export const appConfigResponseSchema = z.object({
    * apps show no prices, plan names, gift codes or payment buttons. Only a flag: still no prices here.
    */
   inAppPayment: z.boolean().default(false),
+  /**
+   * Pictures the admin set in "Апп тохиргоо" (ADR-0129), signed. Null = the built-in painting on
+   * Welcome and Login, and no banner on Нүүр. Here, not in /site-content, because the start already
+   * waits for this answer.
+   */
+  frontImageUrl: z.string().nullable().default(null),
+  homeImageUrl: z.string().nullable().default(null),
 });
 
 export type AppConfigResponse = z.infer<typeof appConfigResponseSchema>;
@@ -27,4 +34,12 @@ export type AppConfigResponse = z.infer<typeof appConfigResponseSchema>;
 export const appConfigKeys = {
   minVersionIos: 'min_version_ios',
   minVersionAndroid: 'min_version_android',
+  /** ADR-0129: stored picture paths and the texts as JSON. */
+  siteImageFront: 'site_image_front',
+  siteImageHome: 'site_image_home',
+  siteTerms: 'site_terms',
+  siteHelp: 'site_help',
+  /** ADR-0130, as JSON. */
+  siteAnnouncement: 'site_announcement',
+  siteContacts: 'site_contacts',
 } as const;
