@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { access, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseFile } from 'music-metadata';
+import { appConfigKeys, siteImageSlotSchema, type SiteImageSlot } from '@ongod/shared';
 import { z } from 'zod';
 import type { Db } from '../db';
 import { mn } from '../i18n/mn';
@@ -14,7 +15,7 @@ import {
 } from '../jobs/registry';
 import { thumbPathOf } from '../catalog/media';
 import { classifyStreamVideo, type StreamClient } from '../lib/bunnyStream';
-import { coverFiles, processCover } from './cover';
+import { coverFiles, processCover, siteImageFile } from './cover';
 import type { MediaStorage, UploadDirs } from './storage';
 
 // Slow media work runs as jobs, never inside a request (CLAUDE.md). All of them are idempotent: a
@@ -57,6 +58,16 @@ export const categoryCoverUploadSpec = {
   schema: z.object({ categoryId: z.string().min(1), coverId: z.string().min(1) }),
   maxAttempts: 5,
 };
+/** A picture of "Апп тохиргоо" (ADR-0129), one size, stored under covers/site. */
+export const siteImageUploadSpec = {
+  type: 'media.site-image-upload',
+  schema: z.object({ slot: siteImageSlotSchema, imageId: z.string().min(1) }),
+  maxAttempts: 5,
+};
+export const siteImageKey = {
+  front: appConfigKeys.siteImageFront,
+  home: appConfigKeys.siteImageHome,
+} as const;
 export const storageDeleteSpec = {
   type: 'media.delete-files',
   schema: z.object({ paths: z.array(z.string().min(1)).min(1).max(50) }),
@@ -105,6 +116,8 @@ export const enqueuePlaylistCoverUpload = (db: JobWriter, playlistId: string, co
   enqueue(db, playlistCoverUploadSpec, { playlistId, coverId });
 export const enqueueCategoryCoverUpload = (db: JobWriter, categoryId: string, coverId: string) =>
   enqueue(db, categoryCoverUploadSpec, { categoryId, coverId });
+export const enqueueSiteImageUpload = (db: JobWriter, slot: SiteImageSlot, imageId: string) =>
+  enqueue(db, siteImageUploadSpec, { slot, imageId });
 export const enqueueStorageDelete = (db: JobWriter, paths: string[]) =>
   paths.length > 0 ? enqueue(db, storageDeleteSpec, { paths }) : undefined;
 export const enqueueVideoUpload = (db: JobWriter, assetId: string) =>
@@ -376,6 +389,28 @@ export function createMediaJobs(deps: {
     },
   });
 
+  /** The file goes to storage first; only then does the setting point at it. */
+  const siteImageUpload = defineJob({
+    ...siteImageUploadSpec,
+    async handle({ slot, imageId }, { log }) {
+      const local = siteImageFile(dirs, imageId);
+      if (!(await exists(local))) return;
+      const key = siteImageKey[slot];
+      const old = (await db.appConfig.findUnique({ where: { key } }))?.value;
+      const path = `covers/site/${slot}/${imageId}.webp`;
+      await storage.putFile(path, local, 'image/webp');
+      await db.appConfig.upsert({
+        where: { key },
+        create: { key, value: path },
+        update: { value: path },
+      });
+      if (old && old !== path) {
+        await storage.delete(old).catch((err) => log.warn({ err }, 'old picture not deleted'));
+      }
+      await rm(local, { force: true });
+    },
+  });
+
   const deleteFiles = defineJob({
     ...storageDeleteSpec,
     async handle({ paths }) {
@@ -571,6 +606,7 @@ export function createMediaJobs(deps: {
     seriesCoverUpload,
     playlistCoverUpload,
     categoryCoverUpload,
+    siteImageUpload,
     deleteFiles,
     videoUpload,
     videoStatus,

@@ -1,5 +1,5 @@
 import { MAX_COVER_BYTES } from '@ongod/shared';
-import { FileField, Notice, useToast } from '@ongod/ui-web';
+import { cx, FileField, Notice, useToast } from '@ongod/ui-web';
 import { useEffect, useRef, useState } from 'react';
 import { mn } from '../i18n/mn';
 import { errorText } from './Modal';
@@ -11,11 +11,14 @@ interface CoverCardProps {
   alt: string;
   upload: (file: File) => Promise<unknown>;
   refetch: () => void;
+  /** Other words than the 16:9 cover's (Апп тохиргоо). */
+  labels?: { hint?: string; none?: string; choose?: string; uploaded?: string };
+  portrait?: boolean;
 }
 
 /** Cover picture of a series or playlist: the same upload flow as the episode page. */
-export function CoverCard({ coverUrl, alt, upload, refetch }: CoverCardProps) {
-  const t = mn.episodes.cover;
+export function CoverCard({ coverUrl, alt, upload, refetch, labels, portrait }: CoverCardProps) {
+  const t = { ...mn.episodes.cover, ...labels };
   const toast = useToast();
   const [error, setError] = useState<string>();
   const [pickerKey, setPickerKey] = useState(0);
@@ -63,7 +66,11 @@ export function CoverCard({ coverUrl, alt, upload, refetch }: CoverCardProps) {
   return (
     <div className="admin-cover">
       {coverUrl ? (
-        <img className="admin-cover__image" src={coverUrl} alt={alt} />
+        <img
+          className={cx('admin-cover__image', portrait && 'admin-cover__image--portrait')}
+          src={coverUrl}
+          alt={alt}
+        />
       ) : (
         <p className="admin-hint">{t.none}</p>
       )}

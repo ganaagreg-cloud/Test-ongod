@@ -1,6 +1,12 @@
 import { useNavigate } from 'react-router';
-import { Icon } from '@ongod/ui-web';
+import { parseSiteText } from '@ongod/shared';
+import { defaultTerms, defaultTermsUpdated } from '@ongod/shared/default-terms';
+import { Icon, Skeleton } from '@ongod/ui-web';
+import { getSiteContent } from '../api/endpoints';
+import { SiteParagraphs } from '../components/SiteParagraphs';
 import { mn } from '../i18n/mn';
+import { formatDate } from '../lib/format';
+import { useAsync } from '../lib/useAsync';
 import { usePage } from '../lib/usePage';
 
 interface Document {
@@ -10,10 +16,8 @@ interface Document {
   updated: string;
   sections: ReadonlyArray<{
     title: string;
-    /** One paragraph (the privacy policy draft). */
-    text?: string;
-    /** Several paragraphs; an array inside is a bulleted list (the terms). */
-    body?: ReadonlyArray<string | readonly string[]>;
+    /** Paragraphs; an array inside is a bulleted list. */
+    body: ReadonlyArray<string | readonly string[]>;
     payment?: boolean;
   }>;
 }
@@ -31,21 +35,10 @@ function LegalPage({ doc, app = false }: { doc: Document; app?: boolean }) {
       <p className="portal-muted">{doc.updated}</p>
       {doc.sections
         .filter((section) => !(app && section.payment))
-        .map((section) => (
-          <section key={section.title}>
-            <h2>{section.title}</h2>
-            {section.text ? <p>{section.text}</p> : null}
-            {section.body?.map((part) =>
-              typeof part === 'string' ? (
-                <p key={part}>{part}</p>
-              ) : (
-                <ul key={part.join('|')}>
-                  {part.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              ),
-            )}
+        .map((section, index) => (
+          <section key={index}>
+            {section.title ? <h2>{section.title}</h2> : null}
+            <SiteParagraphs body={section.body} />
           </section>
         ))}
     </div>
@@ -75,8 +68,32 @@ export function Privacy() {
   return <LegalPage doc={mn.legal.privacy} />;
 }
 
+/** The admin's terms (ADR-0129), or the built-in ones when there are none or the API is away. */
+function TermsPage({ app = false }: { app?: boolean }) {
+  const content = useAsync((signal) => getSiteContent(signal));
+  if (!content.data && !content.error) {
+    return (
+      <div className="portal-page portal-narrow portal-legal" aria-busy="true">
+        <h1>{mn.legal.terms.title}</h1>
+        <Skeleton width="60%" />
+      </div>
+    );
+  }
+  const saved = content.data?.terms;
+  const doc: Document = {
+    ...mn.legal.terms,
+    updated: mn.legal.terms.updated(saved ? formatDate(saved.updatedAt) : defaultTermsUpdated),
+    sections: (saved?.sections ?? defaultTerms).map((section) => ({
+      title: section.title,
+      body: parseSiteText(section.text),
+      payment: section.hideInApp,
+    })),
+  };
+  return <LegalPage doc={doc} app={app} />;
+}
+
 export function Terms() {
-  return <LegalPage doc={mn.legal.terms} />;
+  return <TermsPage />;
 }
 
 export function AppPrivacy() {
@@ -84,5 +101,5 @@ export function AppPrivacy() {
 }
 
 export function AppTerms() {
-  return <LegalPage doc={mn.legal.terms} app />;
+  return <TermsPage app />;
 }

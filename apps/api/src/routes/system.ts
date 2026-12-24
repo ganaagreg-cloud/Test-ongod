@@ -1,6 +1,12 @@
 import type { FastifyInstance } from 'fastify';
-import { appConfigKeys, appConfigResponseSchema, type AppConfigResponse } from '@ongod/shared';
+import {
+  appConfigKeys,
+  appConfigResponseSchema,
+  siteContentResponseSchema,
+  type AppConfigResponse,
+} from '@ongod/shared';
 import type { Db } from '../db';
+import type { SiteContentService } from '../admin/site-content';
 import { AppError } from '../errors';
 
 const HEALTH_TIMEOUT_MS = 3000;
@@ -30,12 +36,21 @@ export async function healthRoutes(app: FastifyInstance, opts: { db: Db }) {
 /** GET /v1/app-config: public config the mobile app reads on start (SPEC I). */
 export async function appConfigRoutes(
   app: FastifyInstance,
-  opts: { db: Db; socialLogin: boolean; supportEmail: string | null; inAppPayment: boolean },
+  opts: {
+    db: Db;
+    site: SiteContentService;
+    socialLogin: boolean;
+    supportEmail: string | null;
+    inAppPayment: boolean;
+  },
 ) {
   app.get('/app-config', async (_req, reply): Promise<AppConfigResponse> => {
-    const rows = await opts.db.appConfig.findMany({
-      where: { key: { in: Object.values(appConfigKeys) } },
-    });
+    const [rows, images] = await Promise.all([
+      opts.db.appConfig.findMany({
+        where: { key: { in: [appConfigKeys.minVersionIos, appConfigKeys.minVersionAndroid] } },
+      }),
+      opts.site.images(),
+    ]);
     const value = (key: string) => rows.find((r) => r.key === key)?.value ?? '0.0.0';
 
     reply.header('cache-control', 'public, max-age=60');
@@ -48,6 +63,14 @@ export async function appConfigRoutes(
       socialLogin: opts.socialLogin,
       supportEmail: opts.supportEmail,
       inAppPayment: opts.inAppPayment,
+      frontImageUrl: images.front,
+      homeImageUrl: images.home,
     });
+  });
+
+  // The admin's terms and help texts (ADR-0129); null = the built-in ones.
+  app.get('/site-content', async (_req, reply) => {
+    reply.header('cache-control', 'public, max-age=60');
+    return siteContentResponseSchema.parse(await opts.site.texts());
   });
 }

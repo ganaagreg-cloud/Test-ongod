@@ -62,6 +62,7 @@ export const mn = {
     EPISODE_STATE: 'Ангийн төлөв өөрчлөгдсөн байна. Хуудсаа шинэчилнэ үү.',
     COVER_INVALID: 'Зөвхөн JPEG, PNG эсвэл WebP зураг оруулна уу.',
     COVER_TOO_LARGE: 'Зураг 10 MB-аас том байна.',
+    SITE_TEXT_TOO_LONG: 'Текст хэт урт байна. Зарим хэсгийг богиносгоно уу.',
     UPLOAD_REJECTED: 'Файлыг хүлээн авсангүй.',
   },
 

@@ -855,6 +855,62 @@
   object-fit: cover;
 }
 
+.admin-cover__image--portrait {
+  max-width: calc(var(--layout-overlay-max-width) / 2);
+  aspect-ratio: 1080 / 1528;
+}
+
+/* ---------- Апп тохиргоо (ADR-0129) ---------- */
+.admin-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-block-start: var(--space-md);
+}
+
+.admin-settings[hidden] {
+  display: none;
+}
+
+.admin-settings__images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--layout-overlay-max-width) / 1.5), 1fr));
+  align-items: start;
+  gap: var(--space-md);
+}
+
+.admin-settings__section {
+  display: block;
+}
+
+.admin-settings__section > summary {
+  cursor: pointer;
+  font-weight: var(--text-h2-weight);
+}
+
+.admin-settings__section > summary .ui-badge {
+  margin-inline-start: var(--space-sm);
+}
+
+.admin-settings__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-block-start: var(--space-md);
+}
+
+.admin-settings__bar {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-block: var(--space-md);
+  border-block-start: var(--layout-border-width) solid var(--color-hairline);
+  background: var(--color-bg);
+}
+
 .admin-uploader,
 .admin-publish {
   display: flex;

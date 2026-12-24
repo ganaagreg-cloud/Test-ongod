@@ -8,6 +8,7 @@ import { holdSignIn } from '../../src/auth/pendingSignIn';
 import { checks, validate } from '../../src/auth/validation';
 import { AuthHeader } from '../../src/components/AuthHeader';
 import { SocialButtons } from '../../src/components/SocialButtons';
+import { useAppConfig } from '../../src/config/useAppConfig';
 import { mn } from '../../src/i18n/mn';
 import { useSubmit } from '../../src/lib/useSubmit';
 import { Button, Input, PortraitBackground, Screen, TextLink, useToast } from '../../src/ui';
@@ -32,6 +33,7 @@ export default function Login() {
 function LoginForm({ email, notice }: { email: string | undefined; notice: string | undefined }) {
   const router = useRouter();
   const { height } = useWindowDimensions();
+  const { frontImageUrl } = useAppConfig();
   const toast = useToast();
   const { login } = useAuth();
   const { pending, run } = useSubmit();
@@ -73,7 +75,11 @@ function LoginForm({ email, notice }: { email: string | undefined; notice: strin
   }
 
   return (
-    <Screen background={<PortraitBackground cover={height < 700 ? height * 0.36 : undefined} />}>
+    <Screen
+      background={
+        <PortraitBackground uri={frontImageUrl} cover={height < 700 ? height * 0.36 : undefined} />
+      }
+    >
       <AuthHeader title={mn.login.title} hero />
       <Input
         label={mn.login.identifier}

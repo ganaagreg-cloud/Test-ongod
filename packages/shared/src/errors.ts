@@ -56,6 +56,7 @@ export const errorCodes = [
   'COVER_INVALID',
   'COVER_TOO_LARGE',
   'UPLOAD_REJECTED',
+  'SITE_TEXT_TOO_LONG',
 ] as const;
 
 export const errorCodeSchema = z.enum(errorCodes);

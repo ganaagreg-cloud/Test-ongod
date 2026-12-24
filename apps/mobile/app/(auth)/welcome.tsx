@@ -4,6 +4,7 @@ import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { layout, nativeTextStyle, spacing, themes, typeScale } from '@ongod/tokens';
 import { env } from '../../src/config/env';
+import { useAppConfig } from '../../src/config/useAppConfig';
 import { mn } from '../../src/i18n/mn';
 import { openInApp } from '../../src/lib/openInApp';
 import { themeMode } from '../../src/theme/boot';
@@ -31,6 +32,7 @@ const COMPACT_HEIGHT = 700;
 export default function Welcome() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { frontImageUrl } = useAppConfig();
   const { height, width } = useWindowDimensions();
   // The title stays on one line on every phone: the size follows the width (ADR-0108), so a
   // 320 pt screen gets a smaller title instead of a cut one, on the web preview too.
@@ -55,6 +57,7 @@ export default function Welcome() {
         {themeMode === 'night' ? <AuroraBackground variant="welcome" /> : null}
         {/* The client's painting, fading into the page (ADR-0102). */}
         <PortraitBackground
+          uri={frontImageUrl}
           cover={contentHeight > 0 ? height - contentHeight + spacing.xl : undefined}
         />
         <View style={[styles.toggle, { top: insets.top + spacing.sm }]}>

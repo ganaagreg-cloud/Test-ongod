@@ -34,5 +34,8 @@ export function useAppConfig() {
     supportEmail: query.data?.supportEmail ?? null,
     /** The server switch of ADR-0076 / ADR-0090; false until the server says otherwise. */
     inAppPayment: query.data?.inAppPayment ?? false,
+    /** Pictures set in the admin (ADR-0129); null = the built-in painting, no banner. */
+    frontImageUrl: query.data?.frontImageUrl ?? null,
+    homeImageUrl: query.data?.homeImageUrl ?? null,
   };
 }

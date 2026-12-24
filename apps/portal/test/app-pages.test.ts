@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { defaultTerms } from '@ongod/shared/default-terms';
 
 // ADR-0053: the pages the mobile apps open (/app/*) must not lead to a purchase.
 const read = (path: string) =>
@@ -29,9 +30,14 @@ test('the page after an in-app payment only leads back to the app (ADR-0113)', (
 
 test('the app copy leaves out every section flagged as payment, and the terms flag theirs', () => {
   assert.match(read('../src/pages/Legal.tsx'), /!\(app && section\.payment\)/);
-  assert.match(
-    read('../src/i18n/mn.ts'),
-    /payment: true,\s*\n\s*title: '4\. Үнэ, төлбөр, үзэх эрх'/,
+  assert.match(read('../src/pages/Legal.tsx'), /payment: section\.hideInApp/);
+  assert.deepEqual(
+    defaultTerms.filter((s) => s.hideInApp).map((s) => s.title),
+    [
+      '4. Үнэ, төлбөр, үзэх эрх',
+      '5. Сунгалт, захиалга цуцлах',
+      '6. Төлбөр буцаах, доголдол арилгах',
+    ],
   );
 });
 

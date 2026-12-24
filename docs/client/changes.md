@@ -158,3 +158,11 @@ Dates are when the entries were logged; the requests came from earlier planning 
 - **In scope:** (1), (2), (4), (5) small text and list changes: yes. (3) and (6) no, new behaviour.
 - **Price:** not quoted.
 - **Status:** **done in code on 2026-12-23**: [[ADR-0127-renewal-price-in-dollars|ADR-0127]], [[ADR-0128-website-shows-prices-app-takes-payment|ADR-0128]]. Needs a server deploy; the app's help text needs an app build.
+
+### 2026-12-24: Change the app pictures, terms and help from the admin
+
+- **Client asked** (relayed by Ganaa, 2026-12-24): the admin panel can change the home screen picture, the front picture of the app, Үйлчилгээний нөхцөл and Тусламж, in a new menu.
+- **In scope:** no, new.
+- **Price:** free (Ganaa's decision, 2026-12-24).
+- **Status:** **done in code on 2026-12-24**: [[ADR-0129-admin-app-settings|ADR-0129]]. Needs a server deploy (no migration); the pictures and the help text in the app need an app build.
+- **Notes:** "home screen picture" was read as a banner on Нүүр inside the app, not the app icon (an icon needs a build).

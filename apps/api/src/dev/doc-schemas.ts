@@ -2,6 +2,9 @@
 // packages/shared. The routes themselves validate with zod inside the handler, so nothing
 // here changes how the API behaves; a test fails when a route has no entry.
 import {
+  adminSiteContentResponseSchema,
+  saveSiteTextRequestSchema,
+  siteContentResponseSchema,
   opsResponseSchema,
   renewalResponseSchema,
   renewalsResponseSchema,
@@ -176,6 +179,12 @@ export const ROUTE_DOCS: Record<string, RouteDoc> = {
     summary: 'Config the mobile app reads on start (min versions, flags). Never prices.',
     auth: 'none',
     responses: { 200: appConfigResponseSchema },
+  },
+  'GET /v1/site-content': {
+    tag: 'system',
+    summary: 'Terms and help texts saved by the admin; null = the built-in text (ADR-0129)',
+    auth: 'none',
+    responses: { 200: siteContentResponseSchema },
   },
   'POST /v1/cron/tick': {
     tag: 'system',
@@ -658,6 +667,28 @@ export const ROUTE_DOCS: Record<string, RouteDoc> = {
       responses: { 202: adminCategoryResponseSchema },
     },
   ),
+  'GET /v1/admin/site-content': admin('Апп тохиргоо: pictures and texts (ADR-0129)', {
+    responses: { 200: adminSiteContentResponseSchema },
+  }),
+  'POST /v1/admin/site-content/images/:slot': admin(
+    'Upload the app picture `front` or `home` (JPEG, PNG, WebP, up to 10 MB)',
+    {
+      description:
+        'multipart/form-data, field `cover`. Centre-cropped (front 1080x1528, home 1280x720), then stored by a job.',
+      multipart: { fields: z.object({}), file: 'cover' },
+      responses: { 202: adminSiteContentResponseSchema },
+    },
+  ),
+  'DELETE /v1/admin/site-content/images/:slot': admin('Back to the built-in picture', {
+    responses: { 200: adminSiteContentResponseSchema },
+  }),
+  'PUT /v1/admin/site-content/texts/:kind': admin('Save the `terms` or `help` text', {
+    body: saveSiteTextRequestSchema,
+    responses: { 200: adminSiteContentResponseSchema },
+  }),
+  'DELETE /v1/admin/site-content/texts/:kind': admin('Back to the built-in text', {
+    responses: { 200: adminSiteContentResponseSchema },
+  }),
   'POST /v1/admin/series/:id/cover': admin(
     'Upload the series cover (JPEG, PNG, WebP, up to 10 MB)',
     {

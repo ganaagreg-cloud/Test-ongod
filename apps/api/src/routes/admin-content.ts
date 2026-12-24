@@ -8,6 +8,7 @@ import {
   adminPlaylistListResponseSchema,
   adminSeriesDetailResponseSchema,
   adminSeriesListResponseSchema,
+  adminSiteContentResponseSchema,
   adminEpisodesPageSchema,
   adminTagResponseSchema,
   adminTagsResponseSchema,
@@ -29,7 +30,10 @@ import {
   reorderHomeRequestSchema,
   reorderPlaylistRequestSchema,
   reorderSeriesRequestSchema,
+  saveSiteTextRequestSchema,
   scheduleRequestSchema,
+  siteImageParamsSchema,
+  siteTextParamsSchema,
   updateCategoryRequestSchema,
   updateEpisodeRequestSchema,
   updatePlaylistRequestSchema,
@@ -41,6 +45,7 @@ import type { BulkService } from '../admin/bulk';
 import type { ContentService } from '../admin/content';
 import type { PlaylistService } from '../admin/playlists';
 import type { SeriesService } from '../admin/series';
+import type { SiteContentService } from '../admin/site-content';
 import type { TagService } from '../admin/tags';
 import { authOf } from '../auth/guard';
 import { AppError } from '../errors';
@@ -84,10 +89,11 @@ export async function adminContentRoutes(
     series: SeriesService;
     playlists: PlaylistService;
     bulk: BulkService;
+    site: SiteContentService;
     tus: TusUploads;
   },
 ) {
-  const { content, tags, series, playlists, bulk, tus } = opts;
+  const { content, tags, series, playlists, bulk, site, tus } = opts;
   app.addHook('preHandler', opts.guards.requireAdmin);
   app.addHook('onSend', async (_req, reply) => {
     if (!reply.hasHeader('cache-control')) reply.header('cache-control', 'private, no-store');
@@ -134,6 +140,36 @@ export async function adminContentRoutes(
     const { id } = contentIdParamsSchema.parse(req.params);
     const category = await content.setCategoryCover(authOf(req).user, id, await readCover(req));
     return reply.code(202).send(adminCategoryResponseSchema.parse({ category }));
+  });
+
+  // ---- Апп тохиргоо (ADR-0129) ----
+  app.get('/admin/site-content', async () =>
+    adminSiteContentResponseSchema.parse(await site.all()),
+  );
+
+  app.post('/admin/site-content/images/:slot', async (req, reply) => {
+    const { slot } = siteImageParamsSchema.parse(req.params);
+    await site.setImage(authOf(req).user, slot, await readCover(req));
+    return reply.code(202).send(adminSiteContentResponseSchema.parse(await site.all()));
+  });
+
+  app.delete('/admin/site-content/images/:slot', async (req) => {
+    const { slot } = siteImageParamsSchema.parse(req.params);
+    await site.resetImage(authOf(req).user, slot);
+    return adminSiteContentResponseSchema.parse(await site.all());
+  });
+
+  app.put('/admin/site-content/texts/:kind', async (req) => {
+    const { kind } = siteTextParamsSchema.parse(req.params);
+    const body = saveSiteTextRequestSchema.parse(req.body);
+    await site.saveText(authOf(req).user, kind, body);
+    return adminSiteContentResponseSchema.parse(await site.all());
+  });
+
+  app.delete('/admin/site-content/texts/:kind', async (req) => {
+    const { kind } = siteTextParamsSchema.parse(req.params);
+    await site.resetText(authOf(req).user, kind);
+    return adminSiteContentResponseSchema.parse(await site.all());
   });
 
   // ---- tags ----

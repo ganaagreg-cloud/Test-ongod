@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { defaultHelp } from '@ongod/shared/default-help';
 import { mn } from '../src/i18n/mn';
 
 // CLAUDE.md and ADR-0006: the mobile apps (iOS AND Android) never show prices, bank details,
@@ -173,4 +174,15 @@ test('the server config schema keeps the switch off for an older server', async 
     socialLogin: false,
   });
   assert.equal(parsed.inAppPayment, false);
+});
+
+// ADR-0129: the built-in help lives in packages/shared, outside the files scanned above.
+test('the built-in help has no payment words and the app never imports the default terms', () => {
+  const help = defaultHelp.map((s) => `${s.title}\n${s.text}`).join('\n');
+  for (const [label, pattern] of FORBIDDEN) assert.doesNotMatch(help, pattern, label);
+  for (const file of [...sourceFiles(join(root, 'src')), ...sourceFiles(join(root, 'app'))]) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /default-terms/, file);
+  }
+  const index = readFileSync(join(root, '../../packages/shared/src/index.ts'), 'utf8');
+  assert.doesNotMatch(index, /default-terms/);
 });

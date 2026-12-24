@@ -15,8 +15,13 @@ import {
   adminSeriesListResponseSchema,
   adminTagResponseSchema,
   opsResponseSchema,
+  adminSiteContentResponseSchema,
   renewalResponseSchema,
   renewalsResponseSchema,
+  type AdminSiteContentResponse,
+  type SiteImageSlot,
+  type SiteSection,
+  type SiteTextKind,
   type CreateRenewalRequest,
   type UpdateRenewalRequest,
   adminTagsResponseSchema,
@@ -725,4 +730,47 @@ export function useRenewalActions() {
     onSuccess: done,
   });
   return { create, update, renewed, remove };
+}
+
+// ---- ADR-0129: Апп тохиргоо ----
+
+const SITE_CONTENT = '/admin/site-content';
+
+export const siteContentQuery = () =>
+  queryOptions({
+    queryKey: ['site-content'],
+    queryFn: ({ signal }) => api(SITE_CONTENT, { schema: adminSiteContentResponseSchema, signal }),
+  });
+
+export function useSiteContentActions() {
+  const queryClient = useQueryClient();
+  const schema = adminSiteContentResponseSchema;
+  // Every change answers with the whole content.
+  const onSuccess = (data: AdminSiteContentResponse) =>
+    queryClient.setQueryData(siteContentQuery().queryKey, data);
+  const uploadImage = useMutation({
+    mutationFn: (v: { slot: SiteImageSlot; file: File }) =>
+      api(`${SITE_CONTENT}/images/${v.slot}`, { method: 'POST', form: coverForm(v.file), schema }),
+    onSuccess,
+  });
+  const resetImage = useMutation({
+    mutationFn: (slot: SiteImageSlot) =>
+      api(`${SITE_CONTENT}/images/${slot}`, { method: 'DELETE', schema }),
+    onSuccess,
+  });
+  const saveText = useMutation({
+    mutationFn: (v: { kind: SiteTextKind; sections: SiteSection[] }) =>
+      api(`${SITE_CONTENT}/texts/${v.kind}`, {
+        method: 'PUT',
+        body: { sections: v.sections },
+        schema,
+      }),
+    onSuccess,
+  });
+  const resetText = useMutation({
+    mutationFn: (kind: SiteTextKind) =>
+      api(`${SITE_CONTENT}/texts/${kind}`, { method: 'DELETE', schema }),
+    onSuccess,
+  });
+  return { uploadImage, resetImage, saveText, resetText };
 }
