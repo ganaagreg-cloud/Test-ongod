@@ -62,7 +62,9 @@ const config: ExpoConfig = {
   // version follows it, so over-the-air updates never reach a build without those native parts.
   // 0.3.0: the iPhone build with in-app QPay (ADR-0113); a new runtime, so its updates and the
   // payment-free builds' updates never mix.
-  version: '0.3.0',
+  // 1.13.0: above the App Store's 1.12; raise it for every store release (ADR-0132). The iOS build
+  // number and the Android version code are counted by EAS (eas.json: remote, autoIncrement).
+  version: '1.13.0',
   // 'default' so a fullscreen video can turn to landscape on iOS (R-expo-video-sdk57); every
   // screen is locked to portrait at runtime (src/video/orientation.ts).
   orientation: 'default',
