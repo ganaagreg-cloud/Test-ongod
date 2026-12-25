@@ -6,6 +6,7 @@ import { colors, layout, nativeTextStyle, radius, spacing } from '@ongod/tokens'
 import { api } from '../../../src/api';
 import { useAuth } from '../../../src/auth/AuthContext';
 import { checks, validate } from '../../../src/auth/validation';
+import { installedVersion } from '../../../src/config/useAppConfig';
 import { mn } from '../../../src/i18n/mn';
 import { useSubmit } from '../../../src/lib/useSubmit';
 import { BackHeader } from '../../../src/screens/BackHeader';
@@ -30,6 +31,7 @@ export default function Settings() {
     phone: user?.phone ?? '',
   });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const version = installedVersion();
   const [deleteStep, setDeleteStep] = useState<0 | 1 | 2>(0);
 
   if (!user) return null;
@@ -125,6 +127,9 @@ export default function Settings() {
         onPress={() => setDeleteStep(1)}
       />
 
+      {/* The number the admin compares with (ADR-0132). */}
+      {version ? <Text style={styles.version}>{mn.settings.version(version)}</Text> : null}
+
       {/* One sheet for both questions: iOS cannot open a second Modal while the first is still
           closing, so the "Үргэлжлүүлэх" tap on a phone did nothing (two sheets in a row). */}
       <Sheet
@@ -174,5 +179,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   hint: { color: colors.textTertiary, ...nativeTextStyle('caption') },
+  version: { color: colors.textTertiary, textAlign: 'center', ...nativeTextStyle('caption') },
   text: { color: colors.textSecondary, ...nativeTextStyle('body') },
 });

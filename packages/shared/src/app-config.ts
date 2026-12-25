@@ -9,6 +9,13 @@ export const semverSchema = z.string().regex(/^\d+\.\d+\.\d+$/);
  */
 export const appConfigResponseSchema = z.object({
   minVersion: z.object({ ios: semverSchema, android: semverSchema }),
+  /**
+   * ADR-0132: the newest version in each store. An older app shows a card it can close. Null = no
+   * card. Always three numbers here and in minVersion: installed apps refuse anything else.
+   */
+  latestVersion: z
+    .object({ ios: semverSchema.nullable(), android: semverSchema.nullable() })
+    .default({ ios: null, android: null }),
   socialLogin: z.boolean(),
   /** Published contact for the stores' user-content rules (SPEC L). Null = no contact line under the comments (a store build needs one, ADR-0062). */
   // Defaults to null: an answer without it (an older server) must still parse, or the app would
@@ -34,6 +41,8 @@ export type AppConfigResponse = z.infer<typeof appConfigResponseSchema>;
 export const appConfigKeys = {
   minVersionIos: 'min_version_ios',
   minVersionAndroid: 'min_version_android',
+  latestVersionIos: 'latest_version_ios',
+  latestVersionAndroid: 'latest_version_android',
   /** ADR-0129: stored picture paths and the texts as JSON. */
   siteImageFront: 'site_image_front',
   siteImageHome: 'site_image_home',

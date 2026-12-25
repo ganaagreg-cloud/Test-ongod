@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { isOlderVersion } from '@ongod/shared';
 import { api } from '../api';
-import { isBelowMinVersion } from '../lib/version';
 
 /** The installed version: the real native one, or the app config's in the browser preview. */
 export const installedVersion = (): string | null =>
@@ -22,12 +22,14 @@ export function useAppConfig() {
   });
 
   const platform = Platform.OS === 'ios' ? 'ios' : 'android';
-  const minimum = query.data?.minVersion[platform];
+  const latest = query.data?.latestVersion[platform] ?? null;
   return {
     /** First answer still on its way (neither data nor an error yet). */
     pending: query.isPending,
     /** The installed version is older than the server's minimum: show the blocking screen. */
-    updateRequired: minimum !== undefined && isBelowMinVersion(installedVersion(), minimum),
+    updateRequired: isOlderVersion(installedVersion(), query.data?.minVersion[platform]),
+    /** The newer version in the store (ADR-0132); null = this one is the newest, or unknown. */
+    newerVersion: isOlderVersion(installedVersion(), latest) ? latest : null,
     /** The server offers Google / Apple sign-in (SOCIAL_LOGIN). */
     socialLogin: query.data?.socialLogin ?? false,
     /** The published contact shown under the comments when set (SPEC L, ADR-0062). */

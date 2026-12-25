@@ -4,11 +4,14 @@ import {
   announcementSchema,
   appConfigKeys,
   noContacts,
+  semverSchema,
   siteContactsSchema,
   siteTextSchema,
   type AdminSiteContentResponse,
   type Announcement,
+  type AppVersions,
   type SaveAnnouncementRequest,
+  type SaveAppVersionsRequest,
   type SaveContactsRequest,
   type SaveSiteTextRequest,
   type SiteContacts,
@@ -29,6 +32,10 @@ import { enqueueBroadcast } from '../push/broadcast';
 import { audit } from './audit';
 
 const TEXT_KEY = { terms: appConfigKeys.siteTerms, help: appConfigKeys.siteHelp } as const;
+const VERSION_KEYS = {
+  ios: { latest: appConfigKeys.latestVersionIos, minimum: appConfigKeys.minVersionIos },
+  android: { latest: appConfigKeys.latestVersionAndroid, minimum: appConfigKeys.minVersionAndroid },
+} as const;
 /** AppConfig.value is a TEXT column (65,535 bytes); a Cyrillic letter takes two. */
 const MAX_TEXT_BYTES = 60_000;
 
@@ -69,6 +76,17 @@ export function createSiteContentService(deps: {
     return { front: url('front'), home: url('home') };
   };
 
+  const versions = async (): Promise<AppVersions> => {
+    const rows = await values(Object.values(VERSION_KEYS).flatMap((k) => Object.values(k)));
+    // A hand-edited row that is not a version counts as not set.
+    const read = (key: string) => semverSchema.safeParse(rows.get(key)).data ?? null;
+    const of = (k: (typeof VERSION_KEYS)[keyof typeof VERSION_KEYS]) => ({
+      latest: read(k.latest),
+      minimum: read(k.minimum),
+    });
+    return { ios: of(VERSION_KEYS.ios), android: of(VERSION_KEYS.android) };
+  };
+
   /** Everything but the pictures, as stored: an ended announcement and the e-mail included. */
   const stored = async () => {
     const rows = await values([
@@ -86,6 +104,7 @@ export function createSiteContentService(deps: {
 
   return {
     images,
+    versions,
 
     /** What anyone may read (GET /v1/site-content): no announcement that has ended. */
     async published(): Promise<SiteContentResponse> {
@@ -102,8 +121,8 @@ export function createSiteContentService(deps: {
     },
 
     async all(): Promise<AdminSiteContentResponse> {
-      const [i, s] = await Promise.all([images(), stored()]);
-      return { ...s, images: i };
+      const [i, s, v] = await Promise.all([images(), stored(), versions()]);
+      return { ...s, images: i, versions: v };
     },
 
     /** Replaces the announcement; with `push` a job sends it once to everyone signed in. */
@@ -151,6 +170,26 @@ export function createSiteContentService(deps: {
         await audit(tx, actor.id, 'site.contacts', 'SiteContent', 'contacts', {
           set: Object.entries(contacts).flatMap(([name, v]) => (v === null ? [] : [name])),
         });
+      });
+    },
+
+    /** ADR-0132: which versions see the update card, and which are blocked. */
+    async saveVersions(actor: User, body: SaveAppVersionsRequest) {
+      await db.$transaction(async (tx) => {
+        for (const platform of ['ios', 'android'] as const) {
+          for (const kind of ['latest', 'minimum'] as const) {
+            const key = VERSION_KEYS[platform][kind];
+            const value = body[platform][kind];
+            if (value === null) await tx.appConfig.deleteMany({ where: { key } });
+            else
+              await tx.appConfig.upsert({
+                where: { key },
+                create: { key, value },
+                update: { value },
+              });
+          }
+        }
+        await audit(tx, actor.id, 'site.versions', 'SiteContent', 'versions', { ...body });
       });
     },
 

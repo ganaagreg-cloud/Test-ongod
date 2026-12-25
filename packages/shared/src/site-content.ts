@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { semverSchema } from './app-config';
+import { isOlderVersion, parseVersion } from './version';
 
 /**
  * "Апп тохиргоо" (ADR-0129): the pictures and texts of the app the admin changes without a
@@ -118,6 +120,45 @@ export const saveContactsRequestSchema = z.object({
 });
 export type SaveContactsRequest = z.infer<typeof saveContactsRequestSchema>;
 
+/** "1.12" or "1.12.0", stored with three numbers. Empty = not set. */
+const versionInput = z.preprocess(
+  emptyToNull,
+  z
+    .string()
+    .trim()
+    .regex(/^\d{1,4}\.\d{1,4}(\.\d{1,4})?$/)
+    .transform((value) => parseVersion(value)!.join('.'))
+    .nullable(),
+);
+
+/** One store's versions: `latest` = a card in older apps, `minimum` = older apps are blocked. */
+const savePlatformVersionsSchema = z
+  .object({ latest: versionInput, minimum: versionInput })
+  // A minimum nobody can install yet would lock every member out.
+  .refine(
+    (v) => v.minimum === null || (v.latest !== null && !isOlderVersion(v.latest, v.minimum)),
+    {
+      path: ['minimum'],
+    },
+  );
+
+/** PUT /v1/admin/site-content/versions (ADR-0132) */
+export const saveAppVersionsRequestSchema = z.object({
+  ios: savePlatformVersionsSchema,
+  android: savePlatformVersionsSchema,
+});
+export type SaveAppVersionsRequest = z.infer<typeof saveAppVersionsRequestSchema>;
+
+const platformVersionsSchema = z.object({
+  latest: semverSchema.nullable(),
+  minimum: semverSchema.nullable(),
+});
+export const appVersionsSchema = z.object({
+  ios: platformVersionsSchema,
+  android: platformVersionsSchema,
+});
+export type AppVersions = z.infer<typeof appVersionsSchema>;
+
 /** GET /v1/site-content. Public: read by the app's Нүүр and Тусламж, and the website. */
 export const siteContentResponseSchema = z.object({
   terms: siteTextSchema.nullable(),
@@ -132,6 +173,7 @@ export type SiteContentResponse = z.infer<typeof siteContentResponseSchema>;
 export const adminSiteContentResponseSchema = siteContentResponseSchema.extend({
   images: z.object({ front: z.string().nullable(), home: z.string().nullable() }),
   contacts: siteContactsSchema,
+  versions: appVersionsSchema,
 });
 export type AdminSiteContentResponse = z.infer<typeof adminSiteContentResponseSchema>;
 

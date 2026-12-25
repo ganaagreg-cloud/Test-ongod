@@ -4,6 +4,7 @@
 import {
   adminSiteContentResponseSchema,
   saveAnnouncementRequestSchema,
+  saveAppVersionsRequestSchema,
   saveContactsRequestSchema,
   saveSiteTextRequestSchema,
   siteContentResponseSchema,
@@ -709,6 +710,13 @@ export const ROUTE_DOCS: Record<string, RouteDoc> = {
     body: saveContactsRequestSchema,
     responses: { 200: adminSiteContentResponseSchema },
   }),
+  'PUT /v1/admin/site-content/versions': admin(
+    'Save the newest and the oldest allowed app version per store (ADR-0132)',
+    {
+      body: saveAppVersionsRequestSchema,
+      responses: { 200: adminSiteContentResponseSchema },
+    },
+  ),
   'POST /v1/admin/series/:id/cover': admin(
     'Upload the series cover (JPEG, PNG, WebP, up to 10 MB)',
     {

@@ -297,3 +297,55 @@ describe('contacts (ADR-0130)', () => {
     expect(await stored(appConfigKeys.siteContacts)).toBeNull();
   });
 });
+
+describe('app versions (ADR-0132)', () => {
+  const none = { latest: '', minimum: '' };
+  const save = (body: object, token: string | undefined = adminToken) =>
+    call(app, 'PUT', `${BASE}/versions`, token, body);
+
+  it('anonymous 401, member 403; nothing is saved', async () => {
+    const member = (await makeMember(app)).accessToken;
+    const body = { ios: { latest: '2.0', minimum: '2.0' }, android: none };
+    expect((await call(app, 'PUT', `${BASE}/versions`, undefined, body)).statusCode).toBe(401);
+    expect((await save(body, member)).statusCode).toBe(403);
+    expect(await testDb.appConfig.count()).toBe(0);
+  });
+
+  it('publishes three-number versions per store, clears empty ones, and is audited', async () => {
+    const res = await save({ ios: { latest: ' 1.12 ', minimum: '1.1' }, android: none });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().versions).toEqual({
+      ios: { latest: '1.12.0', minimum: '1.1.0' },
+      android: { latest: null, minimum: null },
+    });
+    expect(await config()).toMatchObject({
+      latestVersion: { ios: '1.12.0', android: null },
+      minVersion: { ios: '1.1.0', android: '0.0.0' },
+    });
+    await save({ ios: none, android: none });
+    expect(await config()).toMatchObject({
+      latestVersion: { ios: null, android: null },
+      minVersion: { ios: '0.0.0', android: '0.0.0' },
+    });
+    expect(await testDb.auditLog.count({ where: { action: 'site.versions' } })).toBe(2);
+  });
+
+  it('refuses a minimum above the newest version, or without one, and malformed versions', async () => {
+    for (const ios of [
+      { latest: '1.12', minimum: '1.13' },
+      { latest: '1.9', minimum: '1.12' },
+      { latest: '', minimum: '1.0' },
+      { latest: '12', minimum: '' },
+      { latest: 'v1.2', minimum: '' },
+      { latest: '1.2.3.4', minimum: '' },
+    ]) {
+      expect((await save({ ios, android: none })).statusCode, JSON.stringify(ios)).toBe(400);
+    }
+    expect(await testDb.appConfig.count()).toBe(0);
+  });
+
+  it('a hand-edited row that is not a version counts as not set', async () => {
+    await testDb.appConfig.create({ data: { key: appConfigKeys.minVersionIos, value: '1.12' } });
+    expect((await config()).minVersion.ios).toBe('0.0.0');
+  });
+});

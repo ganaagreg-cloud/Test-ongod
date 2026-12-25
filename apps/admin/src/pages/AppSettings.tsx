@@ -13,9 +13,10 @@ import { mn } from '../i18n/mn';
 import { formatDateTime } from '../lib/format';
 import { AnnouncementEditor } from './app-settings/AnnouncementEditor';
 import { ContactsEditor } from './app-settings/ContactsEditor';
+import { VersionsEditor } from './app-settings/VersionsEditor';
 
 const t = mn.appSettings;
-const TABS = ['images', 'announcement', 'terms', 'help', 'contacts'] as const;
+const TABS = ['images', 'announcement', 'terms', 'help', 'contacts', 'versions'] as const;
 type Tab = (typeof TABS)[number];
 type FormTab = Exclude<Tab, 'images'>;
 const DEFAULTS: Record<SiteTextKind, SiteSection[]> = { terms: defaultTerms, help: defaultHelp };
@@ -31,6 +32,7 @@ export function AppSettingsPage() {
   );
   const onAnnouncement = useCallback((v: boolean) => onUnsaved('announcement', v), [onUnsaved]);
   const onContacts = useCallback((v: boolean) => onUnsaved('contacts', v), [onUnsaved]);
+  const onVersions = useCallback((v: boolean) => onUnsaved('versions', v), [onUnsaved]);
   const data = content.data;
 
   return (
@@ -86,6 +88,8 @@ export function AppSettingsPage() {
                 <AnnouncementEditor saved={data.announcement} onUnsaved={onAnnouncement} />
               ) : value === 'contacts' ? (
                 <ContactsEditor saved={data.contacts} onUnsaved={onContacts} />
+              ) : value === 'versions' ? (
+                <VersionsEditor saved={data.versions} onUnsaved={onVersions} />
               ) : (
                 <TextEditor kind={value} saved={data[value]} onUnsaved={onUnsaved} />
               )}
