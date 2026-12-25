@@ -25,6 +25,7 @@ import { keys, useHome, useNotifications } from '../../../src/data/queries';
 import { mn } from '../../../src/i18n/mn';
 import { durationBadge, greeting, isLocked } from '../../../src/lib/episode';
 import { AnnouncementCard } from '../../../src/screens/home/AnnouncementCard';
+import { UpdateCard } from '../../../src/screens/home/UpdateCard';
 import { HomeBanner } from '../../../src/screens/home/HomeBanner';
 import { ContinueCard } from '../../../src/screens/home/ContinueCard';
 import { homeRows, type HomeRow } from '../../../src/screens/home/homeRows';
@@ -282,6 +283,7 @@ export default function Home() {
               {unreadCount > 0 ? <View style={styles.bellDot} /> : null}
             </PressableScale>
           </Enter>
+          <UpdateCard />
           <AnnouncementCard />
           <HomeBanner />
           {body}

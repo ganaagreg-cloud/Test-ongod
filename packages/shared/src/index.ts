@@ -12,3 +12,5 @@ export * from './admin-content';
 export * from './format';
 export * from './ops';
 export * from './site-content';
+export * from './store-links';
+export * from './version';

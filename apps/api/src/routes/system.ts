@@ -1,6 +1,5 @@
 import type { FastifyInstance } from 'fastify';
 import {
-  appConfigKeys,
   appConfigResponseSchema,
   siteContentResponseSchema,
   type AppConfigResponse,
@@ -37,7 +36,6 @@ export async function healthRoutes(app: FastifyInstance, opts: { db: Db }) {
 export async function appConfigRoutes(
   app: FastifyInstance,
   opts: {
-    db: Db;
     site: SiteContentService;
     socialLogin: boolean;
     supportEmail: string | null;
@@ -45,22 +43,20 @@ export async function appConfigRoutes(
   },
 ) {
   app.get('/app-config', async (_req, reply): Promise<AppConfigResponse> => {
-    const [rows, images, contactEmail] = await Promise.all([
-      opts.db.appConfig.findMany({
-        where: { key: { in: [appConfigKeys.minVersionIos, appConfigKeys.minVersionAndroid] } },
-      }),
+    const [versions, images, contactEmail] = await Promise.all([
+      opts.site.versions(),
       opts.site.images(),
       opts.site.contactEmail(),
     ]);
-    const value = (key: string) => rows.find((r) => r.key === key)?.value ?? '0.0.0';
 
     reply.header('cache-control', 'public, max-age=60');
     // parse() strips anything not in the schema, so nothing else can leak to the app.
     return appConfigResponseSchema.parse({
       minVersion: {
-        ios: value(appConfigKeys.minVersionIos),
-        android: value(appConfigKeys.minVersionAndroid),
+        ios: versions.ios.minimum ?? '0.0.0',
+        android: versions.android.minimum ?? '0.0.0',
       },
+      latestVersion: { ios: versions.ios.latest, android: versions.android.latest },
       socialLogin: opts.socialLogin,
       supportEmail: contactEmail ?? opts.supportEmail,
       inAppPayment: opts.inAppPayment,

@@ -278,7 +278,6 @@ export async function buildApp(deps: AppDeps) {
         tus,
       });
       await v1.register(appConfigRoutes, {
-        db,
         site,
         socialLogin: env.SOCIAL_LOGIN,
         supportEmail: env.SUPPORT_EMAIL ?? null,

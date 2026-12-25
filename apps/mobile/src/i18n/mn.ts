@@ -45,6 +45,11 @@ export const mn = {
     title: 'Шинэчлэлт шаардлагатай',
     text: 'Апп-ын шинэ хувилбар гарсан байна. Үргэлжлүүлэхийн тулд апп-аа шинэчилнэ үү.',
     open: 'Дэлгүүр нээх',
+    // The card on Нүүр (ADR-0132)
+    cardTitle: 'Шинэ хувилбар гарлаа',
+    cardText: 'Аппаа шинэчлээд хамгийн сүүлийн хувилбарыг ашиглаарай.',
+    cardAction: 'Шинэчлэх',
+    cardClose: 'Шинэчлэлтийн мэдээг хаах',
   },
 
   /** Legal pages on the portal; shown only when EXPO_PUBLIC_PORTAL_URL is set. */
@@ -389,6 +394,7 @@ export const mn = {
 
   settings: {
     title: 'Тохиргоо',
+    version: (v: string) => `Хувилбар ${v}`,
     personal: 'Хувийн мэдээлэл',
     lastName: 'Овог',
     firstName: 'Нэр',

@@ -20,6 +20,7 @@ import {
   renewalsResponseSchema,
   type AdminSiteContentResponse,
   type SaveAnnouncementRequest,
+  type SaveAppVersionsRequest,
   type SaveContactsRequest,
   type SiteImageSlot,
   type SiteSection,
@@ -788,6 +789,11 @@ export function useSiteContentActions() {
       api(`${SITE_CONTENT}/contacts`, { method: 'PUT', body, schema }),
     onSuccess,
   });
+  const saveVersions = useMutation({
+    mutationFn: (body: SaveAppVersionsRequest) =>
+      api(`${SITE_CONTENT}/versions`, { method: 'PUT', body, schema }),
+    onSuccess,
+  });
   return {
     uploadImage,
     resetImage,
@@ -796,5 +802,6 @@ export function useSiteContentActions() {
     saveAnnouncement,
     removeAnnouncement,
     saveContacts,
+    saveVersions,
   };
 }

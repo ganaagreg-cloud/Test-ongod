@@ -337,6 +337,7 @@ test('update required: below the server minimum the app is blocked', async ({ pa
   await page.goto('/');
   await expect(page.getByText(mn.update.title)).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText(mn.update.text)).toBeVisible();
+  await expect(page.getByRole('button', { name: mn.update.open })).toBeVisible();
   // no way around it: login and register are not reachable, not even by address
   await expect(page.getByRole('button', { name: mn.welcome.login })).toHaveCount(0);
   await page.goto('/login');

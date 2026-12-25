@@ -181,3 +181,10 @@ Dates are when the entries were logged; the requests came from earlier planning 
 - **In scope:** no, new.
 - **Price:** not quoted (the page it belongs to is free, Ganaa's decision).
 - **Status:** **done in code on 2026-12-24**: [[ADR-0130-admin-announcement-and-contacts|ADR-0130]]. Needs a server deploy (no migration); the card and the phone/social links in the app need an app build.
+
+### 2026-12-25: Tell members to update the app
+
+- **Asked** by Ganaa (2026-12-25): the app has no link that makes members update; they stay on the old version.
+- **In scope:** the blocking screen yes (SPEC I); the card and the admin page are new.
+- **Price:** not quoted.
+- **Status:** **done in code on 2026-12-25**: [[ADR-0132-update-card-and-versions-in-admin|ADR-0132]]. Needs a server deploy (no migration) and a new store build.

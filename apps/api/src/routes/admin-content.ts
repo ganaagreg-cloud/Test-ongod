@@ -31,6 +31,7 @@ import {
   reorderPlaylistRequestSchema,
   reorderSeriesRequestSchema,
   saveAnnouncementRequestSchema,
+  saveAppVersionsRequestSchema,
   saveContactsRequestSchema,
   saveSiteTextRequestSchema,
   scheduleRequestSchema,
@@ -188,6 +189,12 @@ export async function adminContentRoutes(
   app.put('/admin/site-content/contacts', async (req) => {
     const body = saveContactsRequestSchema.parse(req.body);
     await site.saveContacts(authOf(req).user, body);
+    return adminSiteContentResponseSchema.parse(await site.all());
+  });
+
+  app.put('/admin/site-content/versions', async (req) => {
+    const body = saveAppVersionsRequestSchema.parse(req.body);
+    await site.saveVersions(authOf(req).user, body);
     return adminSiteContentResponseSchema.parse(await site.all());
   });
 

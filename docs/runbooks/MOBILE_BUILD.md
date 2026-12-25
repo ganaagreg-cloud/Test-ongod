@@ -33,6 +33,12 @@ Decisions: [[ADR-0030-mobile-app-foundation|ADR-0030]], [[ADR-0001-mobile-react-
 
 `eas build --profile <name> --platform <android|ios>`. The version shown to users is `version` in `app.config.ts`; the server's minimum (`min_version_ios` / `min_version_android` in `AppConfig`, [[SPEC#Workflows]] I) is compared with it.
 
+**Every store release** ([[ADR-0132-update-card-and-versions-in-admin|ADR-0132]]):
+
+1. Raise `version` in `app.config.ts` before the build, and commit it.
+2. When the release is live in the store, update your own phone and read the number at the bottom of Профайл → Тохиргоо.
+3. Type it in the admin, Апп тохиргоо → Шинэчлэлт → "Хамгийн сүүлийн хувилбар". Leave the minimum empty unless old apps really stop working.
+
 ## Checks without a phone
 
 - `pnpm --filter @ongod/mobile test` (unit tests), `typecheck`.

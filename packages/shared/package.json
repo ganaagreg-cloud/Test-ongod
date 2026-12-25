@@ -12,7 +12,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/format.test.ts src/site-content.test.ts"
+    "test": "tsx --test src/format.test.ts src/site-content.test.ts src/version.test.ts"
   },
   "dependencies": {
     "zod": "^4.6.5"

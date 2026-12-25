@@ -55,6 +55,7 @@ describe('GET /v1/app-config', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
       minVersion: { ios: '1.2.0', android: '1.1.0' },
+      latestVersion: { ios: null, android: null },
       socialLogin: false,
       supportEmail: null,
       inAppPayment: false,
